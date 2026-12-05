@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anatomy Reformer 解剖闯关</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, quiet, premium; like a well-run Pilates studio, nothing shouts.
+   IDEA: a studio reference card set; one term at a time on clean paper, with lots of air.
+   PICTURE: a fine line drawing of a Reformer across the deep sage header; the body chart on a pale stone tile with a sage highlight.
+   COLOUR and TYPE: deep sage, warm stone, white, charcoal ink, one sage accent; Manrope for Latin, Noto Sans SC light/regular for Chinese, matched weights.
+   LAYOUT: sage header band; quiet text tabs and category list; one white card with figure + text; stacks on phones. */
+:root{color-scheme:light;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Noto Sans SC",sans-serif;--bg:#f5f5f7;--card:#ffffff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--soft:#f5f5f7;--sage:#0071e3;--deep:#fbfbfd;--hl:#2f8cff;--ok:#1f9e5a;--bad:#e0443e;--sun:#d2d2d7;--skin:#ece8e4;--skin2:#d6d0ca}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--font);font-weight:400;overflow-x:clip;-webkit-font-smoothing:antialiased}
+
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid var(--sage);outline-offset:3px}
+.top{background:var(--deep);color:var(--ink);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.topin{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,28px) max(4vw,16px) clamp(12px,2vw,20px);position:relative}
+.top svg{position:absolute;right:max(2vw,8px);bottom:0;width:min(520px,62%);height:auto;opacity:.5}
+.top h1{margin:0;font-size:clamp(28px,4.4vw,42px);line-height:1.08;font-weight:600;letter-spacing:0;text-wrap:balance;position:relative}
+.top p{margin:8px 0 0;font-size:17px;font-weight:400;color:var(--mute);position:relative}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;position:relative;font-size:14px;color:var(--mute)}
+.wrap{max-width:1100px;margin:0 auto;padding:22px max(4vw,16px) 48px}
+.chips{display:flex;gap:4px 18px;overflow-x:auto;padding:2px 0 12px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.chip{flex:none;min-height:40px;padding:6px 0;font-size:15px;color:var(--mute);border-bottom:2px solid transparent;border-radius:0}
+.chip[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--sage)}
+.chip small{font-size:12px;opacity:.75;margin-left:5px}
+.tabs{display:flex;gap:8px;margin:20px 0 18px}
+.tab{min-height:44px;padding:0 22px;border-radius:99px;font-size:15px;font-weight:500;color:var(--mute);border:1px solid var(--line)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.stage{background:var(--card);border-radius:20px;border:1px solid var(--line);padding:clamp(16px,3.4vw,40px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(16px,3.4vw,44px);align-items:center;min-height:460px}
+.fig{background:var(--soft);border-radius:14px;aspect-ratio:3/4;max-height:470px;width:100%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.fig svg{width:100%;height:100%}
+.fig .quote{padding:24px;font-size:15px;text-align:center;color:var(--mute)}
+.cat{font-size:13px;font-weight:500;color:var(--sage);letter-spacing:.02em}
+.term{font-size:clamp(30px,4.6vw,44px);line-height:1.08;font-weight:600;letter-spacing:-.01em;margin:6px 0 6px;overflow-wrap:anywhere}
+.syl{color:var(--mute);font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.icon{width:40px;height:40px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;color:#0071e3}.icon svg{width:20px;height:20px}
+.zh{font-size:24px;font-weight:600;margin:12px 0 4px}
+.def{font-size:16px;margin:0;font-weight:400}
+.ex{font-size:15px;color:var(--mute);margin:8px 0 0}
+.box{border-left:2px solid var(--sage);padding:4px 0 4px 14px;margin-top:14px;font-size:15px}
+.box b{font-size:12px;font-weight:500;color:var(--sage);letter-spacing:.03em}.box p{margin:2px 0 0}
+.box.cue p{font-style:italic}.box .btn{margin-top:8px;min-height:38px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{min-height:44px;padding:8px 18px;border-radius:99px;font-size:15px;font-weight:500;border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--mute)}
+.btn.main{background:#0071e3;color:#fff;border-color:#0071e3}
+.btn.good{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+.btn svg{width:18px;height:18px;flex:none}
+.hidden{display:none!important}
+.reveal{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}
+.q{font-size:13px;color:var(--mute)}
+.ask{font-size:clamp(18px,2.4vw,21px);font-weight:600;line-height:1.45;margin:12px 0 4px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{min-height:56px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);font-size:15px;text-align:left;font-weight:400}
+.opt:hover{border-color:var(--sage)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 2px}
+.bar i{display:block;height:100%;background:var(--sage);transition:width .4s}
+.big{font-size:clamp(44px,8vw,64px);font-weight:600;line-height:1;letter-spacing:-.02em}
+.hl{fill:var(--hl);opacity:.85;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.hl{animation:none}.bar i{transition:none}}
+.note{font-size:13px;color:var(--mute);margin-top:22px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+@media(max-width:700px){.top p{display:none}.top h1{font-size:21px}.topin{padding:12px 14px 10px}.stats{margin-top:0;gap:12px;font-size:13px}.wrap{padding:8px 12px 16px}.chips{padding-bottom:4px}.chip{min-height:36px;font-size:14px}.tabs{margin:8px 0 10px}.tab{min-height:36px;font-size:14px}body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}.wrap{flex:1;display:flex;flex-direction:column;width:100%}.stage{flex:1;display:flex;flex-direction:column;align-items:stretch;padding:12px;gap:8px;min-height:0;border-radius:16px}.stage>div:last-child{flex:none}.fig{flex:1 1 0;aspect-ratio:auto;height:auto;max-height:none;min-height:170px}.stage.flipped .fig{min-height:100px}.topin{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px}.top h1{flex:none}.term{font-size:26px;margin:2px 0}.zh{font-size:19px;margin:4px 0 2px}.def,.ex,.box{font-size:14px;line-height:1.5}.ex{margin-top:4px}.box{margin-top:6px}.reveal{margin-top:8px}.row{margin-top:10px;gap:6px}.btn{min-height:40px;padding:6px 14px;font-size:14px}.box .btn{min-height:34px}.ask{font-size:16px;margin:6px 0 2px}.opts{gap:6px;margin-top:8px}.opt{min-height:44px;padding:8px 12px;font-size:14px}}
+@media(max-width:420px){.opts{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <h1>Anatomy Reformer 解剖闯关</h1>
+    <p>STOTT PILATES® 课前解剖学</p>
+    <div class="stats"><span class="pill" id="xp">XP 0</span><span class="pill" id="mast">已掌握 0 / 0</span><span class="pill" id="streak">连对 0</span></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="chips" id="chips" role="group" aria-label="分类"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-m="learn" aria-selected="true">学习卡</button>
+    <button class="tab" role="tab" data-m="quiz" aria-selected="false">测验</button>
+  </div>
+  <section class="stage" id="stage" aria-live="polite"></section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const CATS=[['all','全部'],['pos','方位'],['plane','平面与杠杆'],['move','动作'],['tissue','肌肉基础'],['joint','关节'],['stott','STOTT 原则'],['bone','骨骼与骨性标志'],['core','核心肌群'],['neck','颈与呼吸'],['hip','髋与腿'],['sh','肩与背']];
+const T=(c,e,s,z,d,x,a)=>({c,e,s,z,d,x,a});
+const D=[
+T("pos","Anatomical position","an-uh-TOM-i-kul puh-ZISH-un","解剖学姿势","站直、面朝前、手掌朝前。所有方位术语都从这个姿势来描述。","All directions start from here.",{v:"f"}),
+T("pos","Superior","soo-PEER-ee-er","上 / 靠近头部","离头更近的方向。","The head is superior to the chest.",{v:"f",a:["M178 230 L178 60"]}),
+T("pos","Inferior","in-FEER-ee-er","下 / 靠近脚","离脚更近的方向。","The knee is inferior to the hip.",{v:"f",a:["M178 60 L178 230"]}),
+T("pos","Anterior","an-TEER-ee-er","前面","身体的前侧（腹侧）。","The sternum is on the anterior chest.",{v:"f",r:["abs","pec"],lab:"Front 前面"}),
+T("pos","Posterior","pos-TEER-ee-er","后面","身体的后侧（背侧）。","The spine is posterior to the sternum.",{v:"b",r:["erector"],lab:"Back 后面"}),
+T("pos","Medial","MEE-dee-ul","内侧","靠近身体中线 (midline)。","The big toe is medial.",{v:"f",a:["M30 170 L88 170"],mid:1}),
+T("pos","Lateral","LAT-er-ul","外侧","远离身体中线。","The arms are lateral to the chest.",{v:"f",a:["M112 170 L190 170"],mid:1}),
+T("pos","Proximal","PROK-si-mul","近端","四肢上离躯干更近的位置。","The shoulder is proximal to the elbow.",{v:"f",a:["M46 210 L58 96"],r:["shoulderJ"]}),
+T("pos","Distal","DIS-tul","远端","四肢上离躯干更远的位置。","The hand is distal to the elbow.",{v:"f",a:["M58 96 L46 210"],r:["hand"]}),
+T("pos","Superficial","soo-per-FISH-ul","浅层","靠近皮肤表面。","Rectus abdominis is superficial.",{v:"f",r:["abs"]}),
+T("pos","Deep","DEEP","深层","离皮肤表面更远、在里面。","Transversus abdominis is the deepest abdominal muscle.",{v:"f",r:["ta"]}),
+T("pos","Supine","SOO-pine","仰卧","脸朝上躺着。Reformer 上很多动作是 supine。","Footwork is done supine.",{v:"f",rot:1}),
+T("pos","Prone","PROHN","俯卧","脸朝下趴着。","Swan is done prone.",{v:"b",rot:1}),
+T("pos","Ipsilateral","ip-si-LAT-er-ul","同侧","在身体同一边。","Right arm and right leg are ipsilateral.",{v:"f",r:["bicep1","quad1"]}),
+T("pos","Contralateral","kon-truh-LAT-er-ul","对侧","在身体相反的一边。","Right arm and left leg are contralateral.",{v:"f",r:["bicep1","quad2"]}),
+T("pos","Bilateral","by-LAT-er-ul","双侧","两边都有 / 两边同时。","Both legs working = bilateral.",{v:"f",r:["quad"]}),
+T("plane","Sagittal plane","SAJ-i-tul PLAYN","矢状面","把身体分成左右两半的平面。屈伸 (flexion / extension) 发生在这个面。","Nodding the head happens in the sagittal plane.",{v:"f",p:"s"}),
+T("plane","Frontal plane","FRUN-tul PLAYN","冠状面（额状面）","把身体分成前后两半。外展/内收、侧屈发生在这个面。Also called coronal plane。","Side bending happens in the frontal plane.",{v:"f",p:"f"}),
+T("plane","Transverse plane","tranz-VERS PLAYN","水平面（横切面）","把身体分成上下两半。旋转 (rotation) 发生在这个面。","Spine twist happens in the transverse plane.",{v:"f",p:"t"}),
+T("plane","Fulcrum","FUL-krum","支点","杠杆转动的那个点；在身体里通常是关节。","The elbow joint is a fulcrum.",{lv:0}),
+T("plane","First class lever","FURST klas LEE-ver","第一类杠杆","支点在中间：力 — 支点 — 阻力，像跷跷板。例：点头。","Effort – Fulcrum – Load.",{lv:1}),
+T("plane","Second class lever","SEK-und klas LEE-ver","第二类杠杆","阻力在中间：支点 — 阻力 — 力，像独轮车。例：踮脚尖。","Fulcrum – Load – Effort.",{lv:2}),
+T("plane","Third class lever","THURD klas LEE-ver","第三类杠杆","力在中间：支点 — 力 — 阻力。身体里最常见。例：屈肘。","Fulcrum – Effort – Load.",{lv:3}),
+T("move","Flexion","FLEK-shun","屈","关节角度变小（弯曲），在矢状面。","Bending the elbow.",{v:"f",r:["elbow"],a:["M30 200 Q12 160 40 128"]}),
+T("move","Extension","ek-STEN-shun","伸","关节角度变大（伸直），回到解剖学姿势。","Straightening the knee.",{v:"f",r:["knee"],a:["M60 360 Q50 330 62 300"]}),
+T("move","Hyperextension","HY-per-ek-STEN-shun","过伸","伸展超过正常的解剖学姿势。","Arching the back too far.",{v:"b",r:["spineL"],a:["M140 210 Q170 170 140 130"]}),
+T("move","Abduction","ab-DUK-shun","外展","向外离开身体中线（ab- = away）。","Lifting the arm out to the side.",{v:"f",r:["shoulderJ"],a:["M36 200 Q14 140 40 82"],mid:1}),
+T("move","Adduction","uh-DUK-shun","内收","向内靠近身体中线（ad- = towards）。","Squeezing the legs together.",{v:"f",r:["add"],a:["M40 290 L72 290"],mid:1}),
+T("move","Internal rotation","in-TER-nul roh-TAY-shun","内旋","肢体前面转向中线。Also: medial rotation。","Turning the thigh inwards.",{v:"f",r:["hipJ"],a:["M64 250 Q82 236 96 250"]}),
+T("move","External rotation","ek-STER-nul roh-TAY-shun","外旋","肢体前面转离中线。Also: lateral rotation。Pilates V position = hip external rotation。","Turning the thigh outwards.",{v:"f",r:["hipJ"],a:["M96 250 Q82 236 64 250"]}),
+T("move","Lateral flexion","LAT-er-ul FLEK-shun","侧屈","脊柱向侧面弯曲，在冠状面。","Mermaid side bend.",{v:"f",r:["extob"],a:["M150 90 Q190 130 170 190"]}),
+T("move","Rotation","roh-TAY-shun","旋转","绕长轴转动，在水平面。","Spine twist.",{v:"f",p:"t",a:["M60 150 Q100 132 140 150"]}),
+T("move","Circumduction","sir-kum-DUK-shun","环转","画圈的动作，由屈、伸、外展、内收组合而成。","Leg circles.",{v:"f",r:["hipJ"],a:["M70 300 Q40 320 70 340 Q100 350 100 320 Q100 290 72 300"]}),
+T("move","Pronation","proh-NAY-shun","旋前","前臂转动让手掌朝下 / 朝后。","Palm down.",{v:"f",r:["wrist"]}),
+T("move","Supination","soo-pi-NAY-shun","旋后","前臂转动让手掌朝上 / 朝前（\"捧汤\"）。","Palm up, holding soup.",{v:"f",r:["wrist"]}),
+T("move","Dorsiflexion","dor-si-FLEK-shun","背屈（勾脚）","脚背向小腿靠近。Pilates 里说 \"flex\"。","Flex the feet.",{v:"f",r:["ankle"],a:["M100 392 Q112 372 100 356"]}),
+T("move","Plantarflexion","PLAN-tar-flek-shun","跖屈（绷脚）","脚尖往下指。Pilates 里说 \"point\"。","Point the feet.",{v:"f",r:["ankle"],a:["M100 356 Q112 372 100 392"]}),
+T("move","Inversion","in-VER-zhun","内翻","脚底转向内侧。","Sole turns in.",{v:"f",r:["foot"]}),
+T("move","Eversion","ee-VER-zhun","外翻","脚底转向外侧。","Sole turns out.",{v:"f",r:["foot"]}),
+T("move","Protraction","proh-TRAK-shun","前伸（肩胛）","肩胛骨向前、向两侧分开。","Shoulder blades slide apart.",{v:"b",r:["scap"],a:["M86 130 L56 130"],mid:1}),
+T("move","Retraction","ree-TRAK-shun","后缩（肩胛）","肩胛骨向后、向中间靠拢。","Squeeze the shoulder blades together.",{v:"b",r:["scap"],a:["M56 130 L86 130"],mid:1}),
+T("move","Elevation","el-uh-VAY-shun","上提","向上移动，例如耸肩。","Shrugging.",{v:"b",r:["scap"],a:["M40 140 L40 92"]}),
+T("move","Depression","dee-PRESH-un","下降","向下移动，例如沉肩。","Shoulders down away from the ears.",{v:"b",r:["scap"],a:["M40 92 L40 140"]}),
+T("move","Upward rotation","UP-word roh-TAY-shun","上回旋（肩胛）","肩胛骨下角向外上转，手臂举过头时发生。","Arms reaching overhead.",{v:"b",r:["scap"],a:["M70 140 Q50 120 60 96"]}),
+T("move","Downward rotation","DOWN-word roh-TAY-shun","下回旋（肩胛）","肩胛骨回到原位，下角向内下转。","Lowering the arms.",{v:"b",r:["scap"],a:["M60 96 Q50 120 70 140"]}),
+T("bone","Cervical spine","SER-vi-kul SPINE","颈椎","7 节 (C1–C7)，在颈部。","Head and cervical placement.",{v:"b",r:["spineC"]}),
+T("bone","Thoracic spine","thuh-RAS-ik SPINE","胸椎","12 节 (T1–T12)，连接肋骨。","Rotation mostly happens here.",{v:"b",r:["spineT"]}),
+T("bone","Lumbar spine","LUM-bar SPINE","腰椎","5 节 (L1–L5)，最粗、承重最多。","Neutral = a small natural curve.",{v:"b",r:["spineL"]}),
+T("bone","Sacrum","SAY-krum","骶骨","5 节融合成的三角形骨头，在骨盆后面。","Rests on the mat in neutral.",{v:"b",r:["sacrum"]}),
+T("bone","Coccyx","KOK-siks","尾骨","脊柱最末端，俗称\"尾巴骨\"。","Tailbone.",{v:"b",r:["coccyx"]}),
+T("bone","Pelvis","PEL-vis","骨盆","连接脊柱和双腿的盆状骨结构。","Pelvic placement is a STOTT principle.",{v:"f",r:["pelvis"]}),
+T("bone","ASIS","AY-sis","髂前上棘","Anterior Superior Iliac Spine：骨盆前面左右两个突出的点。用来检查 neutral pelvis。","Hands on both ASIS to find neutral.",{v:"f",r:["asis"]}),
+T("bone","Pubic symphysis","PYOO-bik SIM-fi-sis","耻骨联合","骨盆前面中间的连接处。Neutral 时和 ASIS 在同一平面。","ASIS and pubic bone level = neutral.",{v:"f",r:["pubic"]}),
+T("bone","Ischial tuberosity","IS-kee-ul too-ber-OS-i-tee","坐骨结节","坐着时接触椅子的两块骨头（\"sit bones\"）。","Sit tall on your sit bones.",{v:"b",r:["ischial"]}),
+T("bone","Rib cage","RIB KAYJ","胸廓（肋骨）","12 对肋骨，保护心肺，呼吸时会扩张。","Rib cage placement is a STOTT principle.",{v:"f",r:["ribs"]}),
+T("bone","Sternum","STER-num","胸骨","胸前中间的扁平骨头。","Connects the ribs at the front.",{v:"f",r:["sternum"]}),
+T("bone","Clavicle","KLAV-i-kul","锁骨","连接胸骨和肩胛骨。","Collarbone.",{v:"f",r:["clav"]}),
+T("bone","Scapula","SKAP-yoo-luh","肩胛骨","背上两块三角形的骨头。复数 scapulae。","Scapular stabilization.",{v:"b",r:["scap"]}),
+T("bone","Humerus","HYOO-mer-us","肱骨","上臂的骨头。","Upper arm bone.",{v:"f",r:["humerus"]}),
+T("bone","Femur","FEE-mer","股骨","大腿骨，全身最长的骨头。","Thigh bone.",{v:"f",r:["femur"]}),
+T("bone","Greater trochanter","GRAY-ter troh-KAN-ter","大转子","股骨上端外侧的突起，摸髋外侧能摸到。","Bony point at the side of the hip.",{v:"f",r:["troch"]}),
+T("bone","Tibia","TIB-ee-uh","胫骨","小腿前面较粗的骨头。","Shin bone.",{v:"f",r:["tibia"]}),
+T("core","Transversus abdominis","tranz-VER-sus ab-DOM-i-nis","腹横肌","最深层的腹肌，像腰带一样横着包住腹部，稳定腰椎和骨盆。","Engage TA on the exhale.",{v:"f",r:["ta"]}),
+T("core","Rectus abdominis","REK-tus ab-DOM-i-nis","腹直肌","\"六块腹肌\"，竖直从胸骨到耻骨，负责躯干屈曲。","Works in the hundred.",{v:"f",r:["abs"]}),
+T("core","External oblique","ek-STER-nul oh-BLEEK","腹外斜肌","斜着走的浅层腹肌，负责旋转和侧屈。","Like hands in your pockets.",{v:"f",r:["extob"]}),
+T("core","Internal oblique","in-TER-nul oh-BLEEK","腹内斜肌","在腹外斜肌下面，方向相反，配合旋转。","Works with the opposite external oblique.",{v:"f",r:["intob"]}),
+T("core","Multifidus","mul-TIF-i-dus","多裂肌","脊柱两侧很深、很小的肌肉，一节一节稳定脊椎。","Deep spine stabiliser.",{v:"b",r:["multi"]}),
+T("core","Erector spinae","ee-REK-ter SPY-nee","竖脊肌","沿着脊柱两边的长肌肉，负责伸展脊柱、保持直立。","Works in swan.",{v:"b",r:["erector"]}),
+T("core","Diaphragm","DY-uh-fram","膈肌","胸腔下面的圆顶形肌肉，最主要的呼吸肌。","Main breathing muscle.",{v:"f",r:["diaph"]}),
+T("core","Pelvic floor","PEL-vik FLOR","盆底肌","骨盆底部像吊床一样的肌群，和腹横肌一起工作。","Lift gently with TA.",{v:"f",r:["pfloor"]}),
+T("core","Quadratus lumborum","kwod-RAY-tus lum-BOR-um","腰方肌","腰部深层的方形肌肉，连接骨盆和最下面的肋骨，负责侧屈。","Side bending of the lower back.",{v:"b",r:["ql"]}),
+T("hip","Gluteus maximus","GLOO-tee-us MAX-i-mus","臀大肌","最大的臀肌，负责髋伸展和外旋。","Bridging.",{v:"b",r:["glmax"]}),
+T("hip","Gluteus medius","GLOO-tee-us MEE-dee-us","臀中肌","臀部外上方，负责髋外展，稳定骨盆。","Side-lying leg lifts.",{v:"b",r:["glmed"]}),
+T("hip","Iliopsoas","il-ee-oh-SO-us","髂腰肌","最主要的屈髋肌，从腰椎和骨盆内侧连到股骨。","Hip flexor.",{v:"f",r:["psoas"]}),
+T("hip","Quadriceps","KWOD-ri-seps","股四头肌","大腿前面 4 块肌肉，负责伸膝。","Footwork on the Reformer.",{v:"f",r:["quad"]}),
+T("hip","Hamstrings","HAM-strings","腘绳肌","大腿后面 3 块肌肉，负责屈膝和伸髋。","Feet in straps.",{v:"b",r:["ham"]}),
+T("hip","Adductors","uh-DUK-terz","内收肌群","大腿内侧，负责把腿往中线收。","Squeeze the ring.",{v:"f",r:["add"]}),
+T("hip","Gastrocnemius","gas-trok-NEE-mee-us","腓肠肌","小腿后面最明显的肌肉，负责跖屈（绷脚、踮脚）。","Calf raises.",{v:"b",r:["gastroc"]}),
+T("sh","Trapezius","truh-PEE-zee-us","斜方肌","背上部菱形的大肌肉，分上、中、下三部分。","Upper traps often too tense.",{v:"b",r:["trap"]}),
+T("sh","Rhomboids","ROM-boydz","菱形肌","在两块肩胛骨之间，负责肩胛后缩。","Squeeze the shoulder blades.",{v:"b",r:["rhomb"]}),
+T("sh","Serratus anterior","ser-AY-tus an-TEER-ee-er","前锯肌","肋骨侧面像锯齿的肌肉，把肩胛骨贴在胸廓上、前伸。","Keeps the scapula on the rib cage.",{v:"f",r:["serr"]}),
+T("sh","Latissimus dorsi","luh-TIS-i-mus DOR-sy","背阔肌","背部最宽的肌肉，把手臂往下、往后拉。","Pulling straps down.",{v:"b",r:["lat"]}),
+T("sh","Pectoralis major","pek-tuh-RAL-is MAY-jer","胸大肌","胸前的大肌肉，负责手臂内收和内旋。","Chest muscle.",{v:"f",r:["pec"]}),
+T("sh","Deltoid","DEL-toyd","三角肌","包住肩膀的三角形肌肉，负责手臂外展。","Lifting the arms to the side.",{v:"f",r:["delt"]}),
+T("sh","Rotator cuff","roh-TAY-ter KUF","肩袖","4 块小肌肉 (SITS) 包住肩关节，稳定肩膀。","Supraspinatus, infraspinatus, teres minor, subscapularis.",{v:"b",r:["cuff"]}),
+T("sh","Biceps brachii","BY-seps BRAY-kee-eye","肱二头肌","上臂前面，两个头，负责屈肘和前臂旋后。","Bend the elbow.",{v:"f",r:["bicep"]}),
+T("sh","Triceps brachii","TRY-seps BRAY-kee-eye","肱三头肌","上臂后面，三个头，负责伸肘。","Straighten the elbow.",{v:"b",r:["tricep"]}),
+T("stott","Breathing","BREE-thing","呼吸","STOTT 原则 1：胸式侧向呼吸 (lateral breathing)，吸气时肋骨向两侧和后面扩张，呼气时收紧深层腹肌。","Inhale wide into the ribs.",{v:"f",r:["diaph","ribs"]}),
+T("stott","Pelvic placement","PEL-vik PLAYS-ment","骨盆位置","STOTT 原则 2：保持 neutral 或 imprint 的骨盆位置。","Neutral or imprint.",{v:"f",r:["pelvis"]}),
+T("stott","Neutral pelvis","NOO-trul PEL-vis","骨盆中立位","躺着时 ASIS 和耻骨在同一水平面，腰椎保留自然弧度。","ASIS and pubic bone level.",{v:"f",r:["asis","pubic"]}),
+T("stott","Imprinted pelvis","im-PRIN-tid PEL-vis","骨盆印刻位","骨盆稍微后倾，腰椎轻贴垫子，保护腰部。","Lower back gently towards the mat.",{v:"b",r:["spineL","sacrum"]}),
+T("stott","Rib cage placement","RIB KAYJ PLAYS-ment","胸廓位置","STOTT 原则 3：肋骨不外翻，保持和骨盆对齐。","Ribs soft, not flaring.",{v:"f",r:["ribs"]}),
+T("stott","Scapular stabilization","SKAP-yoo-ler stay-bi-ly-ZAY-shun","肩胛稳定","STOTT 原则 4：肩胛骨在背上保持稳定，不耸肩。","Shoulders away from the ears.",{v:"b",r:["scap"]}),
+T("stott","Head and cervical placement","HED and SER-vi-kul PLAYS-ment","头部与颈椎位置","STOTT 原则 5：颈椎保持自然弧度，头顶延长。","Lengthen through the crown.",{v:"b",r:["head","spineC"]})
+];
+// 怎么找到它 (find) + Pilates cue, keyed by term
+const FC={
+"Transversus abdominis":["咳嗽一下，或者吹蜡烛、吹气球时，肚子深处往里收紧的感觉就是它。手指放在髂前上棘 (ASIS) 往里两指的地方，咳嗽时能摸到它收紧。","Exhale, draw the abdominals in and up, as if zipping up a tight pair of jeans."],
+"Rectus abdominis":["躺下，抬头看自己的肚子（仰卧起坐刚开始的动作），肚脐上下中间那条竖着变硬的肌肉。","Exhale, nod the head and curl the upper body up, sliding the ribs towards the pelvis."],
+"External oblique":["坐着转身去拿身后的包时，肋骨侧下方的肌肉会收紧。手插裤兜的方向就是它纤维的方向。","Rotate from the waist; keep the pelvis still and spiral the ribs towards the opposite hip."],
+"Internal oblique":["转身时，一边的腹内斜肌和另一边的腹外斜肌一起用力。咳嗽时腰两侧也能感到它。","As you twist, draw the waist in on the exhale and close the ribs towards the pelvis."],
+"Multifidus":["趴着，手指放在腰椎两侧，轻轻抬起对侧的手臂或腿，脊柱旁边很深的地方会微微鼓起。","Lengthen the spine one vertebra at a time and keep a long neutral spine as you move."],
+"Erector spinae":["趴着把胸口抬起来往前看，手放在腰两边，能摸到两条竖着变硬的长条。弯腰捡东西后站起来也会用到它。","Lengthen through the crown of the head and extend the upper back, keeping the abdominals engaged."],
+"Diaphragm":["手放在肋骨下缘，深吸气时肋骨往两边打开，这时膈肌在往下降。打嗝就是膈肌在抽筋。","Inhale wide into the back and sides of the rib cage; exhale and feel the ribs knit together."],
+"Pelvic floor":["想象憋住小便，或者忍住不放屁时，骨盆底部往上提的感觉就是它。","Gently lift the pelvic floor and draw the navel towards the spine as you exhale."],
+"Quadratus lumborum":["站着，把一边的胯往上提（像一只脚踩在台阶上那样），腰侧最下面的肋骨和骨盆之间会收紧。","Lengthen the waist on both sides; keep the hips level and avoid hitching one hip."],
+"Gluteus maximus":["从椅子上站起来或者爬楼梯时，摸屁股会感到它收紧。","Press through the heels and articulate the spine up into the bridge, one vertebra at a time."],
+"Gluteus medius":["单腿站立时，站着那条腿的髋外侧上方会变硬，它在防止骨盆往另一边掉。","Keep the pelvis level and square as you take the leg out to the side."],
+"Iliopsoas":["坐着把膝盖往胸口抬，大腿根部很深的地方在用力。上楼梯抬腿时也在用它。它很深，不容易直接摸到。","Lift the legs to tabletop without gripping in the front of the hips; keep the pelvis stable."],
+"Quadriceps":["坐着把小腿伸直，大腿前面会变硬。从蹲着站起来时也会用到。","Press out to straight legs, lengthening through the back of the knees without locking them."],
+"Hamstrings":["趴着，把脚跟往屁股方向勾，大腿后面会收紧。","Lower the legs with control, pressing down into the straps; feel the back of the legs working."],
+"Adductors":["两腿之间夹一个枕头用力夹紧，大腿内侧会变硬。","Zip the inner thighs together as you press the carriage out."],
+"Gastrocnemius":["踮起脚尖站着，小腿后面鼓起来的就是它。","Lower the heels under the bar with control, then rise high onto the balls of the feet."],
+"Trapezius":["耸肩时，肩膀和脖子之间变硬的是上斜方肌；把肩胛骨往下、往后收，用的是中、下斜方肌。","Slide the shoulder blades down the back and keep space between the ears and shoulders."],
+"Rhomboids":["把两边肩胛骨往中间夹，像拉开一个很重的抽屉，两块肩胛骨中间会收紧。","Draw the shoulder blades together as you pull, then let them glide apart with control."],
+"Serratus anterior":["推墙或者做俯卧撑撑到最高点时，腋下肋骨侧面像锯齿一样的肌肉在用力。","Keep the shoulder blades wide and connected to the rib cage as you press the carriage away."],
+"Latissimus dorsi":["从高处拉东西下来时，比如拉公交车扶手、引体向上，腋下后面那块宽宽的肌肉会收紧。","Press the arms down by your sides and lengthen the back of the neck."],
+"Pectoralis major":["两手掌在胸前用力互相推，胸前会变硬。拥抱别人时也在用它。","Bring the arms together as if hugging a tree, keeping the chest open and the shoulder blades stable."],
+"Deltoid":["把手臂往侧面抬起，肩膀外面圆圆的那块会变硬。","Lift the arms to shoulder height without lifting the shoulders."],
+"Rotator cuff":["手肘贴在身体旁边，前臂向外打开（像推开一扇门），肩胛骨背面在用力。","Keep the elbows by the waist as you rotate the arms out; keep the head of the arm centred in the socket."],
+"Biceps brachii":["提购物袋、举杯喝水时，上臂前面会鼓起来。","Curl the arms, keeping the elbows still and the shoulders down."],
+"Triceps brachii":["双手撑着椅子把身体撑起来，上臂后面会变硬。","Straighten the arms behind you and keep the upper arms still."],
+"Breathing":["双手放在肋骨两侧，吸气时手被往外推，呼气时肋骨往里收。","Inhale to prepare, breathing wide into the back and sides of the rib cage. Exhale, draw the abdominals in."],
+"Pelvic placement":["仰卧屈膝，感受骨盆是不是平放：既不往前倾，也不往后卷。","Find neutral: hip bones and pubic bone level, with a small natural curve in the lower back."],
+"Neutral pelvis":["仰卧，双手做成一个三角形：掌根放在两边的 ASIS，指尖放在耻骨上。三角形和垫子平行，就是中立位。","Your hand triangle lies flat, parallel to the mat."],
+"Imprinted pelvis":["仰卧时，腰下面原本有一个小空隙。轻轻收腹，让腰贴近垫子，但不要用屁股去卷。","Exhale and gently imprint the lower back towards the mat, without tucking the tailbone."],
+"Rib cage placement":["手放在胸骨下面的肋骨上，把手臂举过头。如果肋骨往前顶出来，就是 flaring。","Keep the ribs soft and connected as the arms go overhead; don't let them flare."],
+"Scapular stabilization":["双手往前推墙，感受肩胛骨贴在背上、不耸肩。","Shoulders down and wide; stabilise the shoulder blades on the back."],
+"Head and cervical placement":["下巴微微收，好像头顶被一根线往上拉。","Lengthen the back of the neck; when you curl up, nod the head forward first."],
+"Cervical spine":["低头时，后颈最突出的那一节是 C7。","Lengthen through the back of the neck."],
+"Thoracic spine":["双手抱胸，上半身左右转，转动主要发生在这一段。","Rotate from the upper back and keep the pelvis square."],
+"Lumbar spine":["双手叉腰，大拇指往后，按在腰的中间。","Keep a small natural curve in the lower back."],
+"Sacrum":["躺下时平贴在垫子上的那块屁股上方的平骨。","Keep the sacrum heavy on the mat."],
+"Coccyx":["屁股缝最上面那个尖尖的骨头。","Lengthen the tailbone towards the heels."],
+"Pelvis":["双手叉腰，手下面摸到的那条骨头边缘（髂嵴）就是骨盆的上缘。","Keep the pelvis level and stable."],
+"ASIS":["双手叉腰，再往前摸，裤腰前面两边各有一个尖尖的骨头。","Keep both hip bones level, like two headlights shining forward."],
+"Pubic symphysis":["小腹最下面、正中间的那块硬骨头。","Keep the hip bones and pubic bone on the same plane."],
+"Ischial tuberosity":["坐在硬椅子上左右晃一晃，屁股下面顶着的两块骨头。","Sit tall on your sit bones."],
+"Rib cage":["双手放在身体两侧，能摸到一条一条的肋骨。","Breathe into the sides and back of the ribs."],
+"Sternum":["胸口正中间平平的骨头，领带垂下来的地方。","Keep the sternum lifted as you extend the upper back."],
+"Clavicle":["脖子下面、两边横着的骨头。","Widen across the collarbones."],
+"Scapula":["一只手绕到背后，手背贴着背，能摸到三角形的骨头边缘。","Glide the shoulder blades down the back."],
+"Humerus":["上臂里面那根骨头，捏一下上臂就能摸到。","Keep the head of the arm bone centred in the shoulder socket."],
+"Femur":["大腿里面那根长骨头。","Keep the thighs parallel, knees in line with the hips."],
+"Greater trochanter":["手放在大腿外侧最上面，把腿往里、往外转，能感到一块骨头在手下转动。","Rotate the legs from the hips."],
+"Tibia":["小腿前面摸到的那条硬硬的边。","Keep the knees tracking over the second toes."]
+};
+// ---- Priority 1 additions (course Ch 1–5) ----
+D.push(
+T("move","Anterior pelvic tilt","an-TEER-ee-er PEL-vik TILT","骨盆前倾","骨盆上缘向前、向下转，腰椎弧度变大。","ASIS moves forward and down.",{v:"f",r:["pelvis"],a:["M160 230 Q176 205 160 182"]}),
+T("move","Posterior pelvic tilt","pos-TEER-ee-er PEL-vik TILT","骨盆后倾","骨盆上缘向后转，腰椎变平。Imprint 就是轻微的后倾。","Tucking the tailbone under.",{v:"f",r:["pelvis"],a:["M160 182 Q176 205 160 230"]}),
+T("move","Horizontal abduction","hor-i-ZON-tul ab-DUK-shun","水平外展","手臂在肩膀高度，从前面向两侧打开，发生在水平面。","Opening the arms in Hug-a-tree.",{v:"f",r:["shoulderJ"],a:["M80 96 Q50 70 20 96"]}),
+T("move","Horizontal adduction","hor-i-ZON-tul uh-DUK-shun","水平内收","手臂在肩膀高度，从两侧向前合拢。","Closing the arms in Hug-a-tree.",{v:"f",r:["pec"],a:["M20 96 Q50 70 80 96"]}),
+T("move","Radial deviation","RAY-dee-ul dee-vee-AY-shun","桡偏","手腕向大拇指那一侧偏。","Wrist bends towards the thumb side.",{v:"f",r:["wrist"]}),
+T("move","Ulnar deviation","UL-nar dee-vee-AY-shun","尺偏","手腕向小拇指那一侧偏。","Wrist bends towards the little finger side.",{v:"f",r:["wrist"]}),
+
+T("bone","Spine of the scapula","SPINE ov the SKAP-yoo-luh","肩胛冈","肩胛骨背面横着的一条骨嵴，一直延伸到肩峰。","A horizontal ridge across the back of the scapula.",{v:"b",r:["sspine"]}),
+T("bone","Medial border","MEE-dee-ul BOR-der","肩胛骨内侧缘","肩胛骨靠近脊柱的那条边。","Runs parallel to the spine.",{v:"b",r:["medb"]}),
+T("bone","Inferior angle","in-FEER-ee-er ANG-gul","肩胛骨下角","肩胛骨最下面的尖角，大约在 T7 的高度。","Level with T7.",{v:"b",r:["infang"]}),
+T("bone","Superior angle","soo-PEER-ee-er ANG-gul","肩胛骨上角","肩胛骨内侧缘最上面的角，大约在 T2 的高度，肩胛提肌附着在这里。","Level with T2.",{v:"b",r:["supang"]}),
+T("bone","Acromion","uh-KROH-mee-on","肩峰","肩胛冈最外面的末端，形成肩膀最高点。","The top of the shoulder.",{v:"b",r:["acrom"]}),
+T("bone","Coracoid process","KOR-uh-koyd PROH-ses","喙突","肩胛骨从前面伸出来的一个小钩，在锁骨下面。胸小肌附着在这里。","Below the clavicle, at the front.",{v:"f",r:["coracoid"]}),
+T("bone","Spinous process","SPY-nus PROH-ses","棘突","每节椎骨向后突出的部分，摸背中间那一排凸起就是。","The bumps down the middle of the back.",{v:"b",r:["spinous","spineT"]}),
+T("bone","Transverse process","tranz-VERS PROH-ses","横突","每节椎骨向两侧伸出的部分，很多深层肌肉附着在这里。","Sticks out to each side of a vertebra.",{v:"b",r:["transv"]}),
+T("bone","C7","SEE SEV-en","第七颈椎（隆椎）","低头时后颈最突出的一节，叫 vertebra prominens。","The big bump at the base of the neck.",{v:"b",r:["c7"]}),
+T("bone","Twelfth rib","TWELFTH RIB","第 12 肋","最下面的一对肋骨，很短，只连到 T12，前面不连胸骨（浮肋）。","A floating rib.",{v:"b",r:["rib12"]}),
+T("bone","Iliac crest","IL-ee-ak KREST","髂嵴","骨盆上缘的弧形骨头。两侧髂嵴最高点的连线大约在 L4。","Hands on hips.",{v:"f",r:["icrest"]}),
+T("bone","PSIS","P-S-I-S","髂后上棘","Posterior Superior Iliac Spine：骨盆后面的两个点，就是背后的两个\"腰窝\"。","The two dimples above the buttocks.",{v:"b",r:["psis"]}),
+T("bone","Pubic crest","PYOO-bik KREST","耻骨嵴","耻骨上缘，小腹最下面摸到的横着的骨头边。","Top edge of the pubic bone.",{v:"f",r:["pcrest"]}),
+T("bone","Patella","puh-TEL-uh","髌骨（膝盖骨）","膝关节前面的小圆骨头，长在股四头肌肌腱里面。","Kneecap.",{v:"f",r:["patella"]}),
+T("bone","Tibial tuberosity","TIB-ee-ul too-ber-OS-i-tee","胫骨粗隆","膝盖下面、胫骨前面的凸起，股四头肌通过髌韧带附着在这里。","Bump below the kneecap.",{v:"f",r:["tibtub"]}),
+T("bone","Femoral condyles","FEM-or-ul KON-dylz","股骨髁","股骨下端左右两个圆形膨大，和胫骨组成膝关节。","Either side of the knee.",{v:"f",r:["condyle"]}),
+T("bone","Medial malleolus","MEE-dee-ul muh-LEE-oh-lus","内踝","脚踝内侧凸起的骨头，属于胫骨。","Inner ankle bone (tibia).",{v:"f",r:["medmal"]}),
+T("bone","Lateral malleolus","LAT-er-ul muh-LEE-oh-lus","外踝","脚踝外侧凸起的骨头，属于腓骨，比内踝低一点。","Outer ankle bone (fibula).",{v:"f",r:["latmal"]}),
+T("bone","Calcaneus","kal-KAY-nee-us","跟骨","脚后跟的大骨头，跟腱附着在这里。","Heel bone.",{v:"b",r:["calc"]}),
+
+T("joint","Synovial joint","sy-NOH-vee-ul JOYNT","滑膜关节","有关节腔和滑液、可以自由活动的关节。身体里大部分活动关节都是这种。","Shoulder, hip, knee.",{v:"f",r:["shoulderJ","hipJ","knee"]}),
+T("joint","Ball-and-socket joint","BAWL and SOK-it JOYNT","球窝关节","一端像球、一端像窝，可以向各个方向活动，还能旋转。","Shoulder and hip.",{v:"f",r:["shoulderJ","hipJ"]}),
+T("joint","Hinge joint","HINJ JOYNT","屈戌关节（铰链关节）","像门的合页，主要只能屈和伸。","Elbow; the knee is a modified hinge.",{v:"f",r:["elbow","knee"]}),
+T("joint","Pivot joint","PIV-ut JOYNT","车轴关节","一块骨头绕另一块骨头转动。","Atlas and axis (C1–C2): shaking the head \"no\".",{v:"b",r:["spineC"]}),
+T("joint","Plane joint","PLAYN JOYNT","平面关节","两个平面互相滑动，活动范围小。Also called gliding joint。","Acromioclavicular joint, between carpal bones.",{v:"f",r:["acj"]}),
+T("joint","Saddle joint","SAD-ul JOYNT","鞍状关节","两面都像马鞍，可以屈伸、内收外展。","Base of the thumb.",{v:"f",r:["hand"]}),
+T("joint","Condyloid joint","KON-di-loyd JOYNT","椭圆关节","椭圆形的面配一个凹面，可以屈伸、外展内收，但不能旋转。Also called ellipsoid joint。","Wrist (radiocarpal joint).",{v:"f",r:["wrist"]}),
+T("joint","Glenohumeral joint","glee-noh-HYOO-mer-ul JOYNT","盂肱关节（肩关节）","肱骨头和肩胛骨关节盂组成的球窝关节，是全身活动范围最大的关节，所以稳定性要靠肩袖。","The main shoulder joint.",{v:"f",r:["shoulderJ"]}),
+T("joint","Sternoclavicular joint","ster-noh-kluh-VIK-yoo-ler JOYNT","胸锁关节","锁骨和胸骨的连接，是手臂和躯干之间唯一的骨性连接。","Where the collarbone meets the sternum.",{v:"f",r:["scj"]}),
+T("joint","Acromioclavicular joint","uh-kroh-mee-oh-kluh-VIK-yoo-ler JOYNT","肩锁关节","肩峰和锁骨外端的连接。","Top of the shoulder.",{v:"f",r:["acj"]}),
+T("joint","Scapulothoracic joint","skap-yoo-loh-thoh-RAS-ik JOYNT","肩胛胸壁关节","肩胛骨在胸廓上滑动，不是真正的骨性关节，靠肌肉控制。","Where scapular stabilization happens.",{v:"b",r:["scap"]}),
+T("joint","Intervertebral joint","in-ter-VER-tuh-brul JOYNT","椎间关节","相邻两节椎骨之间的连接，中间有椎间盘 (intervertebral disc)。","Articulate the spine bone by bone.",{v:"b",r:["ivj"]}),
+T("joint","Costovertebral joint","kos-toh-VER-tuh-brul JOYNT","肋椎关节","肋骨和胸椎的连接，让肋骨在呼吸时能活动。","Ribs move as you breathe.",{v:"b",r:["costv"]}),
+T("joint","Sacroiliac joint","say-kroh-IL-ee-ak JOYNT","骶髂关节","骶骨和髂骨的连接，活动很小、很稳定，简称 SI joint。","Near the PSIS.",{v:"b",r:["sij"]}),
+T("joint","Hip joint","HIP JOYNT","髋关节","股骨头和髋臼组成的球窝关节，比肩关节稳定。Also called coxal joint。","Leg circles happen here.",{v:"f",r:["hipJ"]}),
+T("joint","Tibiofemoral joint","tib-ee-oh-FEM-or-ul JOYNT","胫股关节（膝关节）","股骨和胫骨之间的关节，中间有半月板 (menisci)。","The main knee joint.",{v:"f",r:["knee"]}),
+T("joint","Talocrural joint","tay-loh-KROO-rul JOYNT","距小腿关节（踝关节）","胫骨、腓骨和距骨组成，负责背屈和跖屈。","Flex and point the feet.",{v:"f",r:["ankle"]}),
+
+T("tissue","Tendon","TEN-dun","肌腱","把肌肉连接到骨头上的结缔组织。","Achilles tendon: calf to heel.",{v:"b",r:["achil"]}),
+T("tissue","Ligament","LIG-uh-ment","韧带","把骨头连接到骨头上，稳定关节。","Knee ligaments.",{v:"f",r:["knee"]}),
+T("tissue","Fascia","FASH-ee-uh","筋膜","包裹肌肉、把全身连成一张网的结缔组织。","Thoracolumbar fascia in the lower back.",{v:"b",r:["tlf"]}),
+T("tissue","Aponeurosis","ap-oh-noo-ROH-sis","腱膜","扁平、片状的肌腱。","Abdominal aponeurosis / linea alba.",{v:"f",r:["linea"]}),
+T("tissue","Bursa","BER-suh","滑囊","关节附近充满液体的小囊，减少摩擦。复数 bursae。","Subacromial bursa in the shoulder.",{v:"b",r:["acrom"]}),
+T("tissue","Retinaculum","ret-i-NAK-yoo-lum","支持带","像手环一样把肌腱固定在原位的筋膜带。","At the front of the ankle and wrist.",{v:"f",r:["retin"]}),
+T("tissue","Cartilage","KAR-ti-lij","软骨","光滑、有弹性的组织，覆盖关节面，减少摩擦、缓冲压力。","Menisci of the knee.",{v:"f",r:["knee"]}),
+T("tissue","Origin","OR-i-jin","起点","肌肉比较固定、通常靠近躯干的附着点。","Biceps origin: scapula.",{v:"f",r:["shoulderJ","bicep1"]}),
+T("tissue","Insertion","in-SER-shun","止点","肌肉比较活动、通常离躯干较远的附着点。肌肉收缩时把止点拉向起点。","Biceps insertion: radius.",{v:"f",r:["elbow","bicep1"]}),
+T("tissue","Action","AK-shun","作用","肌肉收缩时产生的动作。","Biceps action: elbow flexion.",{v:"f",r:["bicep1"],a:["M30 200 Q12 160 40 128"]}),
+T("tissue","Agonist","AG-oh-nist","主动肌（原动肌）","负责一个动作的主要肌肉。Also: prime mover。","Biceps in a biceps curl.",{v:"f",r:["bicep"]}),
+T("tissue","Antagonist","an-TAG-oh-nist","拮抗肌","做相反动作的肌肉，在主动肌收缩时放松。","Triceps is the antagonist of biceps.",{v:"b",r:["tricep"]}),
+T("tissue","Synergist","SIN-er-jist","协同肌","帮助主动肌完成同一个动作的肌肉。","Brachialis helps biceps flex the elbow.",{v:"f",r:["bicep","elbow"]}),
+T("tissue","Stabilizer","STAY-bi-ly-zer","稳定肌（固定肌）","收缩来固定身体某个部位，让其他部位可以有效活动。","TA stabilises the pelvis in Footwork.",{v:"f",r:["ta"]}),
+T("tissue","Concentric contraction","kon-SEN-trik kon-TRAK-shun","向心收缩","肌肉一边用力一边缩短。","Lifting in a biceps curl.",{v:"f",r:["bicep1"],a:["M30 200 Q12 160 40 128"]}),
+T("tissue","Eccentric contraction","ek-SEN-trik kon-TRAK-shun","离心收缩","肌肉一边用力一边被拉长，用来控制动作。Pilates 里\"with control\"常常就是离心。","Returning the carriage slowly.",{v:"f",r:["bicep1"],a:["M40 128 Q12 160 30 200"]}),
+T("tissue","Isometric contraction","eye-soh-MET-rik kon-TRAK-shun","等长收缩","肌肉用力，但长度不变、关节不动。","Holding the Hundred position.",{v:"f",r:["abs"]}),
+
+T("neck","Sternocleidomastoid","ster-noh-kly-doh-MAS-toyd","胸锁乳突肌","颈部两侧斜着的肌肉。两侧一起收缩：屈颈；一侧收缩：头向同侧侧屈、向对侧旋转。","Often overworks when curling up.",{v:"f",r:["scm"]}),
+T("neck","Scalenes","SKAY-leenz","斜角肌","颈部两侧深层，连到第 1、2 肋。帮助吸气时上提肋骨，也能侧屈颈部。","Accessory breathing muscles.",{v:"f",r:["scal"]}),
+T("neck","Splenius capitis","SPLEE-nee-us KAP-i-tis","头夹肌","后颈的扁平肌肉，伸展头部，并让头转向同侧。","Look up and turn the head.",{v:"b",r:["splen"]}),
+T("neck","Suboccipitals","sub-ok-SIP-i-tulz","枕下肌群","颅骨底部很小的深层肌肉，控制头部细微的点头和转动。","Fine-tunes head position.",{v:"b",r:["subocc"]}),
+T("neck","Transversospinalis","tranz-ver-soh-spy-NAL-is","横突棘肌群","脊柱深层肌群，包括 semispinalis、multifidus、rotatores，负责伸展和向对侧旋转。","Deep spine extensors and rotators.",{v:"b",r:["tsp"]}),
+T("neck","Intercostals","in-ter-KOS-tulz","肋间肌","肋骨之间的肌肉。肋间外肌帮助吸气，肋间内肌帮助用力呼气。","Ribs open and close.",{v:"f",r:["icost"]}),
+T("neck","Serratus posterior superior","ser-AY-tus pos-TEER-ee-er soo-PEER-ee-er","上后锯肌","背上部深层的薄肌肉，帮助上提肋骨（吸气）。","Under the rhomboids.",{v:"b",r:["spsup"]}),
+T("neck","Serratus posterior inferior","ser-AY-tus pos-TEER-ee-er in-FEER-ee-er","下后锯肌","背下部深层的薄肌肉，把下面的肋骨往下拉（呼气）。","Under the latissimus dorsi.",{v:"b",r:["spinf"]}),
+T("neck","Levatores costorum","lev-uh-TOR-eez kos-TOR-um","肋提肌","从胸椎横突连到下一根肋骨的小肌肉，帮助上提肋骨。","Small helpers of inhalation.",{v:"b",r:["levcost"]}),
+
+T("sh","Levator scapulae","luh-VAY-ter SKAP-yoo-lee","肩胛提肌","从颈椎横突连到肩胛骨上角，上提肩胛骨。紧张时肩颈会酸。","Shrugging muscle.",{v:"b",r:["levsc"]}),
+T("sh","Pectoralis minor","pek-tuh-RAL-is MY-ner","胸小肌","在胸大肌下面，从喙突连到肋骨，把肩胛骨往前、往下拉。太紧会造成圆肩。","Tight in rounded shoulders.",{v:"f",r:["pecmin"]}),
+T("sh","Teres major","TEH-reez MAY-jer","大圆肌","从肩胛骨下角连到肱骨，负责手臂后伸、内收、内旋，是背阔肌的\"小帮手\"。","Works with latissimus dorsi.",{v:"b",r:["teres"]}),
+T("sh","Coracobrachialis","kor-uh-koh-bray-kee-AL-is","喙肱肌","从喙突连到肱骨内侧，帮助手臂前屈和内收。","Upper inner arm.",{v:"f",r:["cbr"]}),
+
+T("hip","Gluteus minimus","GLOO-tee-us MIN-i-mus","臀小肌","最小、最深的臀肌，在臀中肌下面，负责外展和内旋。","Under gluteus medius.",{v:"b",r:["glmin"]}),
+T("hip","Piriformis","pir-i-FOR-mis","梨状肌","从骶骨连到大转子，负责髋外旋。坐骨神经从它旁边经过。","Hip external rotator.",{v:"b",r:["pirif"]}),
+T("hip","Deep lateral rotators","DEEP LAT-er-ul roh-TAY-terz","髋深层外旋肌群","\"深层六肌\"：piriformis、两块 gemellus、两块 obturator、quadratus femoris。负责髋外旋。","Pilates V position.",{v:"b",r:["lrot"]}),
+T("hip","Tensor fasciae latae","TEN-ser FASH-ee-ee LAY-tee","阔筋膜张肌","髋前外侧的小肌肉，通过髂胫束作用，负责屈髋、外展、内旋。简称 TFL。","Front of the hip, outer side.",{v:"f",r:["tfl"]}),
+T("hip","Iliotibial band","il-ee-oh-TIB-ee-ul BAND","髂胫束","大腿外侧一条很厚的筋膜带，从髂骨连到胫骨。简称 IT band。","Outer thigh.",{v:"f",r:["itb"]}),
+T("hip","Sartorius","sar-TOR-ee-us","缝匠肌","全身最长的肌肉，从 ASIS 斜着跨过大腿到膝内侧。屈髋、外展、外旋，并屈膝（盘腿坐的动作）。","Cross-legged sitting.",{v:"f",r:["sart"]}),
+T("hip","Soleus","SOH-lee-us","比目鱼肌","在腓肠肌下面，负责跖屈，屈膝时用得更多。","Calf raise with bent knees.",{v:"b",r:["soleus"]}),
+T("hip","Popliteus","pop-LIT-ee-us","腘肌","膝盖后面的小肌肉，屈膝开始时帮助\"解锁\"膝关节。","Unlocks the knee.",{v:"b",r:["popl"]}),
+T("hip","Tibialis anterior","tib-ee-AL-is an-TEER-ee-er","胫骨前肌","小腿前面，负责背屈（勾脚）和内翻。","Flexing the feet.",{v:"f",r:["tibant"]}),
+T("hip","Tibialis posterior","tib-ee-AL-is pos-TEER-ee-er","胫骨后肌","小腿深层，负责跖屈和内翻，支撑足弓。","Supports the arch.",{v:"b",r:["tibpost"]}),
+T("hip","Fibularis longus and brevis","fib-yoo-LAR-is LONG-gus and BREV-is","腓骨长肌、腓骨短肌","小腿外侧，负责外翻和跖屈，稳定脚踝。Also called peroneus。","Outer lower leg.",{v:"f",r:["fib"]}),
+T("hip","Plantar fascia","PLAN-tar FASH-ee-uh","足底筋膜","脚底从跟骨到脚趾的一层厚筋膜，支撑足弓。","Sole of the foot.",{v:"f",r:["foot"]})
+);
+Object.assign(FC,{
+"Anterior pelvic tilt":["站着，双手放在髂嵴上，把屁股往后翘，腰的弧度变大，手指会往前、往下转。","Avoid arching the lower back; keep the ribs and pelvis connected."],
+"Posterior pelvic tilt":["站着把尾骨往前下方卷，腰变平，这就是后倾。","Exhale and gently imprint, without gripping the glutes."],
+"Horizontal abduction":["双臂向前平举，再向两侧打开，像要拥抱一棵大树后放开。","Open the arms wide, keeping the shoulder blades stable."],
+"Horizontal adduction":["双臂从两侧向前合拢，像拥抱一棵大树。","Bring the arms together as if hugging a tree."],
+"Spine of the scapula":["一只手搭到对侧肩膀后面，往下摸，会摸到一条横着的骨嵴。","Glide the shoulder blades down the back."],
+"Medial border":["请别人把手背到身后，肩胛骨内侧的边会翘起来，很容易摸到。","Keep the shoulder blades flat on the rib cage."],
+"Inferior angle":["沿着肩胛骨内侧缘往下摸，摸到最下面的尖角。手臂举高时它会向外转。","Draw the inferior angles gently down and towards each other."],
+"Superior angle":["在脖子根部和肩胛骨之间，摸肩膀上方靠里的位置。耸肩时它会往上动。","Release the tension between the ears and shoulders."],
+"Acromion":["沿着锁骨往外摸，到肩膀最高、最外面的一个平台。","Keep the shoulders level and wide."],
+"Coracoid process":["在锁骨外侧三分之一的下面，往里按大约两指深，能摸到一个硬点。按压时可能会有点酸。","Open across the front of the shoulders."],
+"Spinous process":["沿着背中间往下摸，一个一个小凸起就是棘突。弯腰时更明显。","Articulate through the spine, one vertebra at a time."],
+"C7":["低头，后颈最下面那个最大的凸起。转头时它基本不动（C6 会动）。","Lengthen the back of the neck from C7 to the crown."],
+"Twelfth rib":["双手放在腰两侧，从最下面的肋骨沿着往后、往下摸，摸到一个很短的尖。","Breathe into the back of the lower ribs."],
+"Iliac crest":["双手叉腰，手放在腰两边最上面的那条骨头边上。","Keep the iliac crests level."],
+"PSIS":["站着，摸屁股上方两侧的两个\"腰窝\"，下面的硬骨头就是 PSIS。","Keep both sides of the pelvis level and still."],
+"Pubic crest":["沿着肚子中线一直往下摸，摸到的第一个横着的硬骨头边。","Keep the pubic bone and hip bones level."],
+"Patella":["坐着伸直腿、放松大腿，可以左右推动的那块小骨头。","Lengthen through the back of the knees without locking."],
+"Tibial tuberosity":["从髌骨往下摸约三指，胫骨前面的一个凸起。","Knees track over the toes."],
+"Femoral condyles":["屈膝坐着，在髌骨两侧摸到两个圆圆的骨头边。","Keep the knees in line with the hips."],
+"Medial malleolus":["脚踝内侧最突出的骨头。","Heels together in Pilates V."],
+"Lateral malleolus":["脚踝外侧最突出的骨头，比内踝低、靠后。","Keep the ankles in line; don't let them roll out."],
+"Calcaneus":["脚后跟那块大骨头，用手握住整个后跟。","Press through the heels."],
+"Glenohumeral joint":["手放在另一边的肩膀前面，把手臂画圈，能感到肱骨头在里面转。","Keep the head of the arm bone centred in the socket."],
+"Sacroiliac joint":["在两个 PSIS 稍微往里、往下一点的位置。","Keep the pelvis stable and level."],
+"Hip joint":["站着，手指按在大腿根部前面（腹股沟中间），抬腿时能感到股骨头在转。","Fold at the hip, keeping the pelvis still."],
+"Talocrural joint":["坐着勾脚、绷脚，内外踝之间的那个关节在活动。","Flex and point through the ankles."],
+"Tendon":["踮脚站，摸脚后跟上方那条硬硬的粗绳子，就是跟腱。","Lower the heels with control, lengthening the back of the legs."],
+"Eccentric contraction":["拿一杯水，慢慢把手臂放下来，肱二头肌一边用力一边被拉长。","Return the carriage with control; resist the springs."],
+"Concentric contraction":["拿一杯水举到嘴边，肱二头肌一边用力一边缩短。","Exhale and press out."],
+"Isometric contraction":["双手互相用力推，手臂不动但肌肉在用力。","Hold the position and keep breathing."],
+"Sternocleidomastoid":["把头转向一边，另一边脖子前面会出现一条斜的\"绳子\"，从耳后连到锁骨。","Nod the head first and keep length in the back of the neck; don't push the chin forward."],
+"Scalenes":["深吸一口气，把气吸到最满，脖子两侧下方会紧起来。","Breathe into the sides of the ribs, keeping the neck relaxed."],
+"Splenius capitis":["手放在后颈，抬头往上看，再把头转向同一边，手下会变硬。","Lengthen through the crown of the head as you extend."],
+"Suboccipitals":["手指放在颅骨底部的后面，做一个非常小的点头\"是\"，能感到很深的地方在动。","Make a small nod, lengthening the back of the neck."],
+"Transversospinalis":["趴着把胸口稍微抬起，脊柱紧旁边深层在工作，摸不到，但能感觉到。","Lengthen and rotate from the spine, keeping the pelvis still."],
+"Intercostals":["手指放在两根肋骨之间，深吸气、用力呼气，能感到肋骨间的肌肉在动。","Feel the ribs open as you inhale and close as you exhale."],
+"Serratus posterior superior":["很深、很薄，摸不到。吸气时上背部肋骨往上扩张，有它在帮忙。","Breathe into the upper back."],
+"Serratus posterior inferior":["很深、很薄，摸不到。呼气时下面的肋骨往下收，有它在帮忙。","Exhale and knit the lower ribs together."],
+"Levatores costorum":["很小、很深，摸不到。吸气时背后的肋骨往上抬，有它在帮忙。","Breathe into the back of the rib cage."],
+"Levator scapulae":["耸肩时，后颈侧面靠近肩胛骨上角的地方会变硬。","Let the shoulders melt away from the ears."],
+"Pectoralis minor":["手放在喙突下方，把肩膀往前、往下推（像推东西往下压），手下会收紧。","Open across the collarbones; don't let the shoulders roll forward."],
+"Teres major":["手放在腋下后面、肩胛骨外侧，把手臂往后、往里拉，会摸到一块圆圆的肌肉。","Press the arms down and back, keeping the shoulders wide."],
+"Coracobrachialis":["手臂抬起一点、往身体里收，腋下前面上臂内侧会变硬。","Keep the arms lifted without lifting the shoulders."],
+"Gluteus minimus":["很深，在臀中肌下面，单腿站立时一起帮助稳定骨盆。","Keep the pelvis level as you lift the leg."],
+"Piriformis":["趴着屈膝，把小腿往里倒（髋外旋），屁股中间深处会收紧。","Rotate the legs from deep in the hips into Pilates V."],
+"Deep lateral rotators":["站着，把脚尖往外转，屁股深处、大转子后面会收紧。","Rotate from the hips, not the knees or feet."],
+"Tensor fasciae latae":["站着，手放在 ASIS 下面外侧，把腿往里转，手下会收紧。","Keep the knees tracking straight; don't let the thigh roll in."],
+"Iliotibial band":["侧躺，大腿外侧那条很硬、很平的带子。","Lengthen through the outside of the leg."],
+"Sartorius":["坐着，把一只脚的脚踝放到另一边膝盖上（盘腿），大腿内侧会出现一条斜线。","Turn the legs out into a frog position from the hips."],
+"Soleus":["屈膝站着踮脚，小腿后面深处在用力。","Rise onto the balls of the feet with soft knees."],
+"Popliteus":["很深，在膝盖窝里，摸不到。从完全伸直开始屈膝时，它先工作。","Soften the knees as you bend."],
+"Tibialis anterior":["坐着勾脚，小腿前面胫骨外侧会变硬。","Flex the feet strongly, toes towards the knees."],
+"Tibialis posterior":["很深，摸不到。踮脚时防止脚踝往内倒、托住足弓。","Keep the arches lifted as you rise."],
+"Fibularis longus and brevis":["坐着把脚底往外翻，小腿外侧会收紧。","Keep the ankles stable; don't let them sickle."],
+"Plantar fascia":["把脚趾往上翘，摸脚底中间会摸到一条绷紧的带子。","Spread the toes and lengthen the soles of the feet."]
+});
+// Beginner explanations (shown on flashcards)
+const XD={
+"Anatomical position":"想象一个人笔直站立，脸和脚尖朝前，双臂垂在身体两侧，手掌朝前。这是解剖学的\"标准起点\"：所有\"上下、前后、内外\"都以这个姿势为准来描述，不管这个人实际是躺着、趴着还是倒立。比如学员躺在 Reformer 上，我们说的\"上\"仍然是指头的方向。",
+"Superior":"Superior 的意思是\"更靠近头顶\"。它是一个比较词，要拿两个部位来比：头在胸的上面，所以头是 superior to the chest。即使学员躺着，头的方向仍然叫 superior。",
+"Inferior":"Inferior 的意思是\"更靠近脚\"，和 superior 相反。比如膝盖在髋的下面，所以 the knee is inferior to the hip。注意：在解剖学里 inferior 只表示方向，没有\"差\"的意思。",
+"Anterior":"Anterior 指身体的前面，也就是脸和肚子朝向的那一面（腹侧）。比如胸骨在胸部的前面。教学时说\"front of the body\"，就是 anterior。",
+"Posterior":"Posterior 指身体的后面，也就是背的那一面（背侧）。比如脊柱在胸骨的后面。Posterior chain（后链）就是身体后面一整串肌肉：小腿、腘绳肌、臀肌、背部。",
+"Medial":"Medial 指\"更靠近身体中线\"。中线是一条从头顶到两脚之间、把身体分成左右两半的假想线。比如大脚趾在脚的内侧 (medial)，大腿内侧的内收肌也在 medial 一侧。",
+"Lateral":"Lateral 指\"离身体中线更远\"，也就是外侧。比如手臂在胸部的外侧，小脚趾在脚的外侧。Lateral breathing（侧向呼吸）就是让肋骨往身体两侧扩张。",
+"Proximal":"Proximal 只用在四肢上，意思是\"离躯干更近\"。比如肩膀比手肘更靠近躯干，所以肩是 proximal。可以记成：proximal = 靠近\"根部\"。",
+"Distal":"Distal 也只用在四肢上，意思是\"离躯干更远\"。比如手比手肘离躯干更远，所以手是 distal。可以记成：distal = 靠近\"末端\"。",
+"Superficial":"Superficial 指\"靠近皮肤表面\"，也就是浅层。比如腹直肌就在皮肤下面，用手可以直接摸到。Superficial 只表示位置浅，不代表不重要。",
+"Deep":"Deep 指\"离皮肤更远、在里面\"，也就是深层。比如腹横肌在其他腹肌下面，摸不到，但它对稳定腰椎非常重要。普拉提特别重视这些深层稳定肌。",
+"Supine":"Supine 就是仰卧：背贴着垫子或 carriage，脸朝天花板。Reformer 上很多基础动作都是 supine 做的，比如 Footwork 和 Hundred。记法：supine 里有 \"up\"，脸朝上。",
+"Prone":"Prone 就是俯卧：肚子贴着垫子或长箱，脸朝下。比如 Swan 和 Pulling straps 都是 prone 做的。这个体位常用来练背部伸展。",
+"Ipsilateral":"Ipsilateral 指\"在身体同一边\"。比如右手和右腿是同侧的。在描述肌肉作用时也常用，比如某块肌肉让头转向\"同侧\"。",
+"Contralateral":"Contralateral 指\"在身体相反的一边\"。比如右手和左腿是对侧的。四点跪姿抬起右手和左腿，就是对侧配合，很考验躯干的稳定。",
+"Bilateral":"Bilateral 指\"两边都有\"或\"两边同时\"。比如两条腿一起推 carriage 是 bilateral；只用一条腿就是 unilateral（单侧）。",
+"Sagittal plane":"想象一块玻璃从鼻子到肚脐竖着切过身体，把身体分成左右两半，这就是矢状面。在这个面上的动作是\"往前、往后\"，也就是屈 (flexion) 和伸 (extension)。点头、弯腰、Footwork 都主要在矢状面上。",
+"Frontal plane":"想象一块玻璃从头顶经过两耳竖着切下去，把身体分成前、后两半，这就是冠状面（也叫 coronal plane）。在这个面上的动作是\"往两侧\"：手臂侧举（外展）、身体侧弯（侧屈）。Mermaid 的侧弯就在这个面上。",
+"Transverse plane":"想象一块玻璃水平地从腰部切过去，把身体分成上、下两半，这就是水平面。在这个面上的动作是\"转\"，也就是旋转 (rotation)，比如转头、转腰。Spine twist 就在这个面上。",
+"Fulcrum":"支点是杠杆转动时\"不动的那个点\"。在身体里，关节就是支点，骨头是杠杆，肌肉提供力。理解支点，就能明白为什么手臂伸得越直、举起同样的重量越费力。",
+"First class lever":"第一类杠杆像跷跷板：支点在中间，一边是力，另一边是阻力（力—支点—阻力）。身体里的例子是点头：颈椎顶端是支点，头的重量在前面，后颈肌肉在后面用力。",
+"Second class lever":"第二类杠杆像推独轮车：支点在一端，阻力在中间，力在另一端（支点—阻力—力）。身体里的例子是踮脚尖：脚趾是支点，体重在中间，小腿肌肉在脚跟用力。这种杠杆比较省力。",
+"Third class lever":"第三类杠杆是\"力在中间\"：支点—力—阻力。身体里最常见的就是这种，比如屈肘：肘关节是支点，肱二头肌在前臂靠近肘的地方用力，阻力在手上。它费力，但能让手快速、大幅度地移动。",
+"Flexion":"Flexion（屈）就是让关节\"弯起来\"，两块骨头之间的角度变小。比如弯手肘、屈膝、低头、弯腰向前。大多数屈曲都发生在矢状面。Hundred 里卷起上身就是脊柱屈曲。",
+"Extension":"Extension（伸）和屈相反：让关节\"伸直\"，角度变大，回到解剖学姿势。比如伸直膝盖、伸直手肘、从弯腰回到站直。Footwork 把 carriage 推出去时，膝盖就在伸展。",
+"Hyperextension":"Hyperextension（过伸）就是伸展超过了正常的解剖学姿势。比如背向后拱得太多，或者膝盖向后\"锁死\"超过伸直。教学时要注意学员是否膝盖过伸，提示 \"soft knees\"。",
+"Abduction":"Abduction（外展）是让肢体\"离开身体中线、往外打开\"。比如手臂向侧面抬起，腿往旁边打开。记法：ab- 是\"离开\"的意思，像 abduct（绑架带走）。",
+"Adduction":"Adduction（内收）和外展相反：让肢体\"靠近身体中线、往里收\"。比如把张开的腿合拢，把侧举的手臂放下来。记法：ad- 是\"加上、靠近\"的意思（add）。",
+"Internal rotation":"Internal rotation（内旋）是让手臂或腿绕着自己的长轴转动，前面转向身体中线。比如站着把脚尖和膝盖往里转。也叫 medial rotation。",
+"External rotation":"External rotation（外旋）是让手臂或腿绕着长轴转动，前面转离身体中线。比如站着把脚尖和膝盖往外转。Pilates V（脚跟并拢、脚尖分开）就是髋外旋，要从髋关节转，不是从膝盖或脚踝转。",
+"Lateral flexion":"Lateral flexion（侧屈）是脊柱或脖子向侧面弯，比如耳朵向肩膀靠。它发生在冠状面。Mermaid 的侧弯就是脊柱侧屈。",
+"Rotation":"Rotation（旋转）是绕着身体的长轴转动，比如转头说\"不\"、坐着转腰看后面。它发生在水平面。普拉提里的 Spine twist 就是脊柱旋转，转的时候骨盆要保持不动。",
+"Circumduction":"Circumduction（环转）是用肢体画圈，由屈、外展、伸、内收连在一起组成。比如手臂画大圆、腿画圈。只有活动范围大的关节才能做，比如肩和髋。Leg circles 就是髋关节环转。",
+"Pronation":"Pronation（旋前）是转动前臂，让手掌朝下（如果手臂在前面）或朝后（如果手臂垂在身体两侧）。比如在桌上按键盘的手就是旋前。",
+"Supination":"Supination（旋后）和旋前相反：转动前臂让手掌朝上或朝前。记法：手掌朝上像\"捧着一碗汤\"(soup)。解剖学姿势里手掌就是旋后的。",
+"Dorsiflexion":"Dorsiflexion（背屈）是把脚背往小腿方向勾，脚尖朝上。普拉提里说 \"flex the feet\" 就是背屈。Footwork 里脚跟往杆下面落 (heel lowers)，也是背屈。",
+"Plantarflexion":"Plantarflexion（跖屈）是把脚尖往下指，像芭蕾绷脚。普拉提里说 \"point the feet\" 就是跖屈。踮脚尖时脚踝也在跖屈。",
+"Inversion":"Inversion（内翻）是让脚底转向内侧（对着另一只脚）。崴脚时最常见的就是脚过度内翻。",
+"Eversion":"Eversion（外翻）和内翻相反：脚底转向外侧。腓骨长肌和腓骨短肌负责这个动作，帮助稳定脚踝。",
+"Protraction":"Protraction（前伸）是肩胛骨沿着胸廓向前、向两侧滑开，两块肩胛骨距离变大。比如向前推东西、做俯卧撑撑到最高时。主要由前锯肌完成。",
+"Retraction":"Retraction（后缩）是肩胛骨向后、向脊柱靠拢，两块肩胛骨距离变小，像\"夹住一支笔\"。Rowing 中往后拉时会用到，主要由菱形肌和中斜方肌完成。",
+"Elevation":"Elevation（上提）是让肩胛骨往上移动，也就是耸肩。很多人紧张时会不自觉地耸肩，所以普拉提常提示 \"shoulders down\"。",
+"Depression":"Depression（下降）是让肩胛骨往下移动，也就是沉肩，让肩膀远离耳朵。注意不要过度往下压，保持自然就好。",
+"Upward rotation":"Upward rotation（上回旋）是肩胛骨转动，让下角往外、往上转，肩关节盂朝上。手臂举过头时，肩胛骨必须这样转，手臂才能举得高。",
+"Downward rotation":"Downward rotation（下回旋）和上回旋相反：肩胛骨转回来，下角往里、往下转。手臂从头顶放下来时发生。",
+"Anterior pelvic tilt":"Anterior pelvic tilt（骨盆前倾）是骨盆上缘向前、向下转，像一盆水往前倒。这时腰椎弧度会变大，屁股往后翘。站姿时腰塌、肚子往前顶的人常有骨盆前倾。",
+"Posterior pelvic tilt":"Posterior pelvic tilt（骨盆后倾）是骨盆上缘向后转，像一盆水往后倒。这时腰椎变平，尾骨往前卷。STOTT 的 imprint 就是用腹肌轻微地后倾。",
+"Horizontal abduction":"Horizontal abduction（水平外展）是手臂先抬到肩膀高度，再从身体前面往两侧打开。它在水平面上发生，比如做拥抱树 (Hug-a-tree) 时手臂打开。",
+"Horizontal adduction":"Horizontal adduction（水平内收）是手臂在肩膀高度，从两侧往身体前面合拢，像拥抱一棵大树。主要由胸大肌完成。",
+"Radial deviation":"Radial deviation（桡偏）是手腕向大拇指那一侧弯。前臂大拇指一侧的骨头叫桡骨 (radius)，所以叫\"桡偏\"。",
+"Ulnar deviation":"Ulnar deviation（尺偏）是手腕向小拇指那一侧弯。前臂小拇指一侧的骨头叫尺骨 (ulna)，所以叫\"尺偏\"。",
+"Cervical spine":"Cervical spine（颈椎）是脖子里的 7 节椎骨，编号 C1 到 C7（C 是 cervical 的缩写）。颈椎很灵活，可以点头、转头、侧屈，但也比较脆弱，所以普拉提很强调保持颈椎延长。",
+"Thoracic spine":"Thoracic spine（胸椎）是背中段的 12 节椎骨，编号 T1 到 T12，每一节都连着一对肋骨。脊柱的旋转主要发生在胸椎。很多人上背僵硬，普拉提会练胸椎的伸展和旋转。",
+"Lumbar spine":"Lumbar spine（腰椎）是腰部的 5 节椎骨，编号 L1 到 L5。它们最粗、承受的重量最多，正常有一个往前的自然弧度。Neutral pelvis 时，腰下面会留一点小空隙，就是这个弧度。",
+"Sacrum":"Sacrum（骶骨）是脊柱下面一块三角形的骨头，由 5 节椎骨长在一起融合而成。它嵌在左右两块髂骨中间，组成骨盆的后面。仰卧时，骶骨平放在垫子上。",
+"Coccyx":"Coccyx（尾骨）是脊柱最末端的几节小骨头，俗称\"尾巴骨\"。普拉提里常提示 \"lengthen the tailbone\"，就是让尾骨向下延长，不要往后翘。",
+"Pelvis":"Pelvis（骨盆）是连接脊柱和双腿的一个\"盆\"状骨结构，由左右两块髋骨加上后面的骶骨组成。它像身体的地基，骨盆的位置会影响整条脊柱。所以 STOTT 把 pelvic placement 列为基本原则之一。",
+"ASIS":"ASIS 是 Anterior Superior Iliac Spine 的缩写，中文叫髂前上棘。它是骨盆前面左右两个突出的骨点，叉腰时手往前摸就能摸到。普拉提用它来检查骨盆是否 neutral。",
+"Pubic symphysis":"Pubic symphysis（耻骨联合）是骨盆前面正中间、左右两块耻骨连接的地方，在小腹最下面。仰卧 neutral 时，耻骨联合和两个 ASIS 在同一个水平面上。",
+"Ischial tuberosity":"Ischial tuberosity（坐骨结节）就是俗称的\"坐骨\"(sit bones)，坐在硬椅子上时顶着椅子的两块骨头。腘绳肌就是从这里开始的。坐姿动作常提示 \"sit tall on your sit bones\"。",
+"Rib cage":"Rib cage（胸廓）由 12 对肋骨、胸骨和胸椎组成，像一个笼子保护心和肺。呼吸时胸廓会扩张和收缩。STOTT 的 rib cage placement 就是要求肋骨和骨盆保持对齐，不往前顶。",
+"Sternum":"Sternum（胸骨）是胸前正中间一块扁平的骨头，肋骨通过软骨连到它上面。它的位置大概就是领带垂下来的地方。",
+"Clavicle":"Clavicle（锁骨）是脖子下面、两边横着的细长骨头。它一端连胸骨，一端连肩胛骨，是手臂和躯干之间唯一的骨性连接。普拉提常说 \"widen across the collarbones\"（锁骨展开）。",
+"Scapula":"Scapula（肩胛骨）是背上部左右两块三角形的扁骨，复数是 scapulae。它不和肋骨直接用关节相连，而是靠肌肉\"挂\"在背上，所以可以上下、前后、旋转地滑动。肩胛骨稳不稳，直接影响手臂动作。",
+"Humerus":"Humerus（肱骨）是上臂里唯一的一根骨头，从肩一直到肘。它上端圆圆的肱骨头放在肩胛骨的关节盂里，组成肩关节。",
+"Femur":"Femur（股骨）是大腿里的骨头，也是全身最长、最结实的骨头。上端的股骨头放进骨盆的髋臼，组成髋关节；下端和胫骨组成膝关节。",
+"Greater trochanter":"Greater trochanter（大转子）是股骨上端外侧的一个大突起，在髋的外侧、大腿最上面能摸到。臀中肌、臀小肌和很多深层外旋肌都附着在这里。",
+"Tibia":"Tibia（胫骨）是小腿前面、内侧较粗的那根骨头，俗称\"迎面骨\"，用手摸小腿前面那条硬边就是它。它承受小腿大部分的体重。",
+"Spine of the scapula":"Spine of the scapula（肩胛冈）是肩胛骨背面一条横着的骨嵴，从内侧一直延伸到肩膀顶端的肩峰。它把肩胛骨背面分成上下两块，上面附着冈上肌，下面附着冈下肌。",
+"Medial border":"Medial border（内侧缘）是肩胛骨靠近脊柱的那条长边，和脊柱大致平行。如果它翘离胸廓（像小翅膀），通常说明前锯肌不够有力。",
+"Inferior angle":"Inferior angle（下角）是肩胛骨最下面的尖角，大约在第 7 胸椎 (T7) 的高度。观察它的移动，可以看出肩胛骨有没有正确地上回旋。",
+"Superior angle":"Superior angle（上角）是肩胛骨内侧缘最上面的角，大约在第 2 胸椎 (T2) 的高度。肩胛提肌附着在这里，很多人肩颈酸痛就在这个位置。",
+"Acromion":"Acromion（肩峰）是肩胛冈最外面的末端，形成肩膀最高、最外侧的那个平台。它和锁骨组成肩锁关节。",
+"Coracoid process":"Coracoid process（喙突）是肩胛骨从前面伸出来的一个小钩，在锁骨外侧下面。胸小肌、肱二头肌短头和喙肱肌都附着在这里。",
+"Spinous process":"Spinous process（棘突）是每节椎骨向后伸出的突起，摸背中间那一排小凸起就是。教学中说 \"one vertebra at a time\"，可以想象这些棘突一个接一个地落到垫子上。",
+"Transverse process":"Transverse process（横突）是每节椎骨向左右两侧伸出的突起。它们在深层，摸不太到，但很多深层的小肌肉（比如多裂肌、肋提肌）都附着在横突上。",
+"C7":"C7 是第七颈椎，颈椎的最后一节。低头时后颈下面最突出的那个骨头通常就是它，所以也叫 vertebra prominens（隆椎）。它是找其他椎骨的\"路标\"。",
+"Twelfth rib":"Twelfth rib（第 12 肋）是最下面的一对肋骨。它很短，只连在第 12 胸椎上，前面不连胸骨，所以叫\"浮肋\"。腰方肌附着在它上面。",
+"Iliac crest":"Iliac crest（髂嵴）是骨盆上缘的弧形骨头边，双手叉腰时手放的地方就是。两侧髂嵴最高点的连线，大约在第 4 腰椎 (L4) 的高度。",
+"PSIS":"PSIS 是 Posterior Superior Iliac Spine 的缩写，中文叫髂后上棘。它是骨盆后面的两个骨点，很多人背后屁股上方有两个小\"腰窝\"，下面就是 PSIS。观察左右 PSIS 是否一样高，可以判断骨盆是否水平。",
+"Pubic crest":"Pubic crest（耻骨嵴）是耻骨上缘横着的骨头边，在小腹最下面、正中间。腹直肌的下端就附着在这里。",
+"Patella":"Patella（髌骨）就是膝盖骨，一块包在股四头肌肌腱里的小圆骨。它像一个滑轮，让股四头肌伸膝时更省力。腿放松时可以用手轻轻左右推动它。",
+"Tibial tuberosity":"Tibial tuberosity（胫骨粗隆）是膝盖下面、胫骨前面的一个凸起。股四头肌通过髌韧带附着在这里，所以伸膝的力最终就是拉在这一点上。",
+"Femoral condyles":"Femoral condyles（股骨髁）是股骨下端左右两个圆圆的膨大部分，分为内侧髁和外侧髁。它们放在胫骨上面，组成膝关节。",
+"Medial malleolus":"Medial malleolus（内踝）是脚踝内侧突出的那块骨头，它其实是胫骨的下端。",
+"Lateral malleolus":"Lateral malleolus（外踝）是脚踝外侧突出的那块骨头，它是腓骨的下端。外踝比内踝低一些、靠后一些。",
+"Calcaneus":"Calcaneus（跟骨）是脚后跟的大骨头，也是脚上最大的骨头。跟腱 (Achilles tendon) 就附着在它后面。Footwork 里说 \"press through the heels\"，就是通过跟骨用力。",
+"Synovial joint":"Synovial joint（滑膜关节）是一种可以自由活动的关节。两块骨头之间有一个充满滑液的关节腔，骨头表面覆盖着光滑的软骨，外面包着关节囊。肩、髋、膝、肘这些活动关节都是滑膜关节。",
+"Ball-and-socket joint":"Ball-and-socket joint（球窝关节）是一块骨头的一端像\"球\"，放进另一块骨头的\"窝\"里。它能向各个方向活动，还能旋转，是活动范围最大的关节类型。身体里只有肩关节和髋关节是这种。",
+"Hinge joint":"Hinge joint（屈戌关节，也叫铰链关节）像门的合页，主要只能做一个方向的动作：屈和伸。比如肘关节。膝关节是\"改良的\"铰链关节，屈膝时还能轻微旋转。",
+"Pivot joint":"Pivot joint（车轴关节）是一块骨头绕着另一块骨头转动，像门绕着门轴转。比如第 1 和第 2 颈椎之间的关节，让我们能转头说\"不\"。",
+"Plane joint":"Plane joint（平面关节，也叫 gliding joint）是两块比较平的骨面互相滑动，活动范围很小。比如肩锁关节、手腕和脚踝里那些小骨头之间的关节。",
+"Saddle joint":"Saddle joint（鞍状关节）的两块骨面都像马鞍，一个横着一个竖着扣在一起，可以屈伸、内收和外展。最典型的是大拇指根部的关节，所以大拇指才能和其他手指对捏。",
+"Condyloid joint":"Condyloid joint（椭圆关节，也叫 ellipsoid joint）是一个椭圆形的凸面放进椭圆形的凹面里，可以屈伸、外展内收，但不能旋转。比如手腕关节。",
+"Glenohumeral joint":"Glenohumeral joint（盂肱关节）就是我们平常说的肩关节，由肱骨头和肩胛骨的关节盂组成。关节盂很浅，像高尔夫球放在球座上，所以活动范围很大，但也不稳定，需要肩袖肌肉来固定。",
+"Sternoclavicular joint":"Sternoclavicular joint（胸锁关节）是锁骨内侧端和胸骨的连接，在脖子下面正中间两侧。它是手臂和躯干之间唯一的骨性连接，手臂所有的动作都通过它传到躯干。",
+"Acromioclavicular joint":"Acromioclavicular joint（肩锁关节）是肩峰和锁骨外侧端的连接，在肩膀顶端。它活动很小，常简称 AC joint。",
+"Scapulothoracic joint":"Scapulothoracic joint（肩胛胸壁关节）不是真正的骨头连骨头的关节，而是肩胛骨在胸廓背面滑动的地方。它完全靠肌肉来控制，所以 STOTT 的 scapular stabilization 主要就是在训练这里。",
+"Intervertebral joint":"Intervertebral joint（椎间关节）是相邻两节椎骨之间的连接，中间夹着一块有弹性的椎间盘 (intervertebral disc)，像一个减震垫。每个椎间关节只能动一点点，但合起来让整条脊柱可以弯曲、伸展和旋转。",
+"Costovertebral joint":"Costovertebral joint（肋椎关节）是肋骨后端和胸椎的连接。因为有这些关节，肋骨在呼吸时可以上下活动，胸廓才能扩张。",
+"Sacroiliac joint":"Sacroiliac joint（骶髂关节）是骶骨和左右两块髂骨的连接，简称 SI joint，在 PSIS 附近。它活动非常小、非常稳定，负责把上半身的重量传到骨盆和双腿。",
+"Hip joint":"Hip joint（髋关节）由股骨头和骨盆上的髋臼组成，也叫 coxal joint。它是球窝关节，可以向各个方向活动。髋臼比肩关节的关节盂深得多，所以髋关节比肩关节稳定得多。",
+"Tibiofemoral joint":"Tibiofemoral joint（胫股关节）就是膝关节的主要部分，由股骨和胫骨组成。两块骨头之间有两块半月形的软骨，叫半月板 (menisci)，起缓冲作用。",
+"Talocrural joint":"Talocrural joint（距小腿关节）就是我们平常说的踝关节，由胫骨、腓骨的下端和脚上的距骨组成。它是一个铰链关节，主要负责勾脚（背屈）和绷脚（跖屈）。",
+"Tendon":"Tendon（肌腱）是把肌肉连接到骨头上的结实组织，像一根绳子。肌肉收缩时，通过肌腱拉动骨头，关节就动了。最有名的是脚后跟上面的跟腱。记法：tendon 连肌肉，ligament 连骨头。",
+"Ligament":"Ligament（韧带）是把骨头连接到骨头上的结实组织，作用是稳定关节、防止关节活动过度。韧带本身不能收缩，拉伤后恢复也比较慢。比如膝关节两侧和里面都有韧带。",
+"Fascia":"Fascia（筋膜）是一层层包裹着肌肉、骨头和器官的结缔组织，像保鲜膜一样，把全身连成一个整体。比如腰背部有一大片胸腰筋膜 (thoracolumbar fascia)，腹横肌就连在上面。",
+"Aponeurosis":"Aponeurosis（腱膜）是一种扁平、片状的肌腱。比如腹部中间有一条白线 (linea alba)，就是左右腹肌的腱膜交会的地方。",
+"Bursa":"Bursa（滑囊）是关节附近的一个小水囊，里面有少量液体，放在肌腱和骨头之间，减少摩擦。复数是 bursae。滑囊发炎就叫滑囊炎 (bursitis)，比如肩峰下滑囊炎。",
+"Retinaculum":"Retinaculum（支持带）是一圈横着的筋膜带，像手环一样把下面的肌腱固定在原位，防止它们在动作时弹起来。脚踝前面和手腕都有。",
+"Cartilage":"Cartilage（软骨）是一种光滑、有弹性的组织。覆盖在关节面上的软骨让骨头之间滑动顺畅；膝盖里的半月板也是软骨，负责缓冲。软骨里几乎没有血管，所以受伤后很难自己修复。",
+"Origin":"Origin（起点）是肌肉的一端附着在骨头上、比较固定的那个点，通常更靠近躯干。比如肱二头肌的起点在肩胛骨上。学肌肉时通常要记：起点、止点、作用。",
+"Insertion":"Insertion（止点）是肌肉另一端附着的点，比较活动，通常离躯干更远。肌肉收缩时，会把止点拉向起点。比如肱二头肌的止点在前臂的桡骨上，收缩时把前臂拉向肩膀，也就是屈肘。",
+"Action":"Action（作用）是肌肉收缩时让关节做的动作。比如肱二头肌的作用是屈肘和让前臂旋后。只要知道一块肌肉跨过哪个关节、在关节的哪一边，就能推出它的作用。",
+"Agonist":"Agonist（主动肌，也叫 prime mover）是完成某个动作的主要肌肉。比如屈肘时，肱二头肌是主动肌；Footwork 伸膝时，股四头肌是主动肌。",
+"Antagonist":"Antagonist（拮抗肌）是做相反动作的肌肉。主动肌收缩时，拮抗肌放松、被拉长，动作才能顺畅。比如伸膝时股四头肌是主动肌，腘绳肌（负责屈膝）就是拮抗肌。",
+"Synergist":"Synergist（协同肌）是帮助主动肌完成同一个动作的肌肉。比如屈肘时，肱肌 (brachialis) 帮肱二头肌一起用力；伸髋时，腘绳肌帮臀大肌一起用力。",
+"Stabilizer":"Stabilizer（稳定肌，也叫固定肌）是收缩来\"固定\"身体某个部位的肌肉，让其他部位可以有效地动。比如 Footwork 时，腿在推，腹横肌让骨盆和腰椎保持不动。普拉提非常重视稳定肌。",
+"Concentric contraction":"Concentric contraction（向心收缩）是肌肉一边用力一边缩短，通常是\"对抗阻力往上举、往外推\"的阶段。比如举起水杯时，肱二头肌在向心收缩；Footwork 推出 carriage 时，股四头肌在向心收缩。",
+"Eccentric contraction":"Eccentric contraction（离心收缩）是肌肉一边用力一边被拉长，用来\"控制\"动作。比如慢慢放下水杯，或者 Footwork 时慢慢让 carriage 收回来、不让弹簧把你拉回去。普拉提说 \"with control\"，很多时候就是在练离心收缩。",
+"Isometric contraction":"Isometric contraction（等长收缩）是肌肉在用力，但长度不变、关节不动。比如保持 Hundred 的姿势时，腹肌一直在用力，但身体不动。平板支撑也是等长收缩。",
+"Transversus abdominis":"Transversus abdominis（腹横肌，简称 TA）是最深层的腹肌，纤维横着走，像一条宽腰带包住整个腹部，从后面的筋膜绕到前面。它收缩时会把腹部往里收紧，稳定腰椎和骨盆。普拉提里几乎每个动作都需要它，呼气时最容易激活。",
+"Rectus abdominis":"Rectus abdominis（腹直肌）就是俗称的\"六块腹肌\"，从胸骨和下肋骨竖直向下连到耻骨。rectus 是\"直\"的意思。它负责躯干屈曲，也就是把肋骨拉向骨盆，比如卷腹、Hundred 卷起上身。",
+"External oblique":"External oblique（腹外斜肌）在腹部两侧的浅层，纤维从外上方斜着往内下方走，方向像双手插进裤子前面的口袋。一侧收缩时，让躯干侧屈，并转向\"对侧\"：左边的腹外斜肌让身体向右转。",
+"Internal oblique":"Internal oblique（腹内斜肌）在腹外斜肌下面，纤维方向和它相反。一侧收缩时，让躯干转向\"同侧\"：右边的腹内斜肌让身体向右转。所以向右转体时，是左腹外斜肌 + 右腹内斜肌一起工作，像一条从左肩连到右髋的斜线。",
+"Multifidus":"Multifidus（多裂肌）是脊柱两侧最深层的一组小肌肉，一节一节地连接相邻的椎骨。它的作用不是产生大动作，而是让每一节脊椎保持稳定。腰痛的人常常多裂肌变弱，所以普拉提很重视它。",
+"Erector spinae":"Erector spinae（竖脊肌）是沿着脊柱两边的一组长肌肉，从骨盆一直延伸到头部，摸起来像背上两条竖着的长条。它负责伸展脊柱、保持身体直立。Swan 抬起胸口时主要就是它在工作。",
+"Diaphragm":"Diaphragm（膈肌）是胸腔和腹腔之间一块圆顶形的肌肉，是最主要的呼吸肌。吸气时它收缩、往下降，胸腔变大，空气进入肺；呼气时它放松、回到上面。它和腹横肌、盆底肌、多裂肌一起，像一个\"盒子\"包住核心。",
+"Pelvic floor":"Pelvic floor（盆底肌）是骨盆底部一层像吊床一样的肌肉，托住膀胱等器官，也控制排尿。它和腹横肌一起工作：呼气收紧腹横肌时，盆底肌也会轻轻上提。",
+"Quadratus lumborum":"Quadratus lumborum（腰方肌，简称 QL）是腰部深层一块方形的肌肉，从骨盆的髂嵴连到第 12 肋和腰椎。一侧收缩时让身体侧屈，或者把一边的骨盆往上提。两侧一起收缩时帮助稳定腰椎。",
+"Gluteus maximus":"Gluteus maximus（臀大肌）是臀部最大、最浅的肌肉，也是全身最有力的肌肉之一。它负责伸髋（把大腿往后推）和髋外旋。从椅子上站起来、爬楼梯、做 Bridging 都要用它。",
+"Gluteus medius":"Gluteus medius（臀中肌）在臀部外上方，部分被臀大肌盖住。它的主要作用是外展髋，更重要的是在单腿站立和走路时稳定骨盆，不让骨盆往另一边掉。",
+"Iliopsoas":"Iliopsoas（髂腰肌）由两块肌肉组成：腰大肌 (psoas) 从腰椎前面发出，髂肌 (iliacus) 从骨盆内侧发出，两块一起连到股骨上端。它是最主要的屈髋肌，也就是把大腿往胸口抬。它在很深的位置，摸不到。",
+"Quadriceps":"Quadriceps（股四头肌）是大腿前面的 4 块肌肉（quad = 四）。它们在下面汇合成一条肌腱，包住髌骨，再连到胫骨。主要作用是伸膝，其中一块（股直肌）还能屈髋。Footwork 推出 carriage 主要靠它。",
+"Hamstrings":"Hamstrings（腘绳肌）是大腿后面的 3 块肌肉，从坐骨结节一直连到膝盖下面。因为它同时跨过髋和膝，所以有两个作用：屈膝和伸髋。Feet in straps 往下压腿时，它和臀大肌一起工作。",
+"Adductors":"Adductors（内收肌群）是大腿内侧的一组肌肉，从耻骨连到股骨内侧。主要作用是内收，也就是把腿往身体中线收。Pilates 里 \"zip the inner thighs together\" 就是在激活它们。",
+"Gastrocnemius":"Gastrocnemius（腓肠肌）是小腿后面最明显、最鼓的那块肌肉。它从股骨下端连到跟骨（通过跟腱）。主要作用是跖屈，也就是绷脚、踮脚。因为它跨过膝关节，伸直腿时它用力最多。",
+"Gluteus minimus":"Gluteus minimus（臀小肌）是三块臀肌里最小、最深的一块，在臀中肌下面。它帮助外展髋和内旋髋，也和臀中肌一起在单腿站立时稳定骨盆。",
+"Piriformis":"Piriformis（梨状肌）是臀部深层一块梨形的肌肉，从骶骨连到股骨的大转子。它主要负责髋外旋。坐骨神经从它旁边甚至中间穿过，所以它太紧时可能压到神经，引起臀部和腿后面的痛。",
+"Deep lateral rotators":"Deep lateral rotators（髋深层外旋肌群）是臀部深层的 6 块小肌肉，常叫\"深层六肌\"：梨状肌、上孖肌、下孖肌、闭孔内肌、闭孔外肌、股方肌。它们一起让髋外旋。Pilates V position 的外旋，就要从这些深层肌肉开始。",
+"Tensor fasciae latae":"Tensor fasciae latae（阔筋膜张肌，简称 TFL）是髋关节前外侧的一块小肌肉，在 ASIS 下面。它不直接连到骨头，而是连到大腿外侧的髂胫束。它帮助屈髋、外展和内旋髋。",
+"Iliotibial band":"Iliotibial band（髂胫束，简称 IT band）是大腿外侧一条又长又厚的筋膜带，从髂骨一直连到膝盖下面的胫骨。它不是肌肉，不能主动收缩，但阔筋膜张肌和臀大肌会拉紧它，帮助稳定膝盖外侧。",
+"Sartorius":"Sartorius（缝匠肌）是全身最长的肌肉，从 ASIS 斜着跨过大腿前面，到膝盖内侧。它同时让髋屈曲、外展、外旋，并屈膝。合起来就是盘腿坐的动作，以前裁缝就是这样坐着缝衣服，所以叫\"缝匠肌\"。",
+"Soleus":"Soleus（比目鱼肌）在腓肠肌下面，形状扁平像比目鱼。它也通过跟腱连到跟骨，负责跖屈。和腓肠肌不同，它不跨过膝关节，所以屈膝踮脚时主要靠它。站立时它一直在工作，防止身体往前倒。",
+"Popliteus":"Popliteus（腘肌）是膝盖后面深处的一块小肌肉。膝盖完全伸直时会稍微\"锁住\"，腘肌负责在屈膝开始时把它\"解锁\"。它很深，摸不到。",
+"Tibialis anterior":"Tibialis anterior（胫骨前肌）在小腿前面、胫骨的外侧，勾脚时摸得到它变硬。它负责背屈（勾脚）和内翻。走路时脚抬起来不拖地，就是靠它。",
+"Tibialis posterior":"Tibialis posterior（胫骨后肌）在小腿最深层，肌腱绕过内踝后面连到脚底。它负责跖屈和内翻，更重要的是托住足弓。它无力时，足弓可能会塌下去。",
+"Fibularis longus and brevis":"Fibularis longus and brevis（腓骨长肌和腓骨短肌，也叫 peroneus）在小腿外侧，肌腱绕过外踝后面连到脚上。它们负责外翻和跖屈，帮助稳定脚踝、防止崴脚。",
+"Plantar fascia":"Plantar fascia（足底筋膜）是脚底从跟骨一直连到脚趾根部的一层厚筋膜，像弓弦一样支撑足弓。它发炎就是常见的足底筋膜炎，早上下床第一步脚跟会痛。",
+"Trapezius":"Trapezius（斜方肌）是背上部一块很大的菱形肌肉，从后脑和脊柱一直连到锁骨和肩胛骨。它分上、中、下三部分：上斜方肌耸肩，中斜方肌把肩胛骨往中间收，下斜方肌把肩胛骨往下拉。很多人上斜方肌太紧，下斜方肌太弱。",
+"Rhomboids":"Rhomboids（菱形肌）在两块肩胛骨之间，被斜方肌盖住，从脊柱连到肩胛骨的内侧缘。它负责肩胛骨后缩（往中间夹）。Rowing 往后拉时会用到它。",
+"Serratus anterior":"Serratus anterior（前锯肌）在胸廓侧面、腋下附近，从上面几根肋骨连到肩胛骨内侧缘的下面，边缘像锯齿一样。它把肩胛骨紧紧贴在胸廓上，并负责前伸和上回旋。它无力时，肩胛骨内侧缘会翘起来，叫\"翼状肩\"。",
+"Latissimus dorsi":"Latissimus dorsi（背阔肌，简称 lats）是背部最宽的肌肉，从下背、骨盆和胸腰筋膜连到肱骨。latissimus 是\"最宽\"的意思。它负责把手臂往下、往后、往身体拉，比如引体向上和 Pulling straps。",
+"Pectoralis major":"Pectoralis major（胸大肌）是胸前一大块扇形的肌肉，从锁骨、胸骨和肋骨连到肱骨。它负责把手臂往身体前面合拢（水平内收）和内旋，比如拥抱的动作。",
+"Deltoid":"Deltoid（三角肌）是包住肩膀外面的一块三角形肌肉，分前、中、后三部分。前束让手臂往前抬，中束让手臂往侧面抬（外展），后束让手臂往后伸。",
+"Rotator cuff":"Rotator cuff（肩袖）是 4 块包住肩关节的小肌肉，英文首字母合起来叫 SITS：冈上肌 (supraspinatus)、冈下肌 (infraspinatus)、小圆肌 (teres minor)、肩胛下肌 (subscapularis)。它们像一个袖口把肱骨头固定在很浅的关节盂里，让肩膀既灵活又稳定。",
+"Biceps brachii":"Biceps brachii（肱二头肌）是上臂前面的肌肉，有两个\"头\"(bi = 二，ceps = 头)，上端都连到肩胛骨，下端连到前臂。它负责屈肘和让前臂旋后（手掌朝上）。",
+"Triceps brachii":"Triceps brachii（肱三头肌）是上臂后面的肌肉，有三个\"头\"(tri = 三)，下端连到肘部后面的尺骨。它负责伸肘，也就是把手臂伸直。",
+"Levator scapulae":"Levator scapulae（肩胛提肌）从上面几节颈椎的横突连到肩胛骨上角。levator 是\"提起\"的意思，它负责上提肩胛骨（耸肩）。长时间低头看手机时它容易紧，肩颈交界处会酸。",
+"Pectoralis minor":"Pectoralis minor（胸小肌）在胸大肌下面，从第 3 到第 5 肋连到肩胛骨的喙突。它把肩胛骨往前、往下拉。如果它太紧，肩膀会往前卷，形成圆肩。",
+"Teres major":"Teres major（大圆肌）从肩胛骨下角连到肱骨前面，在腋下后面能摸到。它负责手臂后伸、内收和内旋，动作和背阔肌几乎一样，所以常被叫做\"背阔肌的小帮手\"。",
+"Coracobrachialis":"Coracobrachialis（喙肱肌）是上臂内侧上方的一块小肌肉，从喙突连到肱骨中段。它帮助手臂前屈（往前抬）和内收（往身体收）。",
+"Sternocleidomastoid":"Sternocleidomastoid（胸锁乳突肌，简称 SCM）的名字就是它的位置：从胸骨 (sterno) 和锁骨 (cleido) 连到耳后的乳突 (mastoid)。转头时脖子侧面那条斜的\"绳子\"就是它。两侧一起收缩让头往前低；一侧收缩让头转向对侧。做 curl up 时，它常常过度用力。",
+"Scalenes":"Scalenes（斜角肌）是脖子两侧深层的 3 块肌肉，从颈椎横突连到第 1、2 肋。它们帮助侧屈颈部，深吸气时把上面的肋骨往上提，是辅助呼吸肌。如果一吸气就耸肩，通常就是斜角肌用得太多。",
+"Splenius capitis":"Splenius capitis（头夹肌）是后颈的一块扁平肌肉，从颈椎和上胸椎连到颅骨。它让头往后仰（伸展），一侧收缩时让头转向同侧。",
+"Suboccipitals":"Suboccipitals（枕下肌群）是颅骨底部、第 1 和第 2 颈椎之间的 4 对小肌肉。它们控制头部非常细微的点头和转动。STOTT 里做 curl up 前先\"点头\"，就和这里有关。",
+"Transversospinalis":"Transversospinalis（横突棘肌群）是脊柱深层、从横突斜着连到上面棘突的一组肌肉，包括半棘肌 (semispinalis)、多裂肌 (multifidus) 和回旋肌 (rotatores)。它们负责伸展脊柱、让脊柱向对侧旋转，并稳定每一节椎骨。",
+"Intercostals":"Intercostals（肋间肌）是相邻两根肋骨之间的肌肉。肋间外肌在浅层，吸气时把肋骨往上、往外提；肋间内肌在深层，用力呼气时把肋骨往下、往里拉。STOTT 的侧向呼吸，就是让肋骨在肋间肌的帮助下充分打开和收拢。",
+"Serratus posterior superior":"Serratus posterior superior（上后锯肌）是背上部深层的一块薄肌肉，在菱形肌下面，从颈椎和上胸椎连到第 2 到第 5 肋。它帮助在吸气时上提肋骨。",
+"Serratus posterior inferior":"Serratus posterior inferior（下后锯肌）是背下部深层的一块薄肌肉，在背阔肌下面，从下胸椎和上腰椎连到最下面的 4 根肋骨。它把下面的肋骨往下拉，帮助呼气。",
+"Levatores costorum":"Levatores costorum（肋提肌）是 12 对很小的肌肉，从胸椎的横突连到下面一根肋骨。levator 是\"提起\"，costa 是\"肋骨\"，所以它们的作用就是在吸气时上提肋骨。",
+"Breathing":"STOTT PILATES® 第一个基本原则。STOTT 用胸式侧向呼吸 (lateral breathing)：吸气时让肋骨往两侧和后面扩张，呼气时肋骨往里收、同时收紧深层腹肌。这样做的好处是，腹肌在整个动作中都能保持工作，保护脊柱；呼吸也能帮助放松紧张的肌肉、控制动作的节奏。",
+"Pelvic placement":"STOTT PILATES® 第二个基本原则：让骨盆处在合适的位置，通常是 neutral（中立位）或 imprint（印刻位）。骨盆是脊柱的地基，它的位置会影响腰椎和整个身体的排列。选哪一种，要看动作和学员的腹肌力量。",
+"Neutral pelvis":"Neutral pelvis（骨盆中立位）：仰卧时，两个 ASIS 和耻骨在同一个水平面上，腰椎保留自然的小弧度，腰下面有一点空隙。这是最能吸收冲击、最自然的姿势。检查方法：双手做成三角形，掌根放在 ASIS，指尖放在耻骨，三角形和垫子平行。",
+"Imprinted pelvis":"Imprinted pelvis（骨盆印刻位）：用深层腹肌把骨盆轻轻往后倾，腰椎贴近垫子，像在垫子上\"印\"出腰的形状。当双腿离开垫子、腹肌力量还不够维持 neutral 时，用 imprint 来保护腰椎。注意是用腹肌，不是用臀肌把尾骨卷起来。",
+"Rib cage placement":"STOTT PILATES® 第三个基本原则：让肋骨和骨盆保持对齐。很多人手臂举过头或者背部伸展时，下面的肋骨会往前顶出来，叫 rib flare（肋骨外翻），这会让腰椎过度拱起。用呼气和腹斜肌把肋骨\"收\"回来。",
+"Scapular stabilization":"STOTT PILATES® 第四个基本原则：让肩胛骨在背上保持稳定，不耸肩、不往前卷、不翘起来。肩胛骨是手臂动作的地基，它稳定了，手臂才能有效、安全地用力。主要靠前锯肌、下斜方肌和菱形肌。",
+"Head and cervical placement":"STOTT PILATES® 第五个基本原则：让头和颈椎保持自然的弧度，从头顶往上延长。仰卧时，头不要往后仰，也不要下巴压胸；卷起上身时，先轻轻点头，让颈椎跟着胸椎一起卷，而不是用脖子去拉。"
+};
+// body regions: cx,cy,rx,ry,mirror,angle
+const R={pec:[82,104,15,11,1],delt:[57,90,10,12,1],bicep:[53,122,7,18,1],bicep1:[53,122,7,18],tricep:[53,122,7,18,1],abs:[100,160,11,36],extob:[77,160,9,26,1],intob:[81,170,8,18,1],ta:[100,172,32,22],diaph:[100,128,32,7],pfloor:[100,220,13,5],psoas:[88,202,7,16,1],quad:[82,262,12,38,1],quad1:[82,262,12,38],quad2:[118,262,12,38],add:[93,262,5,30,1],serr:[68,126,6,14,1],tibia:[83,345,4,30,1],sternum:[100,104,5,20],clav:[80,80,18,4,1],ribs:[100,120,34,22],pelvis:[100,210,34,16],asis:[74,200,5,5,1],pubic:[100,224,7,4],humerus:[53,118,4,30,1],femur:[82,265,5,42,1],troch:[69,226,5,6,1],elbow:[51,148,8,8,1],knee:[82,312,10,9,1],ankle:[83,380,8,6,1],shoulderJ:[58,86,10,10,1],hipJ:[80,222,9,9,1],wrist:[48,212,7,5,1],hand:[48,226,8,10,1],foot:[82,390,14,6,1],head:[100,36,20,24],trap:[100,96,32,20],rhomb:[100,114,10,11],lat:[76,148,12,26,1],erector:[93,165,4,42,1],multi:[97,182,2.5,30,1],ql:[87,188,6,10,1],glmax:[85,222,15,13,1],glmed:[77,206,10,7,1],ham:[82,268,12,36,1],gastroc:[83,335,9,20,1],cuff:[70,98,12,9,1],scap:[76,110,13,18,1],spineC:[100,64,3.5,9],spineT:[100,120,3.5,40],spineL:[100,180,4,18],sacrum:[100,210,8,10],coccyx:[100,226,3,4],ischial:[88,232,5,4,1],
+scm:[95,64,3,10,1,-20],scal:[92,68,3,6,1,20],pecmin:[84,100,9,5,1,-30],coracoid:[70,88,4,4,1],cbr:[58,106,4,12,1],icost:[80,122,14,15,1],tfl:[70,212,5,10,1,10],itb:[68,266,3,42,1],sart:[86,256,4,44,1,-22],tibant:[78,342,4,26,1],fib:[72,342,3,24,1],patella:[82,310,6,6,1],tibtub:[83,323,3,3,1],condyle:[82,304,11,5,1],medmal:[90,380,3,3,1],latmal:[75,380,3,3,1],icrest:[76,196,14,4,1,-15],pcrest:[100,225,10,3],scj:[94,81,4,3,1],acj:[66,82,4,3,1],linea:[100,160,2.5,36],retin:[83,374,8,3,1],
+sspine:[76,99,13,3,1,-12],medb:[87,113,2.5,15,1],infang:[84,128,3.5,3.5,1],supang:[86,95,3.5,3.5,1],acrom:[64,86,5,3,1],spinous:[100,140,3.5,3.5],transv:[93,140,3,2,1],c7:[100,72,3.5,3.5],rib12:[84,162,13,3,1,22],psis:[91,208,3.5,3.5,1],sij:[94,212,3,8,1],calc:[83,390,6,5,1],levsc:[89,82,3,11,1,25],teres:[70,124,8,4,1,25],splen:[95,64,4,9,1,15],subocc:[100,56,10,3],tsp:[97,150,2.5,55,1],spsup:[88,98,9,4,1,-15],spinf:[86,158,9,4,1,15],levcost:[93,132,3,22,1],glmin:[78,210,8,6,1],pirif:[86,215,11,3,1,-15],lrot:[86,222,10,6,1],soleus:[83,352,8,13,1],popl:[83,318,6,3,1],tibpost:[83,352,3,20,1],achil:[83,372,3,9,1],tlf:[100,186,22,12],costv:[93,125,3,25,1],ivj:[100,165,3,50]};
+const SIDE=`<ellipse cx="100" cy="36" rx="20" ry="24"/><rect x="92" y="54" width="16" height="18" rx="4"/><path d="M62 78Q100 70 138 78L141 130Q133 170 131 200L136 230H64L69 200Q67 170 59 130Z"/><g id="lf"><rect x="44" y="80" width="18" height="72" rx="9"/><rect x="40" y="146" width="16" height="70" rx="8"/><ellipse cx="48" cy="226" rx="8" ry="11"/><rect x="68" y="220" width="29" height="96" rx="13"/><rect x="72" y="308" width="22" height="74" rx="10"/><ellipse cx="83" cy="390" rx="14" ry="6"/></g><use href="#lf" transform="translate(200 0) scale(-1 1)"/>`;
+const AR=`<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
+function figure(a){
+  if(!a)return"";
+  if(a.lv!==undefined)return lever(a.lv);
+  const back=a.v==="b";
+  let hl="";
+  (a.r||[]).forEach(k=>{const g=R[k];if(!g)return;const t=g[5]||0;
+    hl+=`<ellipse class="hl" cx="${g[0]}" cy="${g[1]}" rx="${g[2]}" ry="${g[3]}" transform="rotate(${t} ${g[0]} ${g[1]})"/>`;
+    if(g[4])hl+=`<ellipse class="hl" cx="${200-g[0]}" cy="${g[1]}" rx="${g[2]}" ry="${g[3]}" transform="rotate(${-t} ${200-g[0]} ${g[1]})"/>`});
+  let pl="";
+  if(a.p==="s")pl=`<rect x="97" y="4" width="6" height="396" fill="#3c7cff" opacity=".55"/>`;
+  if(a.p==="f")pl=`<rect x="20" y="4" width="160" height="396" rx="8" fill="#3c7cff" opacity=".2" stroke="#3c7cff" stroke-dasharray="6 5"/>`;
+  if(a.p==="t")pl=`<rect x="10" y="164" width="180" height="10" fill="#3c7cff" opacity=".55"/>`;
+  const mid=a.mid?`<line x1="100" y1="4" x2="100" y2="400" stroke="var(--mute)" stroke-dasharray="4 5"/>`:"";
+  const ar=(a.a||[]).map(d=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" marker-end="url(#ah)"/>`).join("");
+  const spine=back?`<line x1="100" y1="58" x2="100" y2="225" stroke="var(--skin2)" stroke-width="3"/>`:"";
+  const lab=a.lab?`<text x="100" y="420" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${a.lab}</text>`:"";
+  const body=`<g fill="var(--skin)" stroke="var(--skin2)" stroke-width="1.5">${SIDE}</g>${spine}${pl}${mid}${hl}<g style="color:var(--ink)">${ar}</g>`;
+  if(a.rot)return`<svg viewBox="-30 -30 460 300" role="img" aria-label="lying figure">${AR}<g transform="translate(420 40) rotate(90)">${body}</g><line x1="-10" y1="252" x2="430" y2="252" stroke="var(--skin2)" stroke-width="6" stroke-linecap="round"/></svg>`;
+  return`<svg viewBox="0 0 200 430" role="img" aria-label="${back?"back":"front"} view">${AR}${body}${lab}</svg>`;
+}
+function lever(n){
+  const pos={1:["E","F","L"],2:["F","L","E"],3:["F","E","L"]}[n]||["","F",""];
+  const xs=[50,150,250];
+  let s=`<line x1="30" y1="150" x2="270" y2="150" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>`;
+  pos.forEach((p,i)=>{const x=xs[i];
+    if(p==="F")s+=`<path d="M${x} 154L${x-22} 196H${x+22}Z" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="225" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">支点 F</text>`;
+    if(p==="L")s+=`<rect x="${x-22}" y="104" width="44" height="42" rx="6" class="hl"/><text x="${x}" y="90" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">阻力 L</text>`;
+    if(p==="E")s+=`<path d="M${x} 70V140" stroke="var(--ink)" stroke-width="5" marker-end="url(#ah)" style="color:var(--ink)"/><text x="${x}" y="60" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">力 E</text>`;});
+  return`<svg viewBox="0 0 300 260" role="img" aria-label="lever">${AR}${s}</svg>`;
+}
+// keep foundations and STOTT first
+D.sort((x,y)=>CATS.findIndex(c=>c[0]===x.c)-CATS.findIndex(c=>c[0]===y.c));
+// storage
+let S={xp:0,m:{},streak:0};
+try{const s=JSON.parse(localStorage.getItem("anatReformer")||"null");if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem("anatReformer",JSON.stringify(S))}catch(e){}};
+let cat="all",mode="learn",idx=0,flip=false,quiz=null;
+const $=id=>document.getElementById(id);
+const stage=$("stage");
+const pool=()=>cat==="all"?D:D.filter(t=>t.c===cat);
+const catName=c=>(CATS.find(x=>x[0]===c)||["",""])[1];
+const mastered=t=>(S.m[t.e]||0)>=2;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SPK=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1800)}
+// female voices by name (browsers don't expose gender)
+const FEM=/female|woman|libby|sonia|maisie|hazel|susan|serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|allison|ava|zira|aria|jenny|michelle|emma|amy|ting|mei-jia|sin-ji|xiaoxiao|xiaoyi|xiaohan|xiaomo|xiaoxuan|huihui|yaoyao|hsiaochen|hiumaan|lili|yu-shu|普通话|國語|粤語/i;
+const MALE=/\bmale\b|daniel|arthur|oliver|george|ryan|thomas|rishi|alex|fred|aaron|guy|davis|tony|yunxi|yunyang|yunjian|kangkang|zhiwei|li-mu|yunhao|danny/i;
+function voice(lang){
+  const vs=speechSynthesis.getVoices();if(!vs.length)return null;
+  const two=lang.slice(0,2),norm=l=>l.replace("_","-");
+  const same=vs.filter(v=>norm(v.lang)===lang),fam=vs.filter(v=>norm(v.lang).startsWith(two));
+  const fem=a=>a.find(v=>FEM.test(v.name)&&!MALE.test(v.name.replace(/female/i,"")));
+  const notMale=a=>a.find(v=>!MALE.test(v.name.replace(/female/i,"")));
+  return fem(same)||fem(fam)||notMale(same)||notMale(fam)||same[0]||fam[0]||null;
+}
+function say(text,lang){
+  try{
+    if(!("speechSynthesis" in window)){toast("这个浏览器不支持发音");return}
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=lang.startsWith("en")?.82:.95;u.pitch=1.05;
+    const v=voice(lang);if(v){u.voice=v;u.lang=v.lang}speechSynthesis.speak(u);
+  }catch(e){toast("发音不可用")}
+}
+function stats(){
+  $("xp").textContent="XP "+S.xp;
+  const p=pool();$("mast").textContent=`已掌握 ${p.filter(mastered).length} / ${p.length}`;
+  $("streak").textContent="连对 "+S.streak;
+}
+function chips(){
+  $("chips").innerHTML=CATS.map(([k,n])=>{const p=k==="all"?D:D.filter(t=>t.c===k);return`<button class="chip" data-c="${k}" aria-pressed="${k===cat}">${n}<small>${p.filter(mastered).length}/${p.length}</small></button>`}).join("");
+}
+function sayBtns(t){return`<button class="btn" data-say="en">${SPK}英文发音</button>`}
+function extra(t){
+  const f=FC[t.e];if(!f)return"";
+  return`<div class="box"><b>怎么找到它</b><p>${esc(f[0])}</p></div><div class="box cue"><b>Pilates cue 口令示例</b><p lang="en">“${esc(f[1])}”</p><button class="btn" data-say="cue">${SPK}听口令</button></div>`;
+}
+function learn(){
+  const p=pool();if(idx>=p.length)idx=0;const t=p[idx];stage.classList.toggle("flipped",flip);
+  stage.innerHTML=`<div class="fig">${figure(t.a)}</div><div>
+   <div class="cat">${catName(t.c)} · ${idx+1} / ${p.length}${mastered(t)?" · 已掌握":""}</div>
+   <div class="term">${esc(t.e)}</div><div class="syl">${esc(t.s)} <button class="icon" data-say="en" aria-label="英文发音">${SPK}</button></div>
+   <div class="reveal ${flip?"":"hidden"}"><div class="zh">${esc(t.z)}</div><p class="def">${esc(XD[t.e]||t.d)}</p>${FC[t.e]?"":`<p class="ex">e.g. ${esc(t.x)}</p>`}${extra(t)}</div>
+   <div class="row">${flip?`<button class="btn" data-act="again">还不会</button><button class="btn good" data-act="know">记住了</button>`:`<button class="btn main" data-act="flip">看中文解析</button>`}
+   <button class="btn" data-act="prev" aria-label="上一张">←</button><button class="btn" data-act="next" aria-label="下一张">→</button></div></div>`;
+  stage.dataset.t=t.e;
+}
+// Pilates scenario questions: [category, term shown in the figure, question, [correct, wrong, wrong, wrong], explanation]
+const SQ=[
+["stott","Rib cage placement","学员把手臂举过头时，肋骨往前顶出来。你应该提醒哪个 STOTT 原则？",["Rib cage placement","Pelvic placement","Head and cervical placement","Breathing"],"肋骨外翻 (rib flare) 属于 rib cage placement。可以提示 \"Keep the ribs soft and connected\"。"],
+["stott","Breathing","STOTT PILATES® 用的是哪种呼吸方式？",["胸式侧向呼吸 (lateral breathing)","腹式呼吸，只让肚子鼓起来","全程憋气保持核心","只用嘴快速呼吸"],"吸气时肋骨向两侧和后面扩张，呼气时收紧深层腹肌，这样腹肌在整个动作中都能保持工作。"],
+["stott","Neutral pelvis","仰卧时，ASIS 和耻骨在同一水平面，腰下保留一点自然弧度。这是？",["Neutral pelvis","Imprinted pelvis","Anterior pelvic tilt","Posterior pelvic tilt"],"中立位是最能吸收冲击的姿势。检查方法：手做三角形，掌根放在 ASIS，指尖放在耻骨，三角形和垫子平行。"],
+["stott","Imprinted pelvis","学员做 Hundred 时腰部拱起、离开垫子，说明腹肌控制不够。你可以让骨盆改为？",["Imprinted pelvis","Anterior pelvic tilt","Neutral pelvis，并让腿更低","不管它，继续做"],"Imprint 用深层腹肌把腰轻轻贴近垫子，在腿离开垫子时保护腰椎。腿越低，越难保持。"],
+["stott","Head and cervical placement","做 curl up 时，先做什么来保护颈椎？",["先轻轻点头 (nod)，再卷起上身","下巴往前伸","头往后仰看天花板","用双手用力拉脖子"],"点头让颈椎保持自然延长，胸锁乳突肌不会过度用力。"],
+["stott","Scapular stabilization","\"Shoulders down and wide, away from the ears.\" 这句口令对应哪个原则？",["Scapular stabilization","Rib cage placement","Pelvic placement","Breathing"],"肩胛稳定让手臂的动作从稳定的肩带开始，避免耸肩。"],
+["stott","Breathing","学员吸气时肩膀和脖子一起往上提。这说明他在过度使用哪些肌肉？",["Scalenes and sternocleidomastoid","Diaphragm","Transversus abdominis","Rhomboids"],"斜角肌和胸锁乳突肌是辅助呼吸肌。引导学员把气吸到肋骨两侧和后面，放松肩颈。"],
+["move","Extension","Footwork 中把 carriage 推出去、膝盖伸直，膝关节在做什么动作？",["Extension","Flexion","Abduction","Rotation"],"伸膝 = extension，主要由股四头肌完成，发生在矢状面。"],
+["hip","Quadriceps","Footwork 推出 carriage 时，伸膝的主要肌肉 (agonist) 是？",["Quadriceps","Hamstrings","Adductors","Gastrocnemius"],"股四头肌伸膝。可以提示 \"Press out, lengthening through the back of the knees\"。"],
+["tissue","Eccentric contraction","Footwork 中慢慢收回 carriage、抵抗弹簧的拉力时，股四头肌在做哪种收缩？",["Eccentric contraction","Concentric contraction","Isometric contraction","完全放松"],"肌肉一边用力一边被拉长 = 离心收缩。\"Return with control\" 就是在练离心控制。"],
+["tissue","Isometric contraction","保持 Hundred 的姿势、身体不动地拍手时，腹肌主要在做？",["Isometric contraction","Concentric contraction","Eccentric contraction","不需要用力"],"肌肉用力但长度不变 = 等长收缩，用来保持躯干稳定。"],
+["tissue","Antagonist","Footwork 推出时，股四头肌是主动肌。那腘绳肌 (hamstrings) 的角色是？",["Antagonist","Agonist","Synergist","Stabilizer"],"拮抗肌做相反的动作（屈膝），在伸膝时放松、被拉长。"],
+["tissue","Stabilizer","Footwork 时，腹横肌让骨盆和腰椎保持不动。它在这个动作里是？",["Stabilizer","Agonist","Antagonist","Prime mover"],"稳定肌固定一个部位，让腿可以有效地推。"],
+["plane","Frontal plane","Mermaid 的侧屈发生在哪个平面？",["Frontal plane","Sagittal plane","Transverse plane","没有平面"],"侧屈、外展、内收都发生在冠状面 (frontal plane)。"],
+["plane","Transverse plane","Spine twist 的旋转发生在哪个平面？",["Transverse plane","Sagittal plane","Frontal plane","Coronal plane"],"旋转发生在水平面 (transverse plane)。注意 coronal plane 就是 frontal plane。"],
+["plane","Sagittal plane","Footwork、Hundred、Roll up 的屈伸主要发生在哪个平面？",["Sagittal plane","Frontal plane","Transverse plane","Horizontal plane"],"屈和伸发生在矢状面，大多数 Reformer 基础动作都在这个面上。"],
+["plane","Second class lever","踮脚 (calf raise / prances) 是第几类杠杆？",["Second class lever","First class lever","Third class lever","不是杠杆"],"支点在脚趾，阻力（体重）在中间，力（小腿肌肉）在脚跟：支点—阻力—力。"],
+["plane","Third class lever","屈肘（例如 biceps curl in straps）是第几类杠杆？",["Third class lever","First class lever","Second class lever","不是杠杆"],"支点在肘关节，力（肱二头肌）在中间，阻力在手：身体里最常见的杠杆。"],
+["move","External rotation","Pilates V position（脚跟并拢、脚尖分开）时，髋关节处于？",["External rotation","Internal rotation","Adduction only","Hyperextension"],"Pilates V 的外旋要从髋关节开始，不是从膝盖或脚踝转。"],
+["hip","Deep lateral rotators","让腿进入 Pilates V（髋外旋）的深层肌群是？",["Deep lateral rotators","Tensor fasciae latae","Iliopsoas","Quadriceps"],"包括 piriformis 等\"深层六肌\"。可以提示 \"Rotate from deep in the hips\"。"],
+["move","Dorsiflexion","Footwork 中 \"heels lower under the bar\"（脚跟往杆下面落），脚踝在做？",["Dorsiflexion","Plantarflexion","Inversion","Eversion"],"脚跟落下、脚背向小腿靠近 = 背屈。然后 \"rise up\" 就是跖屈。"],
+["move","Plantarflexion","老师说 \"Point the feet\"，脚踝在做？",["Plantarflexion","Dorsiflexion","Eversion","Circumduction"],"绷脚 = 跖屈；\"flex the feet\" = 背屈。"],
+["hip","Hamstrings","Feet in straps 做 leg lowering，把腿往下压向 carriage（伸髋），主要用哪组肌肉？",["Hamstrings and gluteus maximus","Quadriceps","Iliopsoas","Tensor fasciae latae"],"伸髋由腘绳肌和臀大肌完成。可以提示 \"Press down into the straps\"。"],
+["hip","Gluteus maximus","Bridging 中把骨盆抬起来，主要的伸髋肌是？",["Gluteus maximus","Iliopsoas","Rectus abdominis","Tibialis anterior"],"臀大肌伸髋，同时腘绳肌协同。注意一节一节卷起脊柱。"],
+["hip","Gluteus medius","侧躺抬腿 (side-lying abduction)，以及单腿站立时，让骨盆保持水平的主要肌肉是？",["Gluteus medius","Adductors","Sartorius","Hamstrings"],"臀中肌外展髋、稳定骨盆。骨盆往一边掉，通常是它不够强。"],
+["hip","Adductors","Side splits 收回 carriage、两腿往中间合拢时，主要是哪组肌肉？",["Adductors","Gluteus medius","Tensor fasciae latae","Piriformis"],"内收肌群把腿往中线收。\"Zip the inner thighs together\"。"],
+["hip","Soleus","屈膝踮脚 (bent-knee calf raise) 时，哪块小腿肌肉用得更多？",["Soleus","Gastrocnemius","Tibialis anterior","Popliteus"],"腓肠肌跨过膝关节，屈膝时被放松；比目鱼肌不跨膝，所以屈膝时主要靠它。"],
+["hip","Tibialis anterior","\"Flex the feet\" 时，小腿前面工作的肌肉是？",["Tibialis anterior","Gastrocnemius","Soleus","Fibularis longus"],"胫骨前肌负责背屈。"],
+["sh","Rhomboids","Rowing 中把肩胛骨往中间夹 (retraction) 的主要肌肉是？",["Rhomboids and middle trapezius","Serratus anterior","Pectoralis minor","Deltoid"],"菱形肌和中斜方肌后缩肩胛。"],
+["sh","Serratus anterior","Knee stretch 和 Elephant 中，让肩胛骨贴住胸廓、防止肩胛骨翘起的肌肉是？",["Serratus anterior","Rhomboids","Upper trapezius","Latissimus dorsi"],"前锯肌把肩胛骨贴在胸廓上。可以提示 \"Keep the shoulder blades wide\"。"],
+["sh","Latissimus dorsi","Pulling straps 把手臂往后、往下拉，主要是哪块肌肉？",["Latissimus dorsi","Pectoralis major","Biceps brachii","Deltoid"],"背阔肌伸展、内收手臂。大圆肌是它的协同肌。"],
+["sh","Levator scapulae","学员一用力就耸肩、肩膀贴近耳朵。通常是哪些肌肉过度用力？",["Upper trapezius and levator scapulae","Serratus anterior","Latissimus dorsi","Rhomboids"],"提示 \"Let the shoulders melt away from the ears\"，用下斜方肌和前锯肌稳定肩胛。"],
+["sh","Pectoralis minor","圆肩、肩膀向前卷的学员，常常哪块肌肉太紧？",["Pectoralis minor","Rhomboids","Lower trapezius","Teres major"],"胸小肌把肩胛骨往前、往下拉。需要伸展胸前，加强肩胛后缩。"],
+["core","Transversus abdominis","吹蜡烛、咳嗽时，肚子深处像腰带一样收紧、稳定腰椎的是？",["Transversus abdominis","Rectus abdominis","Erector spinae","Gluteus maximus"],"腹横肌是最深层的腹肌。口令：\"Zip up a tight pair of jeans\"。"],
+["core","Rectus abdominis","Hundred 中把头和上背卷起来（躯干屈曲），主要是哪块肌肉？",["Rectus abdominis","Erector spinae","Multifidus","Quadratus lumborum"],"腹直肌负责躯干屈曲，把肋骨拉向骨盆。"],
+["core","External oblique","坐姿把躯干向右转时，主要是哪两块腹肌一起工作？",["Left external oblique + right internal oblique","Right external oblique + right internal oblique","Left internal oblique + right external oblique","Both rectus abdominis"],"向右转 = 左侧腹外斜肌 + 右侧腹内斜肌，像一条斜线从左肩连到右髋。"],
+["core","Diaphragm","吸气时肋骨向两侧打开，最主要的呼吸肌是？",["Diaphragm","Scalenes","Sternocleidomastoid","Rectus abdominis"],"膈肌收缩下降，胸腔扩大，空气进入。"],
+["core","Erector spinae","Swan 中伸展脊柱、把胸口抬起来，主要是哪组肌肉？",["Erector spinae","Rectus abdominis","Iliopsoas","Pectoralis major"],"竖脊肌伸展脊柱，腹肌同时保持支撑腰椎。"],
+["neck","Sternocleidomastoid","做 curl up 时，学员脖子前面\"绳子\"很明显、脖子很累。是哪块肌肉在代偿？",["Sternocleidomastoid","Suboccipitals","Splenius capitis","Trapezius"],"先轻轻点头、延长后颈，再用腹肌卷起，减轻胸锁乳突肌的负担。"],
+["bone","ASIS","检查学员骨盆是否 neutral，手放在哪些骨性标志上？",["ASIS and pubic symphysis","PSIS and sacrum","Iliac crest and greater trochanter","Ischial tuberosities"],"ASIS 和耻骨联合在同一平面 = neutral pelvis。"],
+["bone","PSIS","学员趴着，你想看骨盆两侧是否水平，可以看背后哪两个点？",["PSIS","ASIS","Greater trochanter","Inferior angle"],"PSIS 就是背后的两个\"腰窝\"。"],
+["bone","Inferior angle","手臂举过头时，肩胛骨下角会怎么动？",["向外、向上转 (upward rotation)","向中间靠拢 (retraction)","往上提 (elevation)","完全不动"],"手臂举过头需要肩胛骨上回旋，这时要保持肩膀下沉、不耸肩。"],
+["joint","Hip joint","Leg circles 主要发生在哪个关节？它是什么类型？",["Hip joint, ball-and-socket","Knee joint, hinge","Sacroiliac joint, plane","Ankle joint, hinge"],"球窝关节可以向各个方向活动，所以能画圈 (circumduction)。骨盆要保持稳定。"],
+["joint","Glenohumeral joint","肩关节活动范围最大，所以它的稳定主要靠什么？",["Rotator cuff muscles","只靠骨头的形状","只靠韧带","Latissimus dorsi"],"肩袖四块小肌肉把肱骨头稳定在关节盂里。"],
+["joint","Intervertebral joint","\"Articulate the spine one vertebra at a time\" 这个口令说的是哪些关节在一节一节活动？",["Intervertebral joints","Sacroiliac joints","Glenohumeral joints","Talocrural joints"],"椎间关节让脊柱可以一节一节地卷起和放下。"],
+["pos","Supine","Footwork 和 Hundred 是在什么体位做的？",["Supine","Prone","Side-lying","Standing"],"仰卧 = supine；俯卧 = prone。"],
+["pos","Prone","Swan 和 Pulling straps 是在什么体位做的？",["Prone","Supine","Kneeling","Side-lying"],"俯卧，脸朝下。"],
+["pos","Contralateral","四点跪姿抬起右手和左腿（bird dog）。手和腿是什么关系？",["Contralateral","Ipsilateral","Bilateral","Medial"],"对侧 = contralateral；同侧 = ipsilateral。"]
+];
+function distract(t,key,n){
+  const same=shuffle(D.filter(x=>x!==t&&x.c===t.c)),rest=shuffle(D.filter(x=>x!==t&&x.c!==t.c));
+  const out=[],k=key(t);for(const x of [...same,...rest]){const v=key(x);if(v!==k&&!out.includes(v))out.push(v);if(out.length===n)break}return out;
+}
+function makeQ(t){
+  const ty=[];ty.push("def","zh");
+  if(t.a&&(t.a.r||t.a.p||t.a.a||t.a.lv!==undefined))ty.push("img","img");
+  if(FC[t.e])ty.push("cue","cue","find");
+  const k=ty[Math.floor(Math.random()*ty.length)];
+  if(k==="zh"){const o=shuffle([t.z,...distract(t,x=>x.z,3)]);return{t,kind:"术语 → 中文",ask:`<span lang="en">${esc(t.e)}</span> 是什么意思？`,opts:o,ans:o.indexOf(t.z)}}
+  const ask={def:`哪个英文术语是指：${esc(t.d)}`,img:"图上标出来的是哪个结构或动作？",cue:`你给学员这句口令，主要是在提示哪个结构？<br><i lang="en">“${esc((FC[t.e]||[])[1]||"")}”</i>`,find:`你用这个方法在自己身上找，找到的是哪个结构？<br>${esc((FC[t.e]||[])[0]||"")}`}[k];
+  const o=shuffle([t.e,...distract(t,x=>x.e,3)]);
+  return{t,kind:{def:"看解释选术语",img:"看图认结构",cue:"口令 → 结构",find:"触摸定位"}[k],ask,opts:o,ans:o.indexOf(t.e)};
+}
+function scenQ(s){
+  const o=shuffle(s[3]);const t=D.find(x=>x.e===s[1]);
+  return{t,kind:"Pilates 情景题",ask:esc(s[2]),opts:o,ans:o.indexOf(s[3][0]),why:s[4]};
+}
+function newQuiz(){
+  const p=pool(),sc=shuffle(SQ.filter(s=>cat==="all"||s[0]===cat)).slice(0,cat==="all"?5:4).map(scenQ);
+  const rest=shuffle(p).slice(0,10-sc.length).map(makeQ);
+  quiz={qs:shuffle([...sc,...rest]),i:0,score:0,ans:false};
+}
+function quizView(){
+  const q=quiz;stage.classList.remove("flipped");
+  if(q.i>=q.qs.length){
+    const pct=Math.round(q.score/q.qs.length*100);
+    stage.innerHTML=`<div class="fig"><div style="text-align:center"><div class="big">${q.score}/${q.qs.length}</div><div class="zh">${pct>=80?"太棒了！":pct>=50?"不错，继续加油":"多练几次就好"}</div></div></div><div><div class="term">完成一轮</div><p class="def">答对 ${q.score} 题，获得 ${q.score*10} XP。答对两次的词会算作"已掌握"。</p><div class="row"><button class="btn main" data-act="restart">再来一轮</button><button class="btn" data-mode="learn">去复习学习卡</button></div></div>`;
+    return;
+  }
+  const c=q.qs[q.i];
+  // scenario questions show the body as a hint; lever diagrams would give the answer away, so show a plain lever
+  const art=c.t?(c.why&&c.t.a&&c.t.a.lv!==undefined?{lv:0}:c.t.a):null;
+  stage.innerHTML=`<div class="fig">${art?figure(art):`<div class="quote"><div class="big">?</div></div>`}</div><div>
+   <div class="q">第 ${q.i+1} / ${q.qs.length} 题 · ${c.kind}</div><div class="bar"><i style="width:${q.i/q.qs.length*100}%"></i></div>
+   <div class="ask">${c.ask}</div>
+   <div class="opts">${c.opts.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join("")}</div>
+   <div id="fb"></div></div>`;
+  stage.dataset.t=c.t?c.t.e:"";
+}
+function answer(i){
+  const q=quiz;if(q.ans)return;q.ans=true;
+  const c=q.qs[q.i],t=c.t,ok=i===c.ans;
+  stage.querySelectorAll(".opt").forEach((b,j)=>{if(j===c.ans)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
+  if(ok){q.score++;S.xp+=10;S.streak++;if(t)S.m[t.e]=(S.m[t.e]||0)+1}else{S.streak=0}
+  save();stats();chips();stage.classList.add("flipped");
+  if(c.why&&t)stage.querySelector(".fig").innerHTML=figure(t.a);
+  const why=c.why?`<p class="def">${esc(c.why)}</p>`:"";
+  const info=t?`<p class="def"><b lang="en">${esc(t.e)}</b> · ${esc(t.z)}：${esc(t.d)}</p>`:"";
+  $("fb").innerHTML=`<div class="reveal"><div class="zh">${ok?"答对了！":"正确答案："+esc(c.opts[c.ans])}</div>${why}${info}<div class="row">${t?`<button class="btn" data-say="en">${SPK}听发音</button>`:""}<button class="btn main" data-act="qnext">下一题</button></div></div>`;
+}
+function render(){
+  stats();chips();
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===mode));
+  if(mode==="learn")learn();else{if(!quiz)newQuiz();quizView()}
+}
+function setMode(m){mode=m;quiz=null;flip=false;render()}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.c){cat=b.dataset.c;idx=0;flip=false;quiz=null;render();return}
+  if(b.dataset.m){setMode(b.dataset.m);return}
+  if(b.dataset.mode){setMode(b.dataset.mode);return}
+  if(b.dataset.say){const t=D.find(x=>x.e===stage.dataset.t);if(!t)return;
+    if(b.dataset.say==="cue"){if(FC[t.e])say(FC[t.e][1],"en-GB")}else say(t.e,"en-GB");return}
+  if(b.dataset.o!==undefined){answer(+b.dataset.o);return}
+  const a=b.dataset.act,p=pool();
+  if(a==="flip"){flip=true;learn()}
+  if(a==="next"){idx=(idx+1)%p.length;flip=false;learn()}
+  if(a==="prev"){idx=(idx-1+p.length)%p.length;flip=false;learn()}
+  if(a==="know"||a==="again"){const t=p[idx];if(a==="know"){S.m[t.e]=Math.max(2,(S.m[t.e]||0)+1);S.xp+=5}else{S.m[t.e]=0}save();idx=(idx+1)%p.length;flip=false;stats();chips();learn()}
+  if(a==="qnext"){quiz.i++;quiz.ans=false;quizView()}
+  if(a==="restart"){newQuiz();quizView()}
+});
+document.addEventListener("keydown",e=>{
+  if(mode!=="learn"||e.target.closest("input,button"))return;
+  if(e.key==="ArrowRight"){idx=(idx+1)%pool().length;flip=false;learn()}
+  if(e.key==="ArrowLeft"){idx=(idx-1+pool().length)%pool().length;flip=false;learn()}
+  if(e.key===" "){e.preventDefault();flip=!flip;learn()}
+});
+try{speechSynthesis.getVoices()}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
