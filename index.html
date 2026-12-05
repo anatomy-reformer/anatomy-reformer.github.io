@@ -73,6 +73,18 @@ button:focus-visible{outline:2px solid var(--sage);outline-offset:3px}
 .toast.on{opacity:1}
 @media(max-width:700px){.top p{display:none}.top h1{font-size:21px}.topin{padding:12px 14px 10px}.stats{margin-top:0;gap:12px;font-size:13px}.wrap{padding:8px 12px 16px}.chips{padding-bottom:4px}.chip{min-height:36px;font-size:14px}.tabs{margin:8px 0 10px}.tab{min-height:36px;font-size:14px}body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}.wrap{flex:1;display:flex;flex-direction:column;width:100%}.stage{flex:1;display:flex;flex-direction:column;align-items:stretch;padding:12px;gap:8px;min-height:0;border-radius:16px}.stage>div:last-child{flex:none}.fig{flex:1 1 0;aspect-ratio:auto;height:auto;max-height:none;min-height:170px}.stage.flipped .fig{min-height:100px}.topin{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px}.top h1{flex:none}.term{font-size:26px;margin:2px 0}.zh{font-size:19px;margin:4px 0 2px}.def,.ex,.box{font-size:14px;line-height:1.5}.ex{margin-top:4px}.box{margin-top:6px}.reveal{margin-top:8px}.row{margin-top:10px;gap:6px}.btn{min-height:40px;padding:6px 14px;font-size:14px}.box .btn{min-height:34px}.ask{font-size:16px;margin:6px 0 2px}.opts{gap:6px;margin-top:8px}.opt{min-height:44px;padding:8px 12px;font-size:14px}}
 @media(max-width:420px){.opts{grid-template-columns:minmax(0,1fr)}}
+.gl{display:block;font-size:12px;color:var(--mute);margin-top:2px;font-weight:400}
+.opt.sel{border-color:var(--sage);background:color-mix(in srgb,var(--sage) 10%,var(--card))}
+.hint{font-size:14px;color:var(--ink);background:var(--soft);border-radius:10px;padding:8px 12px;margin-top:8px}
+.btn.sm{min-height:32px;padding:4px 12px;font-size:13px;margin-top:6px}
+.zhs{display:block;color:var(--mute);font-size:13px}
+.box.oia p{margin:6px 0 0}.box.oia p>b{display:inline-block;width:18px;font-size:12px;color:var(--sage)}
+.ex.en b{font-size:11px;color:var(--sage);margin-right:4px}
+.catsel{display:none;width:100%;min-height:40px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);color:var(--ink)}
+button.pill{font-size:inherit;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.review{font-size:14px;padding-left:20px;margin:6px 0 0}.review li{margin-bottom:8px}
+.tmr{font-variant-numeric:tabular-nums}
+@media(max-width:700px){.chips{display:none}.catsel{display:block}.act{position:sticky;bottom:0;background:var(--card);padding:8px 0 6px;margin-top:8px;z-index:2;box-shadow:0 -10px 10px -10px rgba(0,0,0,.18)}.stage.quizm .fig{min-height:110px}.stage.quizm.flipped .fig{min-height:90px}.tab{padding:0 14px}.stats{gap:10px}}
 </style>
 </head>
 <body>
@@ -80,21 +92,23 @@ button:focus-visible{outline:2px solid var(--sage);outline-offset:3px}
   <div class="topin">
     <h1>Anatomy Reformer 解剖闯关</h1>
     <p>STOTT PILATES® 课前解剖学</p>
-    <div class="stats"><span class="pill" id="xp">XP 0</span><span class="pill" id="mast">已掌握 0 / 0</span><span class="pill" id="streak">连对 0</span></div>
+    <div class="stats"><span class="pill" id="xp">XP 0</span><span class="pill" id="mast">已掌握 0 / 0</span><span class="pill" id="due">待复习 0</span><span class="pill" id="streak">连对 0</span><button class="pill" data-act="reset">重置进度</button></div>
   </div>
 </header>
 <main class="wrap">
   <div class="chips" id="chips" role="group" aria-label="分类"></div>
+  <select class="catsel" id="catsel" aria-label="分类"></select>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-m="learn" aria-selected="true">学习卡</button>
-    <button class="tab" role="tab" data-m="quiz" aria-selected="false">测验</button>
+    <button class="tab" role="tab" data-m="quiz" aria-selected="false">练习</button>
+    <button class="tab" role="tab" data-m="exam" aria-selected="false">英文模考</button>
   </div>
   <section class="stage" id="stage" aria-live="polite"></section>
 </main>
 <div class="toast" id="toast"></div>
 <script>
 {
-const CATS=[['all','全部'],['pos','方位'],['plane','平面与杠杆'],['move','动作'],['tissue','肌肉基础'],['joint','关节'],['stott','STOTT 原则'],['bone','骨骼与骨性标志'],['core','核心肌群'],['neck','颈与呼吸'],['hip','髋与腿'],['sh','肩与背']];
+const CATS=[['all','全部'],['due','今日复习'],['pos','方位'],['plane','平面与杠杆'],['move','动作'],['tissue','肌肉基础'],['joint','关节'],['stott','STOTT 原则'],['bone','骨骼与骨性标志'],['bmark','骨的类型与标志词'],['core','核心肌群'],['neck','颈与呼吸'],['hip','髋与腿'],['sh','肩与背']];
 const T=(c,e,s,z,d,x,a)=>({c,e,s,z,d,x,a});
 const D=[
 T("pos","Anatomical position","an-uh-TOM-i-kul puh-ZISH-un","解剖学姿势","站直、面朝前、手掌朝前。所有方位术语都从这个姿势来描述。","All directions start from here.",{v:"f"}),
@@ -189,7 +203,7 @@ T("stott","Pelvic placement","PEL-vik PLAYS-ment","骨盆位置","STOTT 原则 2
 T("stott","Neutral pelvis","NOO-trul PEL-vis","骨盆中立位","躺着时 ASIS 和耻骨在同一水平面，腰椎保留自然弧度。","ASIS and pubic bone level.",{v:"f",r:["asis","pubic"]}),
 T("stott","Imprinted pelvis","im-PRIN-tid PEL-vis","骨盆印刻位","骨盆稍微后倾，腰椎轻贴垫子，保护腰部。","Lower back gently towards the mat.",{v:"b",r:["spineL","sacrum"]}),
 T("stott","Rib cage placement","RIB KAYJ PLAYS-ment","胸廓位置","STOTT 原则 3：肋骨不外翻，保持和骨盆对齐。","Ribs soft, not flaring.",{v:"f",r:["ribs"]}),
-T("stott","Scapular stabilization","SKAP-yoo-ler stay-bi-ly-ZAY-shun","肩胛稳定","STOTT 原则 4：肩胛骨在背上保持稳定，不耸肩。","Shoulders away from the ears.",{v:"b",r:["scap"]}),
+T("stott","Scapular movement and stabilization","SKAP-yoo-ler MOOV-ment and stay-bi-ly-ZAY-shun","肩胛稳定","STOTT 原则 4：肩胛骨在背上保持稳定，不耸肩。","Shoulders away from the ears.",{v:"b",r:["scap"]}),
 T("stott","Head and cervical placement","HED and SER-vi-kul PLAYS-ment","头部与颈椎位置","STOTT 原则 5：颈椎保持自然弧度，头顶延长。","Lengthen through the crown.",{v:"b",r:["head","spineC"]})
 ];
 // 怎么找到它 (find) + Pilates cue, keyed by term
@@ -224,7 +238,7 @@ const FC={
 "Neutral pelvis":["仰卧，双手做成一个三角形：掌根放在两边的 ASIS，指尖放在耻骨上。三角形和垫子平行，就是中立位。","Your hand triangle lies flat, parallel to the mat."],
 "Imprinted pelvis":["仰卧时，腰下面原本有一个小空隙。轻轻收腹，让腰贴近垫子，但不要用屁股去卷。","Exhale and gently imprint the lower back towards the mat, without tucking the tailbone."],
 "Rib cage placement":["手放在胸骨下面的肋骨上，把手臂举过头。如果肋骨往前顶出来，就是 flaring。","Keep the ribs soft and connected as the arms go overhead; don't let them flare."],
-"Scapular stabilization":["双手往前推墙，感受肩胛骨贴在背上、不耸肩。","Shoulders down and wide; stabilise the shoulder blades on the back."],
+"Scapular movement and stabilization":["双手往前推墙，感受肩胛骨贴在背上、不耸肩。","Shoulders down and wide; stabilise the shoulder blades on the back."],
 "Head and cervical placement":["下巴微微收，好像头顶被一根线往上拉。","Lengthen the back of the neck; when you curl up, nod the head forward first."],
 "Cervical spine":["低头时，后颈最突出的那一节是 C7。","Lengthen through the back of the neck."],
 "Thoracic spine":["双手抱胸，上半身左右转，转动主要发生在这一段。","Rotate from the upper back and keep the pelvis square."],
@@ -572,7 +586,7 @@ const XD={
 "Neutral pelvis":"Neutral pelvis（骨盆中立位）：仰卧时，两个 ASIS 和耻骨在同一个水平面上，腰椎保留自然的小弧度，腰下面有一点空隙。这是最能吸收冲击、最自然的姿势。检查方法：双手做成三角形，掌根放在 ASIS，指尖放在耻骨，三角形和垫子平行。",
 "Imprinted pelvis":"Imprinted pelvis（骨盆印刻位）：用深层腹肌把骨盆轻轻往后倾，腰椎贴近垫子，像在垫子上\"印\"出腰的形状。当双腿离开垫子、腹肌力量还不够维持 neutral 时，用 imprint 来保护腰椎。注意是用腹肌，不是用臀肌把尾骨卷起来。",
 "Rib cage placement":"STOTT PILATES® 第三个基本原则：让肋骨和骨盆保持对齐。很多人手臂举过头或者背部伸展时，下面的肋骨会往前顶出来，叫 rib flare（肋骨外翻），这会让腰椎过度拱起。用呼气和腹斜肌把肋骨\"收\"回来。",
-"Scapular stabilization":"STOTT PILATES® 第四个基本原则：让肩胛骨在背上保持稳定，不耸肩、不往前卷、不翘起来。肩胛骨是手臂动作的地基，它稳定了，手臂才能有效、安全地用力。主要靠前锯肌、下斜方肌和菱形肌。",
+"Scapular movement and stabilization":"STOTT PILATES® 第四个基本原则：让肩胛骨在背上保持稳定，不耸肩、不往前卷、不翘起来。肩胛骨是手臂动作的地基，它稳定了，手臂才能有效、安全地用力。主要靠前锯肌、下斜方肌和菱形肌。",
 "Head and cervical placement":"STOTT PILATES® 第五个基本原则：让头和颈椎保持自然的弧度，从头顶往上延长。仰卧时，头不要往后仰，也不要下巴压胸；卷起上身时，先轻轻点头，让颈椎跟着胸椎一起卷，而不是用脖子去拉。"
 };
 // body regions: cx,cy,rx,ry,mirror,angle
@@ -595,9 +609,10 @@ function figure(a){
   if(a.p==="t")pl=`<rect x="10" y="164" width="180" height="10" fill="#3c7cff" opacity=".55"/>`;
   const mid=a.mid?`<line x1="100" y1="4" x2="100" y2="400" stroke="var(--mute)" stroke-dasharray="4 5"/>`:"";
   const ar=(a.a||[]).map(d=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" marker-end="url(#ah)"/>`).join("");
+  const dots=(a.dot||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="3.5" fill="var(--ink)"/>`).join("");
   const spine=back?`<line x1="100" y1="58" x2="100" y2="225" stroke="var(--skin2)" stroke-width="3"/>`:"";
   const lab=a.lab?`<text x="100" y="420" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${a.lab}</text>`:"";
-  const body=`<g fill="var(--skin)" stroke="var(--skin2)" stroke-width="1.5">${SIDE}</g>${spine}${pl}${mid}${hl}<g style="color:var(--ink)">${ar}</g>`;
+  const body=`<g fill="var(--skin)" stroke="var(--skin2)" stroke-width="1.5">${SIDE}</g>${spine}${pl}${mid}${hl}${dots}<g style="color:var(--ink)">${ar}</g>`;
   if(a.rot)return`<svg viewBox="-30 -30 460 300" role="img" aria-label="lying figure">${AR}<g transform="translate(420 40) rotate(90)">${body}</g><line x1="-10" y1="252" x2="430" y2="252" stroke="var(--skin2)" stroke-width="6" stroke-linecap="round"/></svg>`;
   return`<svg viewBox="0 0 200 430" role="img" aria-label="${back?"back":"front"} view">${AR}${body}${lab}</svg>`;
 }
@@ -611,22 +626,452 @@ function lever(n){
     if(p==="E")s+=`<path d="M${x} 70V140" stroke="var(--ink)" stroke-width="5" marker-end="url(#ah)" style="color:var(--ink)"/><text x="${x}" y="60" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">力 E</text>`;});
   return`<svg viewBox="0 0 300 260" role="img" aria-label="lever">${AR}${s}</svg>`;
 }
+// ---- v2 additions: bones, markings, curves, joints, axes, split muscles ----
+Object.assign(R,{radius:[44,182,2.5,30,1],ulna:[53,182,2.5,30,1],fibula:[75,345,2.5,30,1],talus:[83,382,5,3,1],ilium:[78,200,15,9,1],ischium:[88,230,7,5,1],pubis:[92,222,8,4,1],atlas:[100,57,7,2.5],axisv:[100,63,5,2.5],glenoid:[64,88,3,5,1],acetab:[79,221,6,7,1],gtub:[62,92,4,4,1],ltub:[67,96,3,3,1],xiph:[100,127,3,4],trueribs:[100,110,30,14],falseribs:[100,140,32,7],rib11:[86,154,13,3,1,22],carpals:[48,217,6,4,1],tarsals:[83,387,9,4,1],epic:[58,146,3,3,1],notch:[84,218,4,3,1],rfem:[82,258,5,36,1],vlat:[72,270,5,30,1],vmed:[91,296,5,12,1],vint:[83,276,4,24,1],bfem:[74,268,5,34,1],semit:[87,266,4,34,1],semim:[91,282,4,24,1],addl:[92,246,4,18,1],addb:[91,238,4,10,1],addm:[94,270,5,28,1],grac:[97,282,2.5,36,1],iliac:[80,198,9,10,1],psoasm:[91,194,4,18,1],supra:[76,94,11,3,1,-12],infra:[76,113,11,8,1],tmin:[68,119,7,3,1,25],subsc:[77,112,12,15,1],brach:[53,140,6,8,1],utrap:[84,82,16,6,1,15],mtrap:[84,104,14,5,1],ltrap:[92,128,7,14,1,-25]});
+D.push(
+T("pos","Unilateral","yoo-ni-LAT-er-ul","单侧","只有一边，或只用一边在做。比如只用一条腿做 Footwork 就是 unilateral。单侧动作更考验骨盆和躯干的稳定，因为身体容易往一边歪。","Single-leg Footwork is unilateral.",{v:"f",r:["quad1"]}),
+T("plane","Mediolateral axis","mee-dee-oh-LAT-er-ul AK-sis","左右轴（冠状轴）","一条从身体左边横穿到右边的假想线。屈和伸（在矢状面上）就是绕着这条轴转的，比如膝关节屈伸时，绕的就是穿过膝盖左右的那条线。平面和轴总是成对出现：矢状面 ↔ 左右轴。","Flexion and extension turn around this axis.",{v:"f",a:["M14 222 L186 222"]}),
+T("plane","Anteroposterior axis","an-ter-oh-pos-TEER-ee-er AK-sis","前后轴（矢状轴）","一条从身体前面穿到后面的假想线。外展、内收和侧屈（在冠状面上）绕着它转。在正面的图上它只是一个点，因为它是直直\"扎\"进身体里的。冠状面 ↔ 前后轴。","Side bending turns around this axis.",{v:"f",dot:[[100,170]]}),
+T("plane","Longitudinal axis","lon-ji-TOO-di-nul AK-sis","垂直轴（纵轴）","一条从头顶竖直穿到脚的假想线。旋转（在水平面上）绕着它转，比如转头、转腰。水平面 ↔ 垂直轴。","Rotation turns around this axis.",{v:"f",a:["M100 410 L100 6"]}),
+T("tissue","Force couple","FORS KUP-ul","力偶","两块或多块肌肉从不同方向拉同一块骨头，合在一起让它转动，就像两只手一推一拉转方向盘。最重要的例子：上斜方肌、下斜方肌和前锯肌一起让肩胛骨上回旋，手臂才能举过头。","Upper trapezius, lower trapezius and serratus anterior rotate the scapula upward.",{v:"b",r:["utrap","ltrap"],a:["M70 140 Q50 120 60 96"]}),
+T("tissue","Open kinetic chain","OH-pen ki-NET-ik CHAYN","开链运动","手或脚（肢体末端）可以在空中自由移动，没有固定在任何东西上。比如 Feet in straps 画圈：脚挂在带子上自由移动。开链动作常用来单独练某块肌肉。","Leg circles in straps.",{v:"f",rot:1,r:["foot"]}),
+T("tissue","Closed kinetic chain","KLOHZD ki-NET-ik CHAYN","闭链运动","手或脚固定在一个面上（比如脚踩在 footbar 上），是身体相对它移动。Footwork 就是闭链：脚不动，carriage 和身体在动。闭链动作通常多个关节一起工作，更接近日常生活。","Footwork: the feet stay on the footbar.",{v:"f",rot:1,r:["foot","knee"]}),
+T("bmark","Axial skeleton","AK-see-ul SKEL-i-tun","中轴骨","身体中轴上的骨头：颅骨、脊柱、肋骨和胸骨。它们像身体的\"树干\"，保护大脑、脊髓和心肺。","The skull, spine, ribs and sternum.",{v:"f",r:["head","sternum","ribs"]}),
+T("bmark","Appendicular skeleton","ap-en-DIK-yoo-ler SKEL-i-tun","附肢骨","四肢的骨头，加上把四肢连到躯干上的肩带（锁骨、肩胛骨）和骨盆带。appendage 是\"附加物\"的意思，像树干上长出的树枝。","Arms, legs, shoulder girdle and pelvic girdle.",{v:"f",r:["humerus","femur","clav","tibia"]}),
+T("bmark","Long bone","LONG BOHN","长骨","长度比宽度大很多、中间是长管、两端膨大的骨头。它们在运动中像杠杆一样工作。例子：股骨、肱骨、胫骨。","Femur and humerus.",{v:"f",r:["femur","humerus"]}),
+T("bmark","Short bone","SHORT BOHN","短骨","长和宽差不多、像小方块的骨头，主要提供稳定和一点点滑动。例子：手腕的腕骨、脚的跗骨。","Carpals and tarsals.",{v:"f",r:["carpals","tarsals"]}),
+T("bmark","Flat bone","FLAT BOHN","扁骨","又薄又扁、像板子一样的骨头，用来保护里面的器官，也给肌肉提供很大的附着面。例子：胸骨、肋骨、肩胛骨、颅骨。","Sternum, ribs, scapula, skull.",{v:"f",r:["sternum","ribs"]}),
+T("bmark","Irregular bone","i-REG-yoo-ler BOHN","不规则骨","形状复杂、不能归到长骨、短骨、扁骨里的骨头。最典型的是椎骨：有椎体、棘突、横突，形状很不规则。","Vertebrae.",{v:"b",r:["spineT","spineL"]}),
+T("bmark","Sesamoid bone","SES-uh-moyd BOHN","籽骨","长在肌腱里面的小骨头，像滑轮一样让肌肉拉得更省力。最大、最重要的籽骨就是髌骨（膝盖骨）。","The patella.",{v:"f",r:["patella"]}),
+T("bmark","Compact bone","KOM-pakt BOHN","密质骨","骨头最外层又硬又密的部分，像骨头的\"外壳\"，负责承受力量。长骨中间那段管子主要就是密质骨。","The hard outer layer of a bone.",{v:"f",r:["femur"]}),
+T("bmark","Spongy bone","SPUN-jee BOHN","松质骨","骨头里面像海绵一样的网状结构，又轻又能分散压力，空隙里有制造血细胞的红骨髓。主要在长骨两端和椎骨里。也叫 cancellous bone。","Inside the ends of long bones.",{v:"f",r:["condyle"]}),
+T("bmark","Periosteum","per-ee-OS-tee-um","骨膜","包在骨头外面的一层薄膜，里面有血管和神经，所以骨头受伤会痛。肌腱和韧带就是通过骨膜牢牢长在骨头上的。peri = 周围，osteo = 骨。","Tendons blend into the periosteum.",{v:"f",r:["tibia"]}),
+T("bmark","Process","PROH-ses","突（骨突）","骨头上突出来的一部分。很多骨性标志的名字里都有它：棘突 (spinous process)、横突 (transverse process)、喙突 (coracoid process)。","Spinous process, coracoid process.",{v:"b",r:["spinous"]}),
+T("bmark","Tuberosity","too-ber-OS-i-tee","粗隆","骨头上一块较大、表面粗糙的隆起，通常是大肌肉的肌腱附着的地方。例子：坐骨结节 (ischial tuberosity)、胫骨粗隆 (tibial tuberosity)。","Ischial tuberosity, tibial tuberosity.",{v:"f",r:["tibtub"]}),
+T("bmark","Tubercle","TOO-ber-kul","结节","骨头上一个较小、圆圆的隆起，比 tuberosity 小。例子：肱骨上端的大结节和小结节，肩袖肌肉附着在那里。","Greater and lesser tubercles of the humerus.",{v:"f",r:["gtub","ltub"]}),
+T("bmark","Condyle","KON-dyl","髁","骨头末端圆圆的、参与组成关节的膨大部分。例子：股骨下端的两个髁和胫骨一起组成膝关节。","Femoral condyles.",{v:"f",r:["condyle","patella"]}),
+T("bmark","Epicondyle","ep-i-KON-dyl","上髁","长在髁上方或旁边的小突起，不参与组成关节，主要给肌肉附着。epi = 在……上面。例子：肱骨内上髁（前臂屈肌附着）。","Medial epicondyle of the humerus.",{v:"f",r:["epic"]}),
+T("bmark","Fossa","FOS-uh","窝","骨头上一个浅浅的凹陷，可以容纳关节或肌肉。例子：肩胛骨的关节盂 (glenoid fossa)，冈上窝里放着冈上肌。","Glenoid fossa, supraspinous fossa.",{v:"f",r:["glenoid","acetab"]}),
+T("bmark","Foramen","fuh-RAY-men","孔","骨头上的一个洞，让神经和血管穿过。复数是 foramina。例子：每节椎骨中间的椎孔连起来，就是脊髓通过的管道。","The spinal cord passes through the vertebral foramen.",{v:"b",r:["spineC","spineT","spineL"]}),
+T("bmark","Facet","FAS-it","小关节面","骨头上一个小而光滑、和别的骨头相接的面。例子：相邻椎骨之间的 facet joints（关节突关节）控制脊柱往哪个方向容易动。","Facet joints between vertebrae.",{v:"b",r:["transv","spinous"]}),
+T("bmark","Crest","KREST","嵴","骨头上一条长长的、突起的边。例子：髂嵴 (iliac crest)，叉腰时手放的地方。","Iliac crest.",{v:"f",r:["icrest"]}),
+T("bmark","Spine (bony marking)","SPINE","棘","骨头上一个尖尖的、细长的突起。注意这里的 spine 不是指脊柱。例子：髂前上棘 ASIS、肩胛冈 (spine of the scapula)。","ASIS, spine of the scapula.",{v:"b",r:["sspine"]}),
+T("bmark","Notch","NOCH","切迹","骨头边缘上的一个缺口。例子：骨盆后面的坐骨大切迹，坐骨神经从这里经过。","Greater sciatic notch.",{v:"b",r:["notch"]}),
+T("bmark","Head (bony marking)","HED","头（骨）","骨头末端一个圆圆的部分，和另一块骨头组成关节。例子：股骨头放在髋臼里，肱骨头放在关节盂里。","Head of the femur, head of the humerus.",{v:"f",r:["hipJ","shoulderJ","glenoid"]}),
+T("bone","Primary curve","PRY-mer-ee KURV","原发弯曲","婴儿出生时就有的脊柱弯曲，向后凸 (kyphotic)：胸椎和骶骨这两段。在妈妈肚子里蜷着的形状就是它。","Thoracic and sacral curves.",{v:"b",r:["spineT","sacrum"]}),
+T("bone","Secondary curve","SEK-un-der-ee KURV","继发弯曲","出生后才形成的弯曲，向前凸 (lordotic)：婴儿学会抬头时形成颈椎弯曲，学会坐和站时形成腰椎弯曲。","Cervical and lumbar curves.",{v:"b",r:["spineC","spineL"]}),
+T("bone","Kyphosis","ky-FOH-sis","后凸（驼背）","脊柱向后凸的弯曲。胸椎正常就有一点后凸；如果太多，就是驼背、圆背。","Thoracic kyphosis.",{v:"b",r:["spineT"],a:["M120 90 Q140 120 120 150"]}),
+T("bone","Lordosis","lor-DOH-sis","前凸","脊柱向前凸的弯曲。颈椎和腰椎正常有前凸；腰椎前凸太多，就是常说的\"塌腰\"，常伴随骨盆前倾。","Lumbar lordosis.",{v:"b",r:["spineL"],a:["M120 160 Q104 180 120 200"]}),
+T("bone","Scoliosis","skoh-lee-OH-sis","脊柱侧弯","从背后看，脊柱向侧面弯成 C 形或 S 形，通常还伴随椎骨旋转。会造成两边肩膀或骨盆不一样高。","An S-shaped curve seen from behind.",{v:"b",r:["spineT","spineL"],a:["M110 90 Q130 130 110 170 Q90 200 110 225"]}),
+T("bone","Radius","RAY-dee-us","桡骨","前臂大拇指那一侧的骨头。手掌翻转（旋前、旋后）时，桡骨绕着尺骨转。","Thumb side of the forearm.",{v:"f",r:["radius"]}),
+T("bone","Ulna","UL-nuh","尺骨","前臂小拇指那一侧的骨头，上端和肱骨组成肘关节的主要部分。手肘后面最尖的那个点（鹰嘴）就是尺骨。","Little-finger side of the forearm.",{v:"f",r:["ulna"]}),
+T("bone","Fibula","FIB-yoo-luh","腓骨","小腿外侧那根细骨头，几乎不承重，主要给肌肉附着、稳定脚踝。它的下端就是外踝。","The thin outer bone of the lower leg.",{v:"f",r:["fibula"]}),
+T("bone","Talus","TAY-lus","距骨","脚踝里的一块骨头，在胫骨下面、跟骨上面。它和胫骨、腓骨组成踝关节，把体重从小腿传到脚。","Links the lower leg to the foot.",{v:"f",r:["talus"]}),
+T("bone","Ilium","IL-ee-um","髂骨","骨盆最大、最上面像翅膀的部分。髂嵴、ASIS、PSIS 都在髂骨上。每侧髋骨由髂骨、坐骨、耻骨三部分长在一起组成。","The 'wings' of the pelvis.",{v:"f",r:["ilium"]}),
+T("bone","Ischium","IS-kee-um","坐骨","骨盆下后方的部分，坐骨结节（坐的时候顶着椅子的骨头）就在它上面。腘绳肌从这里开始。","The part of the pelvis you sit on.",{v:"b",r:["ischium"]}),
+T("bone","Pubis","PYOO-bis","耻骨","骨盆前下方的部分，左右两块在正中间的耻骨联合相连。内收肌和腹直肌都附着在它附近。","The front of the pelvis.",{v:"f",r:["pubis"]}),
+T("bone","Atlas (C1)","AT-lus","寰椎（C1）","第一颈椎，直接托着头部。它没有椎体，是一个环。点头说\"是\"主要发生在头骨和寰椎之间。名字来自用肩扛起地球的希腊神 Atlas。","C1: nodding 'yes'.",{v:"b",r:["atlas"]}),
+T("bone","Axis (C2)","AK-sis","枢椎（C2）","第二颈椎，有一个向上伸的齿突 (dens)，寰椎绕着它转，所以我们能转头说\"不\"。","C2: shaking the head 'no'.",{v:"b",r:["axisv"]}),
+T("bone","Glenoid fossa","GLEN-oyd FOS-uh","关节盂","肩胛骨外侧一个很浅的窝，和肱骨头组成肩关节。因为它很浅，肩膀很灵活，但不太稳定，需要肩袖来固定。","The shallow socket of the shoulder.",{v:"f",r:["glenoid"]}),
+T("bone","Acetabulum","as-uh-TAB-yoo-lum","髋臼","骨盆外侧一个又深又圆的窝，和股骨头组成髋关节。它比关节盂深得多，所以髋关节比肩关节稳定。","The deep socket of the hip.",{v:"f",r:["acetab"]}),
+T("bone","Greater tubercle","GRAY-ter TOO-ber-kul","大结节","肱骨上端外侧的一个大隆起。冈上肌、冈下肌、小圆肌这三块肩袖肌肉都附着在这里。","Attachment of three rotator cuff muscles.",{v:"f",r:["gtub"]}),
+T("bone","Lesser tubercle","LES-er TOO-ber-kul","小结节","肱骨上端前面的一个小隆起，肩胛下肌附着在这里。大、小结节之间的沟叫结节间沟，肱二头肌长头肌腱从中通过。","Attachment of subscapularis.",{v:"f",r:["ltub"]}),
+T("bone","Xiphoid process","ZY-foyd PROH-ses","剑突","胸骨最下端的一个小尖。腹直肌和膈肌都附着在它附近。","The bottom tip of the sternum.",{v:"f",r:["xiph"]}),
+T("bone","True ribs","TROO RIBZ","真肋","第 1–7 对肋骨，每一根都通过自己的肋软骨直接连到胸骨上。","Ribs 1–7.",{v:"f",r:["trueribs"]}),
+T("bone","False ribs","FAWLS RIBZ","假肋","第 8–12 对肋骨，不直接连到胸骨：8–10 连到上面的肋软骨，11–12 前面完全不连（浮肋）。","Ribs 8–12.",{v:"f",r:["falseribs"]}),
+T("bone","Floating ribs","FLOH-ting RIBZ","浮肋","第 11、12 对肋骨，只连着后面的胸椎，前面\"浮\"在空中，不连胸骨。","Ribs 11 and 12.",{v:"b",r:["rib12","rib11"]}),
+T("bone","Carpals","KAR-pulz","腕骨","手腕里的 8 块小骨头，属于短骨。它们之间的小关节让手腕可以灵活地动。","The eight wrist bones.",{v:"f",r:["carpals"]}),
+T("bone","Tarsals","TAR-sulz","跗骨","脚后半部的 7 块骨头，包括距骨和跟骨，属于短骨。它们组成足弓的后半部分。","The seven bones of the ankle and rear foot.",{v:"f",r:["tarsals"]}),
+T("joint","Fibrous joint","FY-brus JOYNT","纤维关节","骨头之间靠致密的纤维组织连在一起，几乎不能动，所以也叫不动关节 (synarthrosis)。例子：颅骨之间的骨缝。","Sutures of the skull.",{v:"f",r:["head"]}),
+T("joint","Cartilaginous joint","kar-ti-LAJ-i-nus JOYNT","软骨关节","骨头之间靠软骨连在一起，只能稍微动一点，所以也叫微动关节 (amphiarthrosis)。例子：耻骨联合、椎骨之间的椎间盘。","Pubic symphysis, intervertebral discs.",{v:"f",r:["pubic","sternum"]}),
+T("joint","Intervertebral disc","in-ter-VER-tuh-brul DISK","椎间盘","两节椎骨之间的软骨垫，像一个减震器。外面是一圈圈结实的纤维环 (annulus fibrosus)，里面是像果冻一样的髓核 (nucleus pulposus)。长时间弯腰受压，髓核可能往后挤出来，就是\"椎间盘突出\"。","The shock absorber between vertebrae.",{v:"b",r:["ivj","spineL"]}),
+T("hip","Rectus femoris","REK-tus FEM-or-is","股直肌","股四头肌四块里唯一跨过髋关节的一块，从骨盆前面 (AIIS) 一直连到髌骨。所以它有两个作用：伸膝，也帮助屈髋。踢球的动作同时用到这两个作用。","The only quadriceps muscle that crosses the hip.",{v:"f",r:["rfem"]}),
+T("hip","Vastus lateralis","VAS-tus lat-er-AL-is","股外侧肌","股四头肌里最大的一块，在大腿外侧。它只跨过膝关节，所以只负责伸膝。","The largest quadriceps muscle, on the outer thigh.",{v:"f",r:["vlat"]}),
+T("hip","Vastus medialis","VAS-tus mee-dee-AL-is","股内侧肌","大腿内侧靠近膝盖、像一颗\"水滴\"的肌肉。负责伸膝，最后几度伸直时特别重要，也帮助让髌骨走在正中间。","The teardrop muscle above the inner knee.",{v:"f",r:["vmed"]}),
+T("hip","Vastus intermedius","VAS-tus in-ter-MEE-dee-us","股中间肌","在股直肌下面、贴着股骨前面的一块深层肌肉，负责伸膝。从外面看不到。","Deep under rectus femoris.",{v:"f",r:["vint"]}),
+T("hip","Biceps femoris","BY-seps FEM-or-is","股二头肌","大腿后面外侧的腘绳肌，有两个头：长头从坐骨结节开始，短头从股骨开始，下面一起连到腓骨头。负责屈膝、伸髋，屈膝时还让小腿外旋。","The lateral hamstring.",{v:"b",r:["bfem"]}),
+T("hip","Semitendinosus","sem-ee-ten-di-NOH-sus","半腱肌","大腿后面内侧的腘绳肌，下半段是一条长长的肌腱（所以叫\"半腱\"）。从坐骨结节连到胫骨上端内侧。负责屈膝、伸髋。","A medial hamstring with a long tendon.",{v:"b",r:["semit"]}),
+T("hip","Semimembranosus","sem-ee-mem-bruh-NOH-sus","半膜肌","最内侧、最深的腘绳肌，在半腱肌下面，上半段是扁平的膜（所以叫\"半膜\"）。负责屈膝、伸髋。","The deepest medial hamstring.",{v:"b",r:["semim"]}),
+T("hip","Adductor longus","uh-DUK-ter LONG-gus","长收肌","大腿内侧上部最明显的一块内收肌，从耻骨连到股骨中段后面。负责髋内收，也帮助屈髋。","An inner-thigh muscle you can feel near the groin.",{v:"f",r:["addl"]}),
+T("hip","Adductor brevis","uh-DUK-ter BREV-is","短收肌","在长收肌下面的一块较短的内收肌（brevis = 短）。负责髋内收，帮助屈髋。","A short adductor under adductor longus.",{v:"f",r:["addb"]}),
+T("hip","Adductor magnus","uh-DUK-ter MAG-nus","大收肌","最大、最有力的内收肌（magnus = 大），从耻骨和坐骨连到几乎整根股骨。除了内收，它靠后的部分还能伸髋，像一块\"额外的腘绳肌\"。","The largest adductor; it also extends the hip.",{v:"f",r:["addm"]}),
+T("hip","Gracilis","GRAS-i-lis","股薄肌","大腿最内侧一条又细又长的肌肉（gracilis = 纤细），从耻骨连到膝盖下面的胫骨内侧。它是唯一跨过膝关节的内收肌，所以既内收髋，又屈膝。","A long, thin muscle on the inner thigh.",{v:"f",r:["grac"]}),
+T("hip","Iliacus","il-EE-uh-kus","髂肌","贴在髂骨内面（骨盆\"翅膀\"的里面）的扇形肌肉，向下和腰大肌汇合，一起连到股骨的小转子。主要负责屈髋。","Lines the inside of the pelvis.",{v:"f",r:["iliac"]}),
+T("hip","Psoas major","SO-us MAY-jer","腰大肌","从腰椎（T12–L5）两侧发出、穿过骨盆前面、连到股骨小转子的长肌肉。它是最主要的屈髋肌，也会影响腰椎：太紧会把腰椎往前拉，加重塌腰。","Connects the lumbar spine to the thigh bone.",{v:"f",r:["psoasm"]}),
+T("sh","Supraspinatus","soo-pruh-spy-NAY-tus","冈上肌","肩袖之一，在肩胛冈上面的窝里，穿过肩峰下面连到肱骨大结节。负责启动手臂外展（刚开始抬起的那一段）。它是最容易受伤的肩袖肌肉。","Starts lifting the arm out to the side.",{v:"b",r:["supra"]}),
+T("sh","Infraspinatus","in-fruh-spy-NAY-tus","冈下肌","肩袖之一，在肩胛冈下面的窝里，连到肱骨大结节。主要负责肩外旋（把手臂往外转）。","Turns the arm out.",{v:"b",r:["infra"]}),
+T("sh","Teres minor","TEH-reez MY-ner","小圆肌","肩袖之一，在肩胛骨外侧缘、冈下肌下面，连到肱骨大结节。和冈下肌一起负责肩外旋。","Helps infraspinatus turn the arm out.",{v:"b",r:["tmin"]}),
+T("sh","Subscapularis","sub-skap-yoo-LAR-is","肩胛下肌","肩袖之一，在肩胛骨的前面（贴着肋骨那一面），所以从背后摸不到。连到肱骨小结节，负责肩内旋。它是唯一在前面的肩袖肌肉。","The only rotator cuff muscle on the front of the scapula.",{v:"b",r:["subsc"]}),
+T("sh","Brachialis","bray-kee-AL-is","肱肌","在肱二头肌下面、贴着肱骨前面的肌肉，连到尺骨。它是纯粹的屈肘肌，不管手掌朝上还是朝下都能用力，是屈肘的\"主力工人\"。","The workhorse of elbow flexion.",{v:"f",r:["brach"]}),
+T("sh","Upper trapezius","UP-er truh-PEE-zee-us","上斜方肌","斜方肌的上部，从后脑和颈部连到锁骨外侧和肩峰。负责耸肩（上提肩胛）、帮助上回旋，还能伸展和侧屈颈部。很多人这里太紧。","Shrugs the shoulders.",{v:"b",r:["utrap"]}),
+T("sh","Middle trapezius","MID-ul truh-PEE-zee-us","中斜方肌","斜方肌的中部，从上胸椎横着连到肩峰和肩胛冈。主要负责把肩胛骨往脊柱方向收（后缩）。","Draws the shoulder blades together.",{v:"b",r:["mtrap"]}),
+T("sh","Lower trapezius","LOH-er truh-PEE-zee-us","下斜方肌","斜方肌的下部，从中下胸椎斜着往上连到肩胛冈内侧。负责让肩胛下降和上回旋。\"Shoulders down\" 的时候主要用它，很多人它太弱。","Draws the shoulder blades down.",{v:"b",r:["ltrap"]})
+);
+Object.assign(FC,{
+"Spine of the scapula":["一只手搭到对侧肩膀后面，往下摸，会摸到一条横着的骨嵴。","Keep the ridges of the shoulder blades level and wide as the arms move."],
+"Rectus femoris":["坐着把一条腿伸直抬离椅子，大腿前面正中间那条会变硬。","Lengthen the front of the hip as you press out."],
+"Vastus medialis":["坐着伸直膝盖、用力绷紧，膝盖内上方会鼓起一个\"水滴\"。","Fully straighten the knees without locking them."],
+"Biceps femoris":["趴着屈膝，膝盖后面外侧那条肌腱就是它。","Press the heels down to engage the back of the legs."],
+"Adductor longus":["坐着两腿夹一个球，大腿根内侧最明显的那条肌腱就是它。","Squeeze the inner thighs towards each other."],
+"Psoas major":["很深，摸不到。仰卧把膝盖抬向胸口时，它在腹部深处工作。","Fold at the hip without gripping the front of the hip."],
+"Supraspinatus":["手放在肩胛冈上面，把手臂往侧面抬起一点，手下会收紧。","Lift the arms without lifting the shoulders."],
+"Infraspinatus":["手放在肩胛骨下半部分，肘贴身体、小臂往外转，手下会收紧。","Rotate the arms out, keeping the elbows by your sides."],
+"Lower trapezius":["趴着，手臂向前伸成 Y 字，轻轻抬起，肩胛骨下方靠近脊柱的地方会收紧。","Slide the shoulder blades down the back."]
+});
+// simple English definitions (exam mode and cards)
+const ED={
+"Anatomical position":"Standing upright, facing forward, arms by the sides with palms facing forward. All directions are described from here.",
+"Superior":"Towards the head, or higher up.",
+"Inferior":"Towards the feet, or lower down.",
+"Anterior":"Towards the front of the body.",
+"Posterior":"Towards the back of the body.",
+"Medial":"Closer to the midline of the body.",
+"Lateral":"Further away from the midline of the body.",
+"Proximal":"On a limb, closer to where it joins the trunk.",
+"Distal":"On a limb, further away from where it joins the trunk.",
+"Superficial":"Closer to the surface of the skin.",
+"Deep":"Further away from the skin, towards the inside of the body.",
+"Supine":"Lying on the back, face up.",
+"Prone":"Lying on the front, face down.",
+"Ipsilateral":"On the same side of the body.",
+"Contralateral":"On the opposite side of the body.",
+"Bilateral":"On both sides of the body, or both sides working together.",
+"Unilateral":"On one side of the body only.",
+"Sagittal plane":"A vertical plane that divides the body into left and right parts. Flexion and extension happen in it.",
+"Frontal plane":"A vertical plane that divides the body into front and back parts. Abduction, adduction and side bending happen in it.",
+"Transverse plane":"A horizontal plane that divides the body into upper and lower parts. Rotation happens in it.",
+"Fulcrum":"The fixed point a lever turns around; in the body, usually a joint.",
+"First class lever":"A lever with the fulcrum between the effort and the load, like a seesaw.",
+"Second class lever":"A lever with the load between the fulcrum and the effort, like a wheelbarrow.",
+"Third class lever":"A lever with the effort between the fulcrum and the load; the most common type in the body.",
+"Mediolateral axis":"An imaginary line from side to side through a joint; flexion and extension turn around it.",
+"Anteroposterior axis":"An imaginary line from front to back through a joint; abduction, adduction and side bending turn around it.",
+"Longitudinal axis":"An imaginary vertical line from head to feet; rotation turns around it.",
+"Flexion":"A movement that decreases the angle between two bones, usually bending forward.",
+"Extension":"A movement that increases the angle between two bones, returning towards anatomical position.",
+"Hyperextension":"Straightening beyond the normal anatomical position.",
+"Abduction":"Movement of a limb away from the midline of the body.",
+"Adduction":"Movement of a limb towards the midline of the body.",
+"Internal rotation":"Turning a limb around its long axis so the front faces towards the midline. Also called medial rotation.",
+"External rotation":"Turning a limb around its long axis so the front faces away from the midline. Also called lateral rotation.",
+"Lateral flexion":"Bending the spine or neck sideways.",
+"Rotation":"Turning around the long axis, such as twisting the spine or turning the head.",
+"Circumduction":"Moving a limb in a circle; a combination of flexion, abduction, extension and adduction.",
+"Pronation":"Turning the forearm so the palm faces down or backwards.",
+"Supination":"Turning the forearm so the palm faces up or forwards.",
+"Dorsiflexion":"Bringing the top of the foot towards the shin.",
+"Plantarflexion":"Pointing the foot and toes down, away from the shin.",
+"Inversion":"Turning the sole of the foot inwards, towards the other foot.",
+"Eversion":"Turning the sole of the foot outwards, away from the other foot.",
+"Protraction":"Moving the shoulder blades forward and apart, around the rib cage.",
+"Retraction":"Moving the shoulder blades back and towards the spine.",
+"Elevation":"Moving a body part upwards, for example lifting the shoulder blades in a shrug.",
+"Depression":"Moving a body part downwards, for example lowering the shoulder blades.",
+"Upward rotation":"Turning the shoulder blade so the socket faces up and the bottom tip moves out and up.",
+"Downward rotation":"Turning the shoulder blade back so the bottom tip moves in and down.",
+"Anterior pelvic tilt":"The top of the pelvis tips forward and the lower back arches more.",
+"Posterior pelvic tilt":"The top of the pelvis tips backward and the lower back flattens.",
+"Horizontal abduction":"With the arm at shoulder height, moving it from the front out to the side.",
+"Horizontal adduction":"With the arm at shoulder height, moving it from the side across to the front.",
+"Radial deviation":"Bending the wrist towards the thumb side.",
+"Ulnar deviation":"Bending the wrist towards the little-finger side.",
+"Cervical spine":"The 7 vertebrae of the neck (C1–C7).",
+"Thoracic spine":"The 12 vertebrae of the upper and middle back (T1–T12); each one joins a pair of ribs.",
+"Lumbar spine":"The 5 large vertebrae of the lower back (L1–L5); they carry the most body weight.",
+"Sacrum":"A triangular bone made of 5 fused vertebrae, at the back of the pelvis.",
+"Coccyx":"The small bones at the very bottom of the spine; the tailbone.",
+"Pelvis":"The ring of bones that connects the spine to the legs.",
+"ASIS":"The bony point at the front of each hip bone; used to check pelvic position.",
+"Pubic symphysis":"The joint at the front of the pelvis where the two pubic bones meet.",
+"Ischial tuberosity":"The 'sit bones' at the bottom of the pelvis; the hamstrings attach here.",
+"Rib cage":"The 12 pairs of ribs, the sternum and the thoracic spine, which protect the heart and lungs.",
+"Sternum":"The flat bone in the middle of the chest; the breastbone.",
+"Clavicle":"The long bone between the breastbone and the shoulder blade; the collarbone.",
+"Scapula":"The flat, triangular bone on the upper back; the shoulder blade.",
+"Humerus":"The bone of the upper arm.",
+"Femur":"The thigh bone; the longest bone in the body.",
+"Greater trochanter":"The large bony bump on the outside of the top of the thigh bone.",
+"Tibia":"The larger, inner bone of the lower leg; the shin bone.",
+"Spine of the scapula":"The bony ridge across the back of the shoulder blade.",
+"Medial border":"The long edge of the shoulder blade closest to the spine.",
+"Inferior angle":"The lowest point of the shoulder blade, at about the level of T7.",
+"Superior angle":"The top inner corner of the shoulder blade, at about the level of T2.",
+"Acromion":"The outer end of the ridge of the shoulder blade; it forms the top of the shoulder.",
+"Coracoid process":"A small hook of the shoulder blade at the front, just below the collarbone.",
+"Spinous process":"The part of each vertebra that points backwards; the bumps down the middle of the back.",
+"Transverse process":"The parts of a vertebra that stick out to each side.",
+"C7":"The last neck vertebra; the large bump at the base of the neck.",
+"Twelfth rib":"The lowest, short rib; it joins only the spine.",
+"Iliac crest":"The curved top edge of the hip bone, where you rest your hands on your hips.",
+"PSIS":"The bony points at the back of the pelvis, under the two dimples above the buttocks.",
+"Pubic crest":"The top edge of the pubic bone, at the lowest front part of the abdomen.",
+"Patella":"The small bone at the front of the knee; the kneecap.",
+"Tibial tuberosity":"The bump on the front of the shin just below the knee, where the quadriceps tendon attaches.",
+"Femoral condyles":"The two rounded ends at the bottom of the thigh bone that form the knee.",
+"Medial malleolus":"The bony bump on the inside of the ankle (the end of the tibia).",
+"Lateral malleolus":"The bony bump on the outside of the ankle (the end of the fibula).",
+"Calcaneus":"The heel bone.",
+"Transversus abdominis":"The deepest abdominal muscle; it wraps around the waist like a belt and stabilises the lumbar spine and pelvis.",
+"Rectus abdominis":"The long, vertical abdominal muscle at the front, from the ribs to the pubic bone; it flexes the trunk.",
+"External oblique":"The outer layer of the side abdominal wall, fibres running down and in; it rotates the trunk to the opposite side.",
+"Internal oblique":"The middle layer of the side abdominal wall, fibres running up and in; it rotates the trunk to the same side.",
+"Multifidus":"Small, deep muscles that connect one vertebra to the next and stabilise each segment of the spine.",
+"Erector spinae":"Long muscles running up both sides of the spine that extend the back and keep it upright.",
+"Diaphragm":"The dome-shaped muscle under the lungs; the main muscle of breathing.",
+"Pelvic floor":"A group of muscles that forms a sling across the bottom of the pelvis and supports the organs.",
+"Quadratus lumborum":"A deep, square muscle of the lower back between the pelvis and the lowest rib; it bends the trunk to the side.",
+"Gluteus maximus":"The largest muscle of the buttock; it extends and externally rotates the hip.",
+"Gluteus medius":"A muscle on the upper, outer buttock that abducts the hip and keeps the pelvis level on one leg.",
+"Iliopsoas":"The main hip flexor, made of two muscles: one from the lumbar spine and one from inside the pelvis.",
+"Quadriceps":"The four muscles at the front of the thigh that extend the knee.",
+"Hamstrings":"The three muscles at the back of the thigh that flex the knee and extend the hip.",
+"Adductors":"The group of muscles on the inner thigh that bring the leg towards the midline.",
+"Gastrocnemius":"The large calf muscle that crosses the knee and ankle; it points the foot.",
+"Gluteus minimus":"The smallest and deepest gluteal muscle; it abducts and internally rotates the hip.",
+"Piriformis":"A deep buttock muscle from the sacrum to the thigh bone that externally rotates the hip.",
+"Deep lateral rotators":"Six small, deep muscles behind the hip that turn the thigh outwards.",
+"Tensor fasciae latae":"A small muscle at the front and side of the hip that works through the IT band.",
+"Iliotibial band":"A long, thick band of fascia on the outside of the thigh, from the pelvis to the tibia.",
+"Sartorius":"The longest muscle in the body; it crosses the front of the thigh diagonally from the hip to the inner knee.",
+"Soleus":"A flat calf muscle under the larger calf muscle; it points the foot, especially with the knee bent.",
+"Popliteus":"A small muscle behind the knee that 'unlocks' the straight knee so it can bend.",
+"Tibialis anterior":"The muscle at the front of the shin that lifts the foot up.",
+"Tibialis posterior":"A deep muscle at the back of the lower leg that supports the arch and turns the sole in.",
+"Fibularis longus and brevis":"Muscles on the outside of the lower leg that turn the sole of the foot outwards.",
+"Plantar fascia":"A thick band of tissue under the sole of the foot that supports the arch.",
+"Trapezius":"A large, diamond-shaped muscle of the upper back and neck with upper, middle and lower parts.",
+"Rhomboids":"Muscles between the spine and the shoulder blades that pull the shoulder blades together.",
+"Serratus anterior":"A muscle on the side of the rib cage that holds the shoulder blade against the ribs and moves it forward.",
+"Latissimus dorsi":"The widest muscle of the back; it pulls the arm down and back.",
+"Pectoralis major":"The large chest muscle that brings the arm across the body and turns it inwards.",
+"Deltoid":"The rounded muscle that covers the shoulder; it lifts the arm.",
+"Rotator cuff":"Four small muscles that hold the head of the upper arm bone in the shoulder socket.",
+"Biceps brachii":"The muscle at the front of the upper arm that bends the elbow and turns the palm up.",
+"Triceps brachii":"The muscle at the back of the upper arm that straightens the elbow.",
+"Levator scapulae":"A neck muscle that lifts the shoulder blade towards the ear.",
+"Pectoralis minor":"A small chest muscle under the large chest muscle; it pulls the shoulder blade forward and down.",
+"Teres major":"A muscle from the bottom of the shoulder blade to the upper arm; it helps the widest back muscle.",
+"Coracobrachialis":"A small muscle on the inner upper arm that helps lift the arm forward and towards the body.",
+"Breathing":"STOTT principle 1: lateral (thoracic) breathing — the ribs expand to the sides and back on the inhale.",
+"Pelvic placement":"STOTT principle 2: keeping the pelvis in a neutral or imprinted position.",
+"Neutral pelvis":"Lying on the back, the hip bones and pubic bone are level and the lower back keeps its natural curve.",
+"Imprinted pelvis":"A slight posterior tilt, made by the deep abdominals, that brings the lower back closer to the mat.",
+"Rib cage placement":"STOTT principle 3: keeping the ribs connected to the pelvis, without flaring.",
+"Scapular movement and stabilization":"STOTT principle 4: controlling the shoulder blades so they move well and stay stable on the rib cage.",
+"Head and cervical placement":"STOTT principle 5: keeping the natural curve of the neck, lengthened through the crown.",
+"Synovial joint":"A freely movable joint with a fluid-filled joint capsule.",
+"Ball-and-socket joint":"A joint where a round head fits into a cup; it moves in all directions, including rotation.",
+"Hinge joint":"A joint that mainly allows flexion and extension, like a door.",
+"Pivot joint":"A joint where one bone rotates around another.",
+"Plane joint":"A joint where two flat surfaces glide over each other; also called a gliding joint.",
+"Saddle joint":"A joint where both surfaces are shaped like saddles, as at the base of the thumb.",
+"Condyloid joint":"An oval surface in an oval cup; it allows flexion, extension, abduction and adduction but no rotation.",
+"Glenohumeral joint":"The main shoulder joint, between the head of the upper arm bone and the shallow socket of the shoulder blade.",
+"Sternoclavicular joint":"The joint between the collarbone and the breastbone; the only bony link between the arm and the trunk.",
+"Acromioclavicular joint":"The joint at the top of the shoulder, between the shoulder blade and the outer end of the collarbone.",
+"Scapulothoracic joint":"The gliding of the shoulder blade on the rib cage; controlled by muscles, not a true bony joint.",
+"Intervertebral joint":"The joint between two vertebrae, with a disc in between.",
+"Costovertebral joint":"The joint between a rib and a thoracic vertebra.",
+"Sacroiliac joint":"The very stable joint between the base of the spine and the hip bone.",
+"Hip joint":"The ball-and-socket joint between the head of the thigh bone and the socket of the pelvis.",
+"Tibiofemoral joint":"The main knee joint, between the thigh bone and the shin bone.",
+"Talocrural joint":"The ankle joint, between the two lower-leg bones and the talus.",
+"Fibrous joint":"A joint held together by dense connective tissue that allows almost no movement.",
+"Cartilaginous joint":"A joint joined by cartilage that allows only a little movement.",
+"Intervertebral disc":"The cartilage pad between two vertebrae that absorbs shock.",
+"Tendon":"Strong tissue that attaches a muscle to a bone.",
+"Ligament":"Strong tissue that attaches one bone to another bone and stabilises a joint.",
+"Fascia":"Connective tissue that wraps around muscles and connects the whole body like a web.",
+"Aponeurosis":"A flat, sheet-like tendon.",
+"Bursa":"A small fluid-filled sac that reduces friction near a joint.",
+"Retinaculum":"A band of fascia that holds tendons in place, like a wristband.",
+"Cartilage":"Smooth, firm tissue that covers joint surfaces and absorbs shock.",
+"Origin":"The muscle attachment that usually stays more fixed, usually closer to the trunk.",
+"Insertion":"The muscle attachment that usually moves, usually further from the trunk.",
+"Action":"The movement a muscle produces when it contracts.",
+"Agonist":"The main muscle that produces a movement; the prime mover.",
+"Antagonist":"A muscle that produces the opposite movement and relaxes while the prime mover works.",
+"Synergist":"A muscle that helps the prime mover produce the same movement.",
+"Stabilizer":"A muscle that contracts to hold one body part still so another part can move.",
+"Concentric contraction":"A contraction in which the muscle shortens as it works.",
+"Eccentric contraction":"A contraction in which the muscle lengthens as it works, to control a movement.",
+"Isometric contraction":"A contraction with no change in muscle length and no joint movement.",
+"Force couple":"Two or more muscles pulling in different directions to rotate a bone together.",
+"Open kinetic chain":"A movement where the hand or foot is free to move, not fixed to a surface.",
+"Closed kinetic chain":"A movement where the hand or foot is fixed on a surface and the body moves.",
+"Sternocleidomastoid":"A neck muscle from the breastbone and collarbone to behind the ear; it flexes the neck and turns the head to the opposite side.",
+"Scalenes":"Deep muscles on the side of the neck that lift the first two ribs and bend the neck sideways.",
+"Splenius capitis":"A flat muscle at the back of the neck that extends the head and turns it to the same side.",
+"Suboccipitals":"Small, deep muscles under the base of the skull that fine-tune head position.",
+"Transversospinalis":"A deep group of back muscles that extend the spine and rotate it to the opposite side.",
+"Intercostals":"Muscles between the ribs that help the ribs move in breathing.",
+"Serratus posterior superior":"A thin, deep upper-back muscle that lifts the upper ribs when you breathe in.",
+"Serratus posterior inferior":"A thin, deep lower-back muscle that pulls the lower ribs down.",
+"Levatores costorum":"Small muscles from the spine to the ribs that lift the ribs when you breathe in.",
+"Axial skeleton":"The bones of the body's central axis: skull, spine, ribs and sternum.",
+"Appendicular skeleton":"The bones of the limbs plus the shoulder and pelvic girdles.",
+"Long bone":"A bone that is longer than it is wide, with a shaft and two ends; it works as a lever.",
+"Short bone":"A small, cube-shaped bone that gives stability, such as the wrist and ankle bones.",
+"Flat bone":"A thin, flat bone that protects organs and gives a large area for muscles to attach.",
+"Irregular bone":"A bone with a complex shape that fits no other group, such as a vertebra.",
+"Sesamoid bone":"A small bone that sits inside a tendon, such as the kneecap.",
+"Compact bone":"The hard, dense outer layer of a bone.",
+"Spongy bone":"The light, mesh-like bone inside the ends of bones; also called cancellous bone.",
+"Periosteum":"The thin membrane that covers the outside of a bone; tendons and ligaments attach through it.",
+"Process":"Any part of a bone that sticks out.",
+"Tuberosity":"A large, rough bump on a bone where a strong tendon attaches.",
+"Tubercle":"A small, rounded bump on a bone.",
+"Condyle":"A rounded end of a bone that forms part of a joint.",
+"Epicondyle":"A bump above or beside a condyle where muscles attach.",
+"Fossa":"A shallow hollow in a bone.",
+"Foramen":"A hole in a bone for nerves or blood vessels to pass through.",
+"Facet":"A small, smooth, flat joint surface on a bone.",
+"Crest":"A long, raised edge or ridge on a bone.",
+"Spine (bony marking)":"A sharp, pointed part that sticks out of a bone.",
+"Notch":"A gap or dip in the edge of a bone.",
+"Head (bony marking)":"The rounded end of a bone that fits into a joint.",
+"Primary curve":"A spinal curve present at birth that is convex to the back: the thoracic and sacral curves.",
+"Secondary curve":"A spinal curve that develops after birth and is convex to the front: the cervical and lumbar curves.",
+"Kyphosis":"A curve of the spine that bends backwards (convex to the back); too much gives a rounded upper back.",
+"Lordosis":"A curve of the spine that bends forwards (convex to the front); too much gives a 'sway back'.",
+"Scoliosis":"A sideways curve of the spine, often with rotation of the vertebrae.",
+"Radius":"The forearm bone on the thumb side.",
+"Ulna":"The forearm bone on the little-finger side; it forms most of the elbow joint.",
+"Fibula":"The thin, outer bone of the lower leg.",
+"Talus":"The ankle bone that sits between the lower leg and the heel bone.",
+"Ilium":"The large, wing-shaped upper part of the hip bone.",
+"Ischium":"The lower back part of the hip bone that you sit on.",
+"Pubis":"The front lower part of the hip bone.",
+"Atlas (C1)":"The first neck vertebra, a ring that holds up the skull.",
+"Axis (C2)":"The second neck vertebra, with a peg that the first vertebra turns around.",
+"Glenoid fossa":"The shallow socket of the shoulder blade that holds the head of the upper arm bone.",
+"Acetabulum":"The deep, cup-shaped socket of the pelvis that holds the head of the thigh bone.",
+"Greater tubercle":"A large bump on the outer top of the upper arm bone where three rotator cuff muscles attach.",
+"Lesser tubercle":"A small bump on the front top of the upper arm bone where subscapularis attaches.",
+"Xiphoid process":"The small tip at the bottom of the breastbone.",
+"True ribs":"Ribs 1–7, which join the breastbone directly with their own cartilage.",
+"False ribs":"Ribs 8–12, which do not join the breastbone directly.",
+"Floating ribs":"Ribs 11 and 12, which join only the spine and nothing at the front.",
+"Carpals":"The eight small bones of the wrist.",
+"Tarsals":"The seven bones of the ankle and back of the foot.",
+"Rectus femoris":"The quadriceps muscle that crosses both the hip and the knee; it extends the knee and flexes the hip.",
+"Vastus lateralis":"The largest quadriceps muscle, on the outer thigh; it extends the knee.",
+"Vastus medialis":"The quadriceps muscle above the inner knee; it extends the knee and guides the kneecap.",
+"Vastus intermedius":"The deep quadriceps muscle under the middle one; it extends the knee.",
+"Biceps femoris":"The outer hamstring muscle, with two heads; it flexes the knee and extends the hip.",
+"Semitendinosus":"An inner hamstring with a long tendon at the bottom; it flexes the knee and extends the hip.",
+"Semimembranosus":"The deepest inner hamstring; it flexes the knee and extends the hip.",
+"Adductor longus":"An inner-thigh muscle from the pubic bone to the middle of the thigh bone; it adducts the hip.",
+"Adductor brevis":"A short inner-thigh muscle under the long one; it adducts the hip.",
+"Adductor magnus":"The largest inner-thigh muscle; it adducts the hip and its back part extends the hip.",
+"Gracilis":"A long, thin inner-thigh muscle that crosses the knee; it adducts the hip and flexes the knee.",
+"Iliacus":"The fan-shaped muscle inside the pelvis that flexes the hip.",
+"Psoas major":"A long muscle from the lumbar spine to the thigh bone; the main hip flexor.",
+"Supraspinatus":"The rotator cuff muscle above the ridge of the shoulder blade; it starts lifting the arm to the side.",
+"Infraspinatus":"The rotator cuff muscle below the ridge of the shoulder blade; it turns the arm outwards.",
+"Teres minor":"A small rotator cuff muscle on the outer edge of the shoulder blade; it turns the arm outwards.",
+"Subscapularis":"The rotator cuff muscle on the front of the shoulder blade; it turns the arm inwards.",
+"Brachialis":"The muscle under the biceps that only bends the elbow.",
+"Upper trapezius":"The top part of the large upper-back muscle; it lifts the shoulder blades and extends the neck.",
+"Middle trapezius":"The middle part of the large upper-back muscle; it pulls the shoulder blades together.",
+"Lower trapezius":"The bottom part of the large upper-back muscle; it pulls the shoulder blades down and rotates them upward."
+};
+// muscle origin / insertion / actions: [origin, insertion, actions, origin zh, insertion zh, ambiguous actions]
+const MO={
+"Transversus abdominis":["Inguinal ligament, iliac crest, thoracolumbar fascia, lower 6 costal cartilages","Linea alba, abdominal aponeurosis and pubic crest",["abdominal compression","spinal stabilization","forced exhalation"],"腹股沟韧带、髂嵴、胸腰筋膜、下 6 对肋软骨","腹白线、腹部腱膜、耻骨嵴",[]],
+"Rectus abdominis":["Pubic crest and pubic symphysis","Xiphoid process and costal cartilages of ribs 5–7",["trunk flexion","trunk lateral flexion","abdominal compression"],"耻骨嵴和耻骨联合","剑突和第 5–7 肋软骨",["forced exhalation","spinal stabilization"]],
+"External oblique":["Outer surfaces of the lower 8 ribs","Iliac crest, linea alba and abdominal aponeurosis",["trunk flexion","trunk lateral flexion","trunk rotation to the opposite side","abdominal compression"],"下 8 根肋骨的外面","髂嵴、腹白线、腹部腱膜",["forced exhalation","spinal stabilization"]],
+"Internal oblique":["Inguinal ligament, iliac crest and thoracolumbar fascia","Lower 3–4 ribs, linea alba and abdominal aponeurosis",["trunk flexion","trunk lateral flexion","trunk rotation to the same side","abdominal compression"],"腹股沟韧带、髂嵴、胸腰筋膜","下 3–4 根肋骨、腹白线、腹部腱膜",["forced exhalation","spinal stabilization"]],
+"Multifidus":["Sacrum, PSIS and transverse processes of the vertebrae","Spinous processes 2–4 vertebrae above",["trunk extension","trunk rotation to the opposite side","spinal stabilization"],"骶骨、髂后上棘、椎骨横突","上方 2–4 节椎骨的棘突",["trunk lateral flexion","neck extension","neck rotation to the opposite side"]],
+"Erector spinae":["Sacrum, iliac crest and lumbar spinous processes (common tendon)","Ribs, transverse and spinous processes of vertebrae, mastoid process",["trunk extension","trunk lateral flexion","neck extension"],"骶骨、髂嵴、腰椎棘突（共同肌腱）","肋骨、椎骨的横突和棘突、乳突",["trunk rotation to the same side","neck lateral flexion","spinal stabilization"]],
+"Diaphragm":["Xiphoid process, lower 6 ribs and costal cartilages, L1–L3 vertebrae","Central tendon of the diaphragm",["inhalation"],"剑突、下 6 根肋骨和肋软骨、L1–L3 椎骨","膈肌自己的中心腱",["spinal stabilization"]],
+"Quadratus lumborum":["Posterior iliac crest","12th rib and transverse processes of L1–L4",["trunk lateral flexion","pelvic elevation","trunk extension"],"髂嵴后部","第 12 肋和 L1–L4 横突",["forced exhalation","spinal stabilization"]],
+"Gluteus maximus":["Posterior iliac crest, sacrum, coccyx and thoracolumbar fascia","Gluteal tuberosity of the femur and iliotibial band",["hip extension","hip external rotation"],"髂嵴后部、骶骨、尾骨、胸腰筋膜","股骨臀肌粗隆和髂胫束",["hip abduction","hip adduction"]],
+"Gluteus medius":["Outer surface of the ilium","Greater trochanter of the femur (lateral side)",["hip abduction","hip internal rotation"],"髂骨外面","股骨大转子（外侧）",["hip external rotation","hip flexion","hip extension"]],
+"Gluteus minimus":["Outer surface of the ilium, below gluteus medius","Greater trochanter of the femur (front)",["hip abduction","hip internal rotation"],"髂骨外面（臀中肌下方）","股骨大转子（前面）",["hip flexion"]],
+"Iliopsoas":["Bodies and transverse processes of T12–L5, and the iliac fossa","Lesser trochanter of the femur",["hip flexion"],"T12–L5 椎体和横突、髂窝","股骨小转子",["hip external rotation","trunk flexion","trunk lateral flexion","spinal stabilization"]],
+"Psoas major":["Bodies and transverse processes of T12–L5","Lesser trochanter of the femur",["hip flexion","trunk flexion"],"T12–L5 椎体和横突","股骨小转子",["hip external rotation","trunk lateral flexion","spinal stabilization"]],
+"Iliacus":["Iliac fossa (inner surface of the ilium)","Lesser trochanter of the femur",["hip flexion"],"髂窝（髂骨内面）","股骨小转子",["hip external rotation","trunk flexion"]],
+"Quadriceps":["AIIS (rectus femoris) and the shaft of the femur (vastus muscles)","Tibial tuberosity via the patella and patellar tendon",["knee extension","hip flexion"],"髂前下棘（股直肌）和股骨干（三块股肌）","经髌骨和髌韧带到胫骨粗隆",[]],
+"Rectus femoris":["AIIS (anterior inferior iliac spine)","Tibial tuberosity via the patellar tendon",["knee extension","hip flexion"],"髂前下棘 (AIIS)","经髌韧带到胫骨粗隆",[]],
+"Vastus lateralis":["Greater trochanter and lateral linea aspera of the femur","Tibial tuberosity via the patellar tendon",["knee extension"],"股骨大转子和粗线外侧","经髌韧带到胫骨粗隆",[]],
+"Vastus medialis":["Medial linea aspera of the femur","Tibial tuberosity via the patellar tendon",["knee extension"],"股骨粗线内侧","经髌韧带到胫骨粗隆",[]],
+"Vastus intermedius":["Front and lateral shaft of the femur","Tibial tuberosity via the patellar tendon",["knee extension"],"股骨干前面和外侧","经髌韧带到胫骨粗隆",[]],
+"Hamstrings":["Ischial tuberosity","Head of the fibula and medial proximal tibia",["knee flexion","hip extension"],"坐骨结节","腓骨头和胫骨上端内侧",["tibial internal rotation","tibial external rotation","hip internal rotation","hip external rotation","hip adduction"]],
+"Biceps femoris":["Ischial tuberosity (long head) and linea aspera (short head)","Head of the fibula",["knee flexion","hip extension","tibial external rotation"],"坐骨结节（长头）和股骨粗线（短头）","腓骨头",["hip external rotation"]],
+"Semitendinosus":["Ischial tuberosity","Medial proximal tibia (pes anserinus)",["knee flexion","hip extension","tibial internal rotation"],"坐骨结节","胫骨上端内侧（鹅足）",["hip internal rotation"]],
+"Semimembranosus":["Ischial tuberosity","Posterior medial condyle of the tibia",["knee flexion","hip extension","tibial internal rotation"],"坐骨结节","胫骨内侧髁后面",["hip internal rotation"]],
+"Adductors":["Pubis and ischium","Linea aspera of the femur (gracilis: medial tibia)",["hip adduction"],"耻骨和坐骨","股骨粗线（股薄肌到胫骨内侧）",["hip flexion","hip extension","knee flexion","hip internal rotation","hip external rotation"]],
+"Adductor longus":["Pubis, near the pubic symphysis","Middle third of the linea aspera",["hip adduction","hip flexion"],"耻骨（靠近耻骨联合）","股骨粗线中 1/3",["hip internal rotation","hip external rotation"]],
+"Adductor brevis":["Inferior ramus of the pubis","Upper part of the linea aspera",["hip adduction","hip flexion"],"耻骨下支","股骨粗线上部",["hip internal rotation","hip external rotation"]],
+"Adductor magnus":["Inferior pubic ramus, ischial ramus and ischial tuberosity","Linea aspera and adductor tubercle of the femur",["hip adduction","hip extension"],"耻骨下支、坐骨支、坐骨结节","股骨粗线和收肌结节",["hip flexion","hip internal rotation","hip external rotation"]],
+"Gracilis":["Inferior ramus of the pubis","Medial proximal tibia (pes anserinus)",["hip adduction","knee flexion"],"耻骨下支","胫骨上端内侧（鹅足）",["hip flexion","tibial internal rotation","hip internal rotation"]],
+"Piriformis":["Front surface of the sacrum","Greater trochanter of the femur (top)",["hip external rotation"],"骶骨前面","股骨大转子（顶端）",["hip abduction","hip internal rotation"]],
+"Deep lateral rotators":["Sacrum, ischium and the area around the obturator foramen","Greater trochanter and trochanteric fossa",["hip external rotation"],"骶骨、坐骨、闭孔周围","股骨大转子和转子窝",["hip abduction","hip adduction"]],
+"Tensor fasciae latae":["ASIS and front of the iliac crest","Iliotibial band, to the lateral tibia",["hip flexion","hip abduction","hip internal rotation"],"髂前上棘和髂嵴前部","髂胫束（再到胫骨外侧）",["knee extension","knee flexion"]],
+"Sartorius":["ASIS","Medial proximal tibia (pes anserinus)",["hip flexion","hip abduction","hip external rotation","knee flexion"],"髂前上棘 (ASIS)","胫骨上端内侧（鹅足）",["tibial internal rotation"]],
+"Gastrocnemius":["Medial and lateral condyles of the femur","Calcaneus via the Achilles tendon",["ankle plantarflexion","knee flexion"],"股骨内、外侧髁","经跟腱到跟骨",[]],
+"Soleus":["Back of the upper tibia and fibula","Calcaneus via the Achilles tendon",["ankle plantarflexion"],"胫骨和腓骨上端后面","经跟腱到跟骨",[]],
+"Tibialis anterior":["Lateral condyle and upper lateral shaft of the tibia","Medial cuneiform and base of the 1st metatarsal",["ankle dorsiflexion","foot inversion"],"胫骨外侧髁和胫骨上部外侧","内侧楔骨和第 1 跖骨底",[]],
+"Tibialis posterior":["Back of the tibia, fibula and interosseous membrane","Navicular, cuneiforms and bases of metatarsals 2–4",["ankle plantarflexion","foot inversion"],"胫骨、腓骨后面和骨间膜","足舟骨、楔骨、第 2–4 跖骨底",[]],
+"Fibularis longus and brevis":["Head and lateral shaft of the fibula","Base of the 1st metatarsal (longus) and 5th metatarsal (brevis)",["foot eversion","ankle plantarflexion"],"腓骨头和腓骨外侧","第 1 跖骨底（长肌）和第 5 跖骨底（短肌）",[]],
+"Popliteus":["Lateral condyle of the femur","Back of the upper tibia",["knee flexion","tibial internal rotation"],"股骨外侧髁","胫骨上端后面",[]],
+"Trapezius":["Occipital bone, ligamentum nuchae and spinous processes of C7–T12","Lateral clavicle, acromion and spine of the scapula",["scapular elevation","scapular retraction","scapular depression","scapular upward rotation"],"枕骨、项韧带、C7–T12 棘突","锁骨外侧、肩峰、肩胛冈",["neck extension","neck lateral flexion","neck rotation to the opposite side"]],
+"Upper trapezius":["Occipital bone and ligamentum nuchae","Lateral third of the clavicle and acromion",["scapular elevation","scapular upward rotation","neck extension","neck lateral flexion","neck rotation to the opposite side"],"枕骨和项韧带","锁骨外 1/3 和肩峰",["scapular retraction"]],
+"Middle trapezius":["Spinous processes of C7–T3","Acromion and spine of the scapula",["scapular retraction"],"C7–T3 棘突","肩峰和肩胛冈",["scapular upward rotation","scapular elevation"]],
+"Lower trapezius":["Spinous processes of T4–T12","Medial end (root) of the spine of the scapula",["scapular depression","scapular upward rotation"],"T4–T12 棘突","肩胛冈内侧端",["scapular retraction"]],
+"Rhomboids":["Spinous processes of C7–T5","Medial border of the scapula",["scapular retraction","scapular downward rotation","scapular elevation"],"C7–T5 棘突","肩胛骨内侧缘",[]],
+"Serratus anterior":["Outer surfaces of ribs 1–8","Front of the medial border of the scapula",["scapular protraction","scapular upward rotation"],"第 1–8 肋外面","肩胛骨内侧缘的前面",["scapular depression","inhalation"]],
+"Latissimus dorsi":["Spinous processes of T7–L5, thoracolumbar fascia, posterior iliac crest and lower ribs","Intertubercular groove of the humerus",["shoulder extension","shoulder adduction","shoulder internal rotation"],"T7–L5 棘突、胸腰筋膜、髂嵴后部、下部肋骨","肱骨结节间沟",["scapular depression","scapular downward rotation","trunk lateral flexion","trunk extension"]],
+"Pectoralis major":["Medial clavicle, sternum and costal cartilages of ribs 1–6","Lateral lip of the intertubercular groove of the humerus",["shoulder horizontal adduction","shoulder adduction","shoulder internal rotation","shoulder flexion"],"锁骨内侧、胸骨、第 1–6 肋软骨","肱骨结节间沟外侧唇",["shoulder extension","scapular protraction","inhalation"]],
+"Pectoralis minor":["Ribs 3–5","Coracoid process of the scapula",["scapular protraction","scapular depression","scapular downward rotation"],"第 3–5 肋","肩胛骨喙突",["inhalation"]],
+"Deltoid":["Lateral clavicle, acromion and spine of the scapula","Deltoid tuberosity of the humerus",["shoulder abduction","shoulder flexion","shoulder extension"],"锁骨外侧、肩峰、肩胛冈","肱骨三角肌粗隆",["shoulder internal rotation","shoulder external rotation","shoulder horizontal abduction","shoulder horizontal adduction"]],
+"Rotator cuff":["Fossae and lateral border of the scapula","Greater and lesser tubercles of the humerus",["shoulder external rotation","shoulder internal rotation","shoulder abduction"],"肩胛骨的各个窝和外侧缘","肱骨大结节和小结节",["shoulder adduction","shoulder extension","shoulder horizontal abduction"]],
+"Supraspinatus":["Supraspinous fossa of the scapula","Top of the greater tubercle of the humerus",["shoulder abduction"],"肩胛骨冈上窝","肱骨大结节上部",["shoulder external rotation","shoulder flexion"]],
+"Infraspinatus":["Infraspinous fossa of the scapula","Middle of the greater tubercle of the humerus",["shoulder external rotation"],"肩胛骨冈下窝","肱骨大结节中部",["shoulder horizontal abduction","shoulder extension","shoulder adduction"]],
+"Teres minor":["Lateral border of the scapula","Lower part of the greater tubercle of the humerus",["shoulder external rotation"],"肩胛骨外侧缘","肱骨大结节下部",["shoulder adduction","shoulder horizontal abduction","shoulder extension"]],
+"Subscapularis":["Subscapular fossa (front of the scapula)","Lesser tubercle of the humerus",["shoulder internal rotation"],"肩胛下窝（肩胛骨前面）","肱骨小结节",["shoulder adduction","shoulder extension","shoulder flexion"]],
+"Teres major":["Inferior angle of the scapula","Medial lip of the intertubercular groove of the humerus",["shoulder extension","shoulder adduction","shoulder internal rotation"],"肩胛骨下角","肱骨结节间沟内侧唇",[]],
+"Coracobrachialis":["Coracoid process of the scapula","Medial shaft of the humerus",["shoulder flexion","shoulder adduction"],"肩胛骨喙突","肱骨中段内侧",["shoulder horizontal adduction"]],
+"Biceps brachii":["Supraglenoid tubercle (long head) and coracoid process (short head)","Radial tuberosity",["elbow flexion","forearm supination","shoulder flexion"],"盂上结节（长头）和喙突（短头）","桡骨粗隆",["shoulder abduction","shoulder horizontal adduction"]],
+"Brachialis":["Lower half of the front of the humerus","Coronoid process and tuberosity of the ulna",["elbow flexion"],"肱骨前面下半部","尺骨冠突和尺骨粗隆",[]],
+"Triceps brachii":["Infraglenoid tubercle (long head) and back of the humerus","Olecranon process of the ulna",["elbow extension","shoulder extension"],"盂下结节（长头）和肱骨后面","尺骨鹰嘴",["shoulder adduction"]],
+"Levator scapulae":["Transverse processes of C1–C4","Superior angle and upper medial border of the scapula",["scapular elevation","scapular downward rotation","neck lateral flexion"],"C1–C4 横突","肩胛骨上角和内侧缘上部",["neck rotation to the same side","neck extension"]],
+"Sternocleidomastoid":["Top of the sternum (manubrium) and medial clavicle","Mastoid process of the skull",["neck flexion","neck lateral flexion","neck rotation to the opposite side"],"胸骨柄和锁骨内侧","颅骨乳突（耳后）",["inhalation","neck extension"]],
+"Scalenes":["Transverse processes of the cervical vertebrae","Ribs 1 and 2",["neck lateral flexion","inhalation","neck flexion"],"颈椎横突","第 1、2 肋",["neck rotation to the opposite side"]],
+"Splenius capitis":["Ligamentum nuchae and spinous processes of C7–T3","Mastoid process and occipital bone",["neck extension","neck rotation to the same side","neck lateral flexion"],"项韧带和 C7–T3 棘突","乳突和枕骨",[]]
+};
+const AZ={"hip flexion":"屈髋","hip extension":"伸髋","hip abduction":"髋外展","hip adduction":"髋内收","hip external rotation":"髋外旋","hip internal rotation":"髋内旋","knee flexion":"屈膝","knee extension":"伸膝","tibial internal rotation":"胫骨内旋","tibial external rotation":"胫骨外旋","ankle plantarflexion":"踝跖屈（绷脚）","ankle dorsiflexion":"踝背屈（勾脚）","foot inversion":"足内翻","foot eversion":"足外翻","trunk flexion":"躯干屈曲","trunk extension":"躯干伸展","trunk lateral flexion":"躯干侧屈","trunk rotation to the same side":"躯干向同侧旋转","trunk rotation to the opposite side":"躯干向对侧旋转","abdominal compression":"收紧腹部","spinal stabilization":"稳定脊柱","inhalation":"吸气","forced exhalation":"用力呼气","pelvic elevation":"上提同侧骨盆","scapular elevation":"肩胛上提","scapular depression":"肩胛下降","scapular retraction":"肩胛后缩","scapular protraction":"肩胛前伸","scapular upward rotation":"肩胛上回旋","scapular downward rotation":"肩胛下回旋","shoulder flexion":"肩屈","shoulder extension":"肩伸","shoulder abduction":"肩外展","shoulder adduction":"肩内收","shoulder internal rotation":"肩内旋","shoulder external rotation":"肩外旋","shoulder horizontal adduction":"肩水平内收","shoulder horizontal abduction":"肩水平外展","elbow flexion":"屈肘","elbow extension":"伸肘","forearm supination":"前臂旋后","neck flexion":"颈屈","neck extension":"颈伸","neck lateral flexion":"颈侧屈","neck rotation to the same side":"颈向同侧旋转","neck rotation to the opposite side":"颈向对侧旋转"};
+const FAM={};[["quad","Quadriceps","Rectus femoris","Vastus lateralis","Vastus medialis","Vastus intermedius"],["ham","Hamstrings","Biceps femoris","Semitendinosus","Semimembranosus"],["add","Adductors","Adductor longus","Adductor brevis","Adductor magnus","Gracilis"],["cuff","Rotator cuff","Supraspinatus","Infraspinatus","Teres minor","Subscapularis"],["trap","Trapezius","Upper trapezius","Middle trapezius","Lower trapezius"],["ilio","Iliopsoas","Psoas major","Iliacus"],["glut","Gluteus medius","Gluteus minimus"],["rot","Piriformis","Deep lateral rotators"],["calf","Gastrocnemius","Soleus"]].forEach(([f,...ms])=>ms.forEach(m=>FAM[m]=f));
+// direction fill-in questions: [stem, answer, also-true words]
+const RQ=[["The knee is ___ to the hip.","inferior",["distal"]],["The sternum is ___ to the spine.","anterior",[]],["The big toe is on the ___ side of the foot.","medial",[]],["The shoulder is ___ to the elbow.","proximal",["superior"]],["The fingers are ___ to the wrist.","distal",["inferior"]],["The head is ___ to the shoulders.","superior",[]],["The ears are ___ to the nose.","lateral",["posterior"]],["The spine is ___ to the sternum.","posterior",["deep"]],["Transversus abdominis is ___ to rectus abdominis.","deep",["posterior"]],["The skin is ___ to the muscles.","superficial",[]],["In anatomical position, the thumb is on the ___ side of the hand.","lateral",[]],["The ankle is ___ to the knee.","distal",["inferior"]],["The pelvis is ___ to the rib cage.","inferior",[]],["The scapulae are ___ to the rib cage.","posterior",["superficial"]],["The elbow is ___ to the wrist.","proximal",["superior"]],["The navel is ___ to the spine.","anterior",[]]];
+const DIRS=["superior","inferior","anterior","posterior","medial","lateral","proximal","distal","superficial","deep"];
+const DIRZ={superior:"上",inferior:"下",anterior:"前",posterior:"后",medial:"内侧",lateral:"外侧",proximal:"近端",distal:"远端",superficial:"浅层",deep:"深层"};
 // keep foundations and STOTT first
 D.sort((x,y)=>CATS.findIndex(c=>c[0]===x.c)-CATS.findIndex(c=>c[0]===y.c));
-// storage
-let S={xp:0,m:{},streak:0};
-try{const s=JSON.parse(localStorage.getItem("anatReformer")||"null");if(s)S=Object.assign(S,s)}catch(e){}
+// storage + spaced repetition (box 0–5; a term is mastered at box 3 = right on 3 separate days)
+const DAY=864e5,IV=[0,1,2,4,7,14];
+let S={xp:0,r:{},streak:0,pos:null,mock:[]};
+try{const s=JSON.parse(localStorage.getItem("anatReformer")||"null");if(s){S=Object.assign(S,s);if(s.m&&!s.r){for(const k in s.m)if(s.m[k]>0)S.r[k]={b:1,due:Date.now(),w:0}}delete S.m}}catch(e){}
 const save=()=>{try{localStorage.setItem("anatReformer",JSON.stringify(S))}catch(e){}};
-let cat="all",mode="learn",idx=0,flip=false,quiz=null;
+let cat="all",mode="learn",idx=0,flip=false,quiz=null,cur=null,rq=[],tick=null,toldKnow=false;
+if(S.pos){cat=S.pos.cat||"all";mode=S.pos.mode||"learn";idx=S.pos.idx||0}
+if(!CATS.some(c=>c[0]===cat))cat="all";
+if(!["learn","quiz","exam"].includes(mode))mode="learn";
 const $=id=>document.getElementById(id);
 const stage=$("stage");
-const pool=()=>cat==="all"?D:D.filter(t=>t.c===cat);
+const now=()=>Date.now();
+const isDue=t=>{const r=S.r[t.e];return!!r&&r.due<=now()};
+const pool=()=>cat==="all"?D:cat==="due"?D.filter(isDue):D.filter(t=>t.c===cat);
 const catName=c=>(CATS.find(x=>x[0]===c)||["",""])[1];
-const mastered=t=>(S.m[t.e]||0)>=2;
+const mastered=t=>((S.r[t.e]||{}).b||0)>=3;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const strip=s=>String(s).replace(/<br>/g," ").replace(/<[^>]+>/g,"");
 const SPK=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1800)}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2600)}
 // female voices by name (browsers don't expose gender)
 const FEM=/female|woman|libby|sonia|maisie|hazel|susan|serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|allison|ava|zira|aria|jenny|michelle|emma|amy|ting|mei-jia|sin-ji|xiaoxiao|xiaoyi|xiaohan|xiaomo|xiaoxuan|huihui|yaoyao|hsiaochen|hiumaan|lili|yu-shu|普通话|國語|粤語/i;
 const MALE=/\bmale\b|daniel|arthur|oliver|george|ryan|thomas|rishi|alex|fred|aaron|guy|davis|tony|yunxi|yunyang|yunjian|kangkang|zhiwei|li-mu|yunhao|danny/i;
@@ -646,28 +1091,67 @@ function say(text,lang){
     const v=voice(lang);if(v){u.voice=v;u.lang=v.lang}speechSynthesis.speak(u);
   }catch(e){toast("发音不可用")}
 }
+function srs(t,ok){
+  const r=S.r[t.e]||(S.r[t.e]={b:0,due:0,w:0});
+  if(ok){if(r.due<=now()){r.b=Math.min(r.b+1,5);r.due=now()+IV[r.b]*DAY}}
+  else{r.b=0;r.due=now();r.w=(r.w||0)+1}
+}
+// due and weak terms first, then new ones, then the rest
+function prio(t){const r=S.r[t.e];if(!r)return .5+Math.random()*.8;return(r.due<=now()?0:1.2)+r.b*.3-Math.min(r.w||0,3)*.1+Math.random()*.8}
+const byPrio=a=>a.map(t=>[prio(t),t]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 function stats(){
   $("xp").textContent="XP "+S.xp;
-  const p=pool();$("mast").textContent=`已掌握 ${p.filter(mastered).length} / ${p.length}`;
+  const p=cat==="due"?D:pool();$("mast").textContent=`已掌握 ${p.filter(mastered).length} / ${p.length}`;
+  $("due").textContent="待复习 "+D.filter(isDue).length;
   $("streak").textContent="连对 "+S.streak;
 }
+function catCount(k){if(k==="due")return String(D.filter(isDue).length);const p=k==="all"?D:D.filter(t=>t.c===k);return`${p.filter(mastered).length}/${p.length}`}
 function chips(){
-  $("chips").innerHTML=CATS.map(([k,n])=>{const p=k==="all"?D:D.filter(t=>t.c===k);return`<button class="chip" data-c="${k}" aria-pressed="${k===cat}">${n}<small>${p.filter(mastered).length}/${p.length}</small></button>`}).join("");
+  $("chips").innerHTML=CATS.map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${k===cat}">${n}<small>${catCount(k)}</small></button>`).join("");
+  $("catsel").innerHTML=CATS.map(([k,n])=>`<option value="${k}"${k===cat?" selected":""}>${n}（${catCount(k)}）</option>`).join("");
 }
-function sayBtns(t){return`<button class="btn" data-say="en">${SPK}英文发音</button>`}
+function keepPos(){S.pos={cat,mode,idx};save()}
+// hide the answer word inside a prompt
+const MSTOP=new Set("joint plane bone muscle muscles process major minor longus brevis anterior posterior superior inferior lateral medial external internal deep with the and".split(" "));
+function mask(s,t){
+  let out=String(s);const rx=w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  out=out.replace(new RegExp("\\b"+rx(t.e.replace(/\s*\(.*\)$/,""))+"\\w*","gi"),"____");
+  for(const w of t.e.replace(/\(.*?\)/g,"").split(/[\s\-]+/)){if(w.length<4||MSTOP.has(w.toLowerCase()))continue;
+    const stem=w.slice(0,Math.max(4,w.length-3));out=out.replace(new RegExp("\\b"+rx(stem)+"\\w*","gi"),"____")}
+  return out;
+}
+const hasArt=t=>!!(t&&t.a&&(t.a.r||t.a.p||t.a.a||t.a.dot||t.a.lv!==undefined));
+const figKey=t=>JSON.stringify(Object.assign({},t.a||{},{lab:0}));
+function oiaBox(t,open){
+  const m=MO[t.e];if(!m)return"";
+  return`<div class="box oia"><b>Origin · Insertion · Action 起点 · 止点 · 作用</b><p><b>O</b>${esc(m[0])}<span class="zhs">${esc(m[3])}</span></p><p><b>I</b>${esc(m[1])}<span class="zhs">${esc(m[4])}</span></p><p><b>A</b>${esc(m[2].map(cap).join(", "))}<span class="zhs">${esc(m[2].map(a=>AZ[a]||a).join("、"))}</span></p></div>`;
+}
 function extra(t){
   const f=FC[t.e];if(!f)return"";
-  return`<div class="box"><b>怎么找到它</b><p>${esc(f[0])}</p></div><div class="box cue"><b>Pilates cue 口令示例</b><p lang="en">“${esc(f[1])}”</p><button class="btn" data-say="cue">${SPK}听口令</button></div>`;
+  return`<div class="box"><b>怎么找到它</b><p>${esc(f[0])}</p></div><div class="box cue"><b>Pilates cue 口令示例</b><p lang="en">“${esc(f[1])}”</p><button class="btn sm" data-say="cue">${SPK}听口令</button></div>`;
+}
+function emptyView(){
+  stage.innerHTML=`<div class="fig"><div class="quote"><div class="big">✓</div></div></div><div><div class="term">今天没有要复习的词</div><p class="def">在学习卡里点「还不会」，或者在练习、模考里答错的词，会出现在这里。答对以后，它会隔 1 天、2 天、4 天……再回来，直到真正记住。</p><div class="row act"><button class="btn main" data-c="all">去学习全部</button></div></div>`;
 }
 function learn(){
-  const p=pool();if(idx>=p.length)idx=0;const t=p[idx];stage.classList.toggle("flipped",flip);
+  stage.classList.remove("quizm");
+  const p=pool();if(!p.length){emptyView();return}
+  if(idx>=p.length)idx=0;
+  const t=cur||p[idx];stage.classList.toggle("flipped",flip);
+  const pos=cur?"再看一遍":`${idx+1} / ${p.length}`;
   stage.innerHTML=`<div class="fig">${figure(t.a)}</div><div>
-   <div class="cat">${catName(t.c)} · ${idx+1} / ${p.length}${mastered(t)?" · 已掌握":""}</div>
+   <div class="cat">${catName(t.c)} · ${pos}${mastered(t)?" · 已掌握":""}</div>
    <div class="term">${esc(t.e)}</div><div class="syl">${esc(t.s)} <button class="icon" data-say="en" aria-label="英文发音">${SPK}</button></div>
-   <div class="reveal ${flip?"":"hidden"}"><div class="zh">${esc(t.z)}</div><p class="def">${esc(XD[t.e]||t.d)}</p>${FC[t.e]?"":`<p class="ex">e.g. ${esc(t.x)}</p>`}${extra(t)}</div>
-   <div class="row">${flip?`<button class="btn" data-act="again">还不会</button><button class="btn good" data-act="know">记住了</button>`:`<button class="btn main" data-act="flip">看中文解析</button>`}
+   <div class="reveal ${flip?"":"hidden"}"><div class="zh">${esc(t.z)}</div><p class="def">${esc(XD[t.e]||t.d)}</p>${ED[t.e]?`<p class="ex en" lang="en"><b>EN</b> ${esc(ED[t.e])}</p>`:""}${FC[t.e]||!t.x?"":`<p class="ex">e.g. ${esc(t.x)}</p>`}${oiaBox(t)}${extra(t)}</div>
+   <div class="row act">${flip?`<button class="btn" data-act="again">还不会</button><button class="btn good" data-act="know">记住了</button>`:`<button class="btn main" data-act="flip">看解析</button>`}
    <button class="btn" data-act="prev" aria-label="上一张">←</button><button class="btn" data-act="next" aria-label="下一张">→</button></div></div>`;
-  stage.dataset.t=t.e;
+  stage.dataset.t=t.e;keepPos();
+}
+function nextCard(){
+  const p=pool();rq.forEach(x=>x.n--);
+  const i=rq.findIndex(x=>x.n<=0&&p.includes(x.t));
+  if(i>=0){cur=rq[i].t;rq.splice(i,1)}else{cur=null;idx=(idx+1)%Math.max(p.length,1)}
+  flip=false;learn();scrollTo(0,0);
 }
 // Pilates scenario questions: [category, term shown in the figure, question, [correct, wrong, wrong, wrong], explanation]
 const SQ=[
@@ -676,7 +1160,7 @@ const SQ=[
 ["stott","Neutral pelvis","仰卧时，ASIS 和耻骨在同一水平面，腰下保留一点自然弧度。这是？",["Neutral pelvis","Imprinted pelvis","Anterior pelvic tilt","Posterior pelvic tilt"],"中立位是最能吸收冲击的姿势。检查方法：手做三角形，掌根放在 ASIS，指尖放在耻骨，三角形和垫子平行。"],
 ["stott","Imprinted pelvis","学员做 Hundred 时腰部拱起、离开垫子，说明腹肌控制不够。你可以让骨盆改为？",["Imprinted pelvis","Anterior pelvic tilt","Neutral pelvis，并让腿更低","不管它，继续做"],"Imprint 用深层腹肌把腰轻轻贴近垫子，在腿离开垫子时保护腰椎。腿越低，越难保持。"],
 ["stott","Head and cervical placement","做 curl up 时，先做什么来保护颈椎？",["先轻轻点头 (nod)，再卷起上身","下巴往前伸","头往后仰看天花板","用双手用力拉脖子"],"点头让颈椎保持自然延长，胸锁乳突肌不会过度用力。"],
-["stott","Scapular stabilization","\"Shoulders down and wide, away from the ears.\" 这句口令对应哪个原则？",["Scapular stabilization","Rib cage placement","Pelvic placement","Breathing"],"肩胛稳定让手臂的动作从稳定的肩带开始，避免耸肩。"],
+["stott","Scapular movement and stabilization","\"Shoulders down and wide, away from the ears.\" 这句口令对应哪个原则？",["Scapular movement and stabilization","Rib cage placement","Pelvic placement","Breathing"],"肩胛稳定让手臂的动作从稳定的肩带开始，避免耸肩。"],
 ["stott","Breathing","学员吸气时肩膀和脖子一起往上提。这说明他在过度使用哪些肌肉？",["Scalenes and sternocleidomastoid","Diaphragm","Transversus abdominis","Rhomboids"],"斜角肌和胸锁乳突肌是辅助呼吸肌。引导学员把气吸到肋骨两侧和后面，放松肩颈。"],
 ["move","Extension","Footwork 中把 carriage 推出去、膝盖伸直，膝关节在做什么动作？",["Extension","Flexion","Abduction","Rotation"],"伸膝 = extension，主要由股四头肌完成，发生在矢状面。"],
 ["hip","Quadriceps","Footwork 推出 carriage 时，伸膝的主要肌肉 (agonist) 是？",["Quadriceps","Hamstrings","Adductors","Gastrocnemius"],"股四头肌伸膝。可以提示 \"Press out, lengthening through the back of the knees\"。"],
@@ -720,83 +1204,314 @@ const SQ=[
 ["pos","Prone","Swan 和 Pulling straps 是在什么体位做的？",["Prone","Supine","Kneeling","Side-lying"],"俯卧，脸朝下。"],
 ["pos","Contralateral","四点跪姿抬起右手和左腿（bird dog）。手和腿是什么关系？",["Contralateral","Ipsilateral","Bilateral","Medial"],"对侧 = contralateral；同侧 = ipsilateral。"]
 ];
-function distract(t,key,n){
-  const same=shuffle(D.filter(x=>x!==t&&x.c===t.c)),rest=shuffle(D.filter(x=>x!==t&&x.c!==t.c));
-  const out=[],k=key(t);for(const x of [...same,...rest]){const v=key(x);if(v!==k&&!out.includes(v))out.push(v);if(out.length===n)break}return out;
+
+// English versions of the scenario questions: [question, options (only where they differ)]
+const SQE=[
+["When a client lifts the arms overhead, the front ribs pop forward. Which STOTT principle should you cue?"],
+["Which breathing pattern does STOTT PILATES® use?",["Lateral (thoracic) breathing","Belly breathing, letting only the abdomen rise","Holding the breath to brace the core","Fast breathing through the mouth only"]],
+["Lying supine, the ASIS and pubic bone are level and the lower back keeps a small natural curve. What is this position?"],
+["In the Hundred, the client's lower back arches off the mat because the abdominals cannot control it. Which pelvic position should you change to?",["Imprinted pelvis","Anterior pelvic tilt","Neutral pelvis, with the legs lower","Ignore it and continue"]],
+["Before curling up, what should the client do first to protect the cervical spine?",["Nod the head gently, then curl up","Push the chin forward","Drop the head back to look at the ceiling","Pull hard on the neck with the hands"]],
+["Which principle does the cue \"Shoulders down and wide, away from the ears\" belong to?"],
+["As the client inhales, the shoulders and neck rise. Which muscles are probably overworking?"],
+["In Footwork, the client presses the carriage out and straightens the knees. What movement is happening at the knee?"],
+["In Footwork, which muscle group is the agonist for knee extension as the carriage moves out?"],
+["In Footwork, as the client returns the carriage slowly against the springs, what type of contraction are the quadriceps doing?",["Eccentric contraction","Concentric contraction","Isometric contraction","No contraction (fully relaxed)"]],
+["Holding the Hundred position while pumping the arms, what type of contraction are the abdominals mainly doing?",["Isometric contraction","Concentric contraction","Eccentric contraction","No effort is needed"]],
+["In Footwork, the quadriceps are the agonists as the carriage moves out. What is the role of the hamstrings?"],
+["In Footwork, transversus abdominis keeps the pelvis and lumbar spine still. What is its role in this exercise?"],
+["In which plane does the side bend in Mermaid happen?",["Frontal plane","Sagittal plane","Transverse plane","It has no plane"]],
+["In which plane does the rotation in Spine twist happen?"],
+["In which plane do Footwork, the Hundred and Roll up mainly happen?"],
+["What class of lever is rising onto the toes (calf raises / prances)?",["Second class lever","First class lever","Third class lever","It is not a lever"]],
+["What class of lever is elbow flexion, e.g. a biceps curl in the straps?",["Third class lever","First class lever","Second class lever","It is not a lever"]],
+["In Pilates V position (heels together, toes apart), what is happening at the hip joint?"],
+["Which deep muscle group turns the legs out into Pilates V (hip external rotation)?"],
+["In Footwork, the cue is \"heels lower under the bar\". What is the ankle doing?"],
+["The teacher says \"Point the feet\". What is the ankle doing?"],
+["With feet in straps, the client presses the legs down towards the carriage (hip extension). Which muscles mainly do this?"],
+["In Bridging, which is the main hip extensor lifting the pelvis?"],
+["In side-lying abduction, and when standing on one leg, which muscle mainly keeps the pelvis level?"],
+["In Side splits, which muscle group brings the legs back together as the carriage closes?"],
+["In a bent-knee calf raise, which calf muscle works more?"],
+["When the client flexes the feet, which muscle at the front of the lower leg works?"],
+["In Rowing, which muscles mainly squeeze the shoulder blades together (retraction)?"],
+["In Knee stretch and Elephant, which muscle keeps the shoulder blades on the rib cage and stops them winging?"],
+["In Pulling straps, which muscle mainly pulls the arms down and back?"],
+["A client shrugs the shoulders towards the ears whenever they work hard. Which muscles are usually overworking?"],
+["A client has rounded shoulders that roll forward. Which muscle is often too tight?"],
+["When you blow out a candle or cough, which deep muscle tightens like a belt and stabilises the lumbar spine?"],
+["In the Hundred, which muscle mainly curls the head and upper back up (trunk flexion)?"],
+["Sitting, the client rotates the trunk to the right. Which two abdominal muscles mainly work together?"],
+["As the ribs open to the sides on the inhale, which is the main muscle of breathing?"],
+["In Swan, which muscle group extends the spine to lift the chest?"],
+["During a curl up, the 'rope' at the front of the client's neck stands out and the neck gets tired. Which muscle is compensating?"],
+["To check if a client's pelvis is neutral, which bony landmarks do you place your hands on?"],
+["The client is prone. Which two points on the back can you look at to see if the pelvis is level?"],
+["When the arms lift overhead, how does the scapula move at its inferior angle?",["Outwards and upwards (upward rotation)","Towards the spine (retraction)","Straight up (elevation)","It does not move"]],
+["Leg circles mainly happen at which joint, and what type of joint is it?"],
+["The shoulder joint has the largest range of motion in the body. What mainly keeps it stable?",["Rotator cuff muscles","Only the shape of the bones","Only the ligaments","Latissimus dorsi"]],
+["The cue \"Articulate the spine one vertebra at a time\" refers to movement at which joints?"],
+["In what position are Footwork and the Hundred done?"],
+["In what position are Swan and Pulling straps done?"],
+["In four-point kneeling, the client lifts the right arm and the left leg (bird dog). What is the relationship between that arm and leg?"]
+];
+// ---------- question makers ----------
+const DT=e=>D.find(x=>x.e===e);
+const zhOf=o=>{const t=DT(o);return t?t.z:""};
+function distract(t,key,n,img){
+  const fk=img?figKey(t):null,ok=x=>x!==t&&!(img&&figKey(x)===fk);
+  const same=shuffle(D.filter(x=>ok(x)&&x.c===t.c)),rest=shuffle(D.filter(x=>ok(x)&&x.c!==t.c));
+  const out=[],k=key(t);for(const x of [...same,...rest]){const v=key(x);if(v&&v!==k&&!out.includes(v))out.push(v);if(out.length===n)break}return out;
 }
-function makeQ(t){
-  const ty=[];ty.push("def","zh");
-  if(t.a&&(t.a.r||t.a.p||t.a.a||t.a.lv!==undefined))ty.push("img","img");
-  if(FC[t.e])ty.push("cue","cue","find");
-  const k=ty[Math.floor(Math.random()*ty.length)];
-  if(k==="zh"){const o=shuffle([t.z,...distract(t,x=>x.z,3)]);return{t,kind:"术语 → 中文",ask:`<span lang="en">${esc(t.e)}</span> 是什么意思？`,opts:o,ans:o.indexOf(t.z)}}
-  const ask={def:`哪个英文术语是指：${esc(t.d)}`,img:"图上标出来的是哪个结构或动作？",cue:`你给学员这句口令，主要是在提示哪个结构？<br><i lang="en">“${esc((FC[t.e]||[])[1]||"")}”</i>`,find:`你用这个方法在自己身上找，找到的是哪个结构？<br>${esc((FC[t.e]||[])[0]||"")}`}[k];
-  const o=shuffle([t.e,...distract(t,x=>x.e,3)]);
-  return{t,kind:{def:"看解释选术语",img:"看图认结构",cue:"口令 → 结构",find:"触摸定位"}[k],ask,opts:o,ans:o.indexOf(t.e)};
+const glossTerms=o=>o.map(zhOf);
+// zh = Chinese practice, en = English exam wording
+function termQ(t,lang,force){
+  const en=lang==="en",ty=["def","zh"];
+  if(hasArt(t))ty.push("img","img");
+  if(!en&&FC[t.e])ty.push("cue","find");
+  if(en&&ED[t.e])ty.push("def","mean");
+  if(MO[t.e])ty.push("oa","oa","oo","oi");
+  const k=force||pick(ty);
+  if(k==="oa"||k==="oo"||k==="oi"||k==="ow")return moQ(t,k,lang);
+  if(k==="zh"){
+    if(en){const o=shuffle([t.e,...distract(t,x=>x.e,3)]);return{t,kind:"Chinese → English",ask:`Which English term means <b>${esc(t.z)}</b>?`,hint:`哪个英文术语是「${t.z}」？`,opts:o,glo:glossTerms(o),ans:o.indexOf(t.e)}}
+    const o=shuffle([t.z,...distract(t,x=>x.z,3)]);return{t,kind:"术语 → 中文",ask:`<span lang="en">${esc(t.e)}</span> 是什么意思？`,opts:o,ans:o.indexOf(t.z)};
+  }
+  if(k==="mean"){
+    const ts=[t,...shuffle(D.filter(x=>x!==t&&ED[x.e]&&x.c===t.c)).slice(0,3)];
+    if(ts.length<4)ts.push(...shuffle(D.filter(x=>!ts.includes(x)&&ED[x.e])).slice(0,4-ts.length));
+    const o=shuffle(ts);return{t,kind:"Meaning",ask:`What does <b lang="en">${esc(t.e)}</b> mean?`,hint:`「${t.e}」是什么意思？（${t.z}）`,opts:o.map(x=>mask(ED[x.e],x)),glo:o.map(x=>x.z),ans:o.indexOf(t)};
+  }
+  const o=shuffle([t.e,...distract(t,x=>x.e,3,k==="img")]);
+  if(k==="img")return{t,img:1,kind:en?"Image":"看图认结构",ask:en?"Which structure or movement is highlighted?":"图上标出来的是哪个结构或动作？",hint:"图上标出来的是哪个结构或动作？",opts:o,glo:en?glossTerms(o):null,ans:o.indexOf(t.e)};
+  if(en)return{t,kind:"Definition",ask:`Which term matches this description?<br><i lang="en">“${esc(mask(ED[t.e]||t.x,t))}”</i>`,hint:esc(mask(t.d,t)),opts:o,glo:glossTerms(o),ans:o.indexOf(t.e)};
+  const ask={def:`哪个英文术语是指：${esc(mask(t.d,t))}`,cue:`这句口令最主要在提示哪个术语？<br><i lang="en">“${esc(mask((FC[t.e]||[])[1]||"",t))}”</i>`,find:`按这个方法去做或去摸，对应的是哪个术语？<br>${esc(mask((FC[t.e]||[])[0]||"",t))}`}[k];
+  return{t,kind:{def:"看解释选术语",cue:"口令 → 术语",find:"触摸定位"}[k],ask,opts:o,ans:o.indexOf(t.e)};
 }
-function scenQ(s){
-  const o=shuffle(s[3]);const t=D.find(x=>x.e===s[1]);
-  return{t,kind:"Pilates 情景题",ask:esc(s[2]),opts:o,ans:o.indexOf(s[3][0]),why:s[4]};
+const MSIG=new Set("the and of via to from on at with near its surface surfaces border lateral medial front back upper lower inferior superior outer inner long short shaft third half part head lip".split(" "));
+const sig=s=>new Set(s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>=4&&!MSIG.has(w)));
+const share=(a,b)=>{const A=sig(a);for(const w of sig(b))if(A.has(w))return true;return false};
+const sameFam=(a,b)=>a===b||(FAM[a]&&FAM[a]===FAM[b]);
+const ALLACT=[...new Set(Object.values(MO).flatMap(m=>m[2]))];
+function moQ(t,k,lang){
+  const m=MO[t.e],en=lang==="en",nm=`<b lang="en">${esc(t.e)}</b>`,nz=en?"":`（${esc(t.z)}）`;
+  if(k==="oa"){
+    const right=pick(m[2]),bad=new Set([...m[2],...m[5]]),j=right.split(" ")[0];
+    const free=ALLACT.filter(a=>!bad.has(a));
+    const ds=[...shuffle(free.filter(a=>a.split(" ")[0]===j)),...shuffle(free.filter(a=>a.split(" ")[0]!==j))].slice(0,3);
+    const o=shuffle([right,...ds]);
+    return{t,mo:1,kind:en?"Muscle action":"肌肉作用",ask:en?`Which of these is an action of ${nm}?`:`${nm}${nz} 的作用之一是？`,hint:`${t.z} 的作用之一是？`,opts:o.map(cap),glo:o.map(a=>AZ[a]),ans:o.indexOf(right)};
+  }
+  if(k==="ow"){
+    const cand=shuffle(Object.keys(MO).filter(e=>!sameFam(e,t.e)&&DT(e)&&!(share(MO[e][0],m[0])&&share(MO[e][1],m[1]))));
+    const o=shuffle([t.e,...cand.slice(0,3)]);
+    return{t,mo:1,kind:en?"Which muscle":"哪块肌肉",ask:en?`Which muscle runs from <i>${esc(m[0])}</i> to <i>${esc(m[1])}</i>?`:`哪块肌肉从「${esc(m[3])}」连到「${esc(m[4])}」？`,hint:`哪块肌肉从「${m[3]}」连到「${m[4]}」？`,opts:o,glo:glossTerms(o),ans:o.indexOf(t.e)};
+  }
+  const f=k==="oo"?0:1,right=m[f],ds=[];
+  for(const e of shuffle(Object.keys(MO))){const x=MO[e];if(sameFam(e,t.e)||x[f]===right||share(x[f],right)||ds.some(d=>d[0]===x[f]))continue;ds.push([x[f],x[f+3]]);if(ds.length===3)break}
+  const o=shuffle([[right,m[f+3]],...ds]);
+  const w=f?["insertion","止点"]:["origin","起点"];
+  return{t,mo:1,kind:en?(f?"Insertion":"Origin"):(f?"止点":"起点"),ask:en?`What is the ${w[0]} of ${nm}?`:`${nm}${nz} 的${w[1]}在哪里？`,hint:`${t.z} 的${w[1]}在哪里？`,opts:o.map(x=>x[0]),glo:o.map(x=>x[1]),ans:o.findIndex(x=>x[0]===right)};
 }
+// muscles that do / don't do an action
+function actSets(a){
+  const ms=Object.keys(MO).filter(e=>DT(e));
+  const yes=ms.filter(e=>MO[e][2].includes(a)),j=a.split(" ")[0];
+  const no=ms.filter(e=>!MO[e][2].includes(a)&&!MO[e][5].includes(a));
+  const near=no.filter(e=>MO[e][2].some(x=>x.split(" ")[0]===j));
+  return{yes,no,near};
+}
+function synQ(lang,acts){
+  const en=lang==="en";
+  const a=pick((acts||ALLACT).filter(x=>actSets(x).yes.length>=2));if(!a)return null;
+  const {yes,no,near}=actSets(a);
+  const ny=Math.min(yes.length,2+Math.floor(Math.random()*2)),ys=shuffle(yes).slice(0,ny);
+  const ns=[...shuffle(near),...shuffle(no.filter(e=>!near.includes(e)))].slice(0,6-ny);
+  const o=shuffle([...ys,...ns]);
+  return{multi:1,act:a,kind:en?"Select all":"多选：协同肌",ask:en?`Select <b>ALL</b> the muscles that produce <b>${esc(a)}</b>.`:`选出<b>所有</b>能做「${esc(AZ[a])}」(<span lang="en">${esc(a)}</span>) 的肌肉。`,hint:`选出所有能做「${AZ[a]}」的肌肉（可能不止一个）。`,opts:o,glo:glossTerms(o),ans:o.map((e,i)=>ys.includes(e)?i:-1).filter(i=>i>=0)};
+}
+function excQ(lang,acts){
+  const en=lang==="en";
+  const a=pick((acts||ALLACT).filter(x=>actSets(x).yes.length>=3));if(!a)return null;
+  const {yes,no,near}=actSets(a);
+  const odd=pick(near.length?near:no),o=shuffle([...shuffle(yes).slice(0,3),odd]);
+  return{act:a,kind:en?"EXCEPT":"除了哪个",ask:en?`All of the following produce <b>${esc(a)}</b> EXCEPT:`:`下面的肌肉都能做「${esc(AZ[a])}」，<b>除了</b>哪一个？`,hint:`下面的肌肉都能做「${AZ[a]}」，除了哪一个？`,opts:o,glo:glossTerms(o),ans:o.indexOf(odd)};
+}
+function relQ(lang){
+  const [stem,ans,also]=pick(RQ),en=lang==="en";
+  const o=shuffle([ans,...shuffle(DIRS.filter(d=>d!==ans&&!also.includes(d))).slice(0,3)]);
+  return{kind:en?"Direction":"方位填空",ask:en?esc(stem):`填空：<span lang="en">${esc(stem)}</span>`,hint:"填一个方位词："+DIRS.map(d=>d+" "+DIRZ[d]).join(" · "),opts:o.map(cap),glo:o.map(d=>DIRZ[d]),ans:o.indexOf(ans)};
+}
+function scenQ(i,lang){
+  const s=SQ[i],en=lang==="en",t=DT(s[1]);
+  if(!en){const o=shuffle(s[3]);return{t,kind:"Pilates 情景题",ask:esc(s[2]),opts:o,glo:glossTerms(o),ans:o.indexOf(s[3][0]),why:s[4]}}
+  const q=SQE[i],src=q[1]||s[3],o=shuffle(src);
+  return{t,kind:"Pilates scenario",ask:esc(q[0]),hint:esc(s[2]),opts:o,glo:glossTerms(o),ans:o.indexOf(src[0]),why:s[4]};
+}
+function scenPick(n,filter,used){
+  const out=[],seen=new Set();
+  for(const i of shuffle(SQ.map((s,i)=>i).filter(i=>filter(SQ[i])))){if(seen.has(SQ[i][1])||used.has(SQ[i][1]))continue;seen.add(SQ[i][1]);out.push(i);if(out.length===n)break}
+  out.forEach(i=>used.add(SQ[i][1]));return out;
+}
+const muscleCats=["core","hip","sh","neck","all","due"];
+function catActs(){const p=pool().filter(t=>MO[t.e]);return p.length?[...new Set(p.flatMap(t=>MO[t.e][2]))]:null}
+// small categories: top up with more scenario questions so a round still has 10
+function fillScen(qs,lang){
+  if(qs.length>=10||cat==="due")return;
+  const have=new Set(qs.map(q=>q.ask));
+  for(const i of shuffle(SQ.map((s,i)=>i).filter(i=>cat==="all"||SQ[i][0]===cat))){if(qs.length>=10)break;const q=scenQ(i,lang);if(!have.has(q.ask)){have.add(q.ask);qs.push(q)}}
+}
+// practice quiz (Chinese prompts)
 function newQuiz(){
-  const p=pool(),sc=shuffle(SQ.filter(s=>cat==="all"||s[0]===cat)).slice(0,cat==="all"?5:4).map(scenQ);
-  const rest=shuffle(p).slice(0,10-sc.length).map(makeQ);
-  quiz={qs:shuffle([...sc,...rest]),i:0,score:0,ans:false};
+  const p=pool(),used=new Set(),qs=[];
+  if(cat!=="due")scenPick(cat==="all"?3:2,s=>cat==="all"||s[0]===cat,used).forEach(i=>qs.push(scenQ(i,"zh")));
+  const acts=cat==="all"||cat==="due"?null:catActs();
+  if(muscleCats.includes(cat)&&(cat==="all"||acts)){const q=(Math.random()<.5?synQ:excQ)("zh",acts)||synQ("zh",acts);if(q)qs.push(q)}
+  if(cat==="pos"||cat==="all")qs.push(relQ("zh"));
+  for(const t of byPrio(p)){if(qs.length>=10)break;if(used.has(t.e))continue;used.add(t.e);qs.push(termQ(t,"zh"))}
+  fillScen(qs,"zh");
+  quiz={qs:shuffle(qs),i:0,score:0,ans:false,lang:"zh",fb:true,wrong:[],start:now()};
+}
+// English exam: 10-question practice for the chosen category, or a 75-question mock across all chapters
+function newExam(n){
+  const used=new Set(),qs=[],en="en";
+  if(n===75){
+    scenPick(10,()=>true,used).forEach(i=>qs.push(scenQ(i,en)));
+    for(let i=0;i<6;i++)qs.push(relQ(en));
+    for(let i=0;i<4;i++){const q=synQ(en);if(q)qs.push(q)}
+    for(let i=0;i<5;i++){const q=excQ(en);if(q)qs.push(q)}
+    const mus=byPrio(D.filter(t=>MO[t.e]));let k=0;
+    for(const t of mus){if(k>=16)break;if(used.has(t.e))continue;used.add(t.e);qs.push(moQ(t,["oo","oi","oa","oa","ow"][k%5],en));k++}
+    const rest=byPrio(D.filter(t=>!used.has(t.e)));let j=0;
+    for(const t of rest){if(qs.length>=75)break;used.add(t.e);qs.push(termQ(t,en,j<6&&hasArt(t)?"img":pick(["def","mean","zh","def","mean"])));j++}
+  }else{
+    const p=pool();
+    if(cat!=="due")scenPick(2,s=>cat==="all"||s[0]===cat,used).forEach(i=>qs.push(scenQ(i,en)));
+    const acts=cat==="all"||cat==="due"?null:catActs();
+    if(muscleCats.includes(cat)&&(cat==="all"||acts)){const q=(Math.random()<.5?synQ:excQ)(en,acts)||synQ(en,acts);if(q)qs.push(q)}
+    if(cat==="pos"||cat==="all")qs.push(relQ(en));
+    for(const t of byPrio(p)){if(qs.length>=10)break;if(used.has(t.e))continue;used.add(t.e);qs.push(termQ(t,en))}
+    fillScen(qs,en);
+  }
+  quiz={qs:shuffle(qs),i:0,score:0,ans:false,lang:"en",fb:n!==75,mock:n===75,exam:true,wrong:[],start:now(),sel:null};
+}
+// ---------- views ----------
+const neutralArt=t=>{if(!t||!t.a||t.a.lv!==undefined)return null;return{v:t.a.v||"f",rot:t.a.rot}};
+const mmss=ms=>{const s=Math.floor(ms/1000);return`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+function examStart(){
+  stage.classList.remove("flipped");stage.classList.add("quizm");
+  const last=(S.mock||[]).slice(-3).reverse().map(m=>`<li>${new Date(m.d).toLocaleDateString("zh-CN")} · ${m.s}/${m.n}（${Math.round(m.s/m.n*100)}%）· 用时 ${mmss(m.sec*1000)}</li>`).join("");
+  stage.innerHTML=`<div class="fig">${figure({v:"f"})}</div><div>
+   <div class="cat">English exam · 英文模考</div><div class="term">像真考试一样练</div>
+   <p class="def">真正的结业测验是 75 道英文选择题。这里的题干全部用英文，常见问法都会练到：<i lang="en">Which muscle…? What is the origin of…? All of the following… EXCEPT. Select ALL…</i>。看不懂时点「中文提示」。</p>
+   <div class="row act"><button class="btn main" data-act="ex10">英文练习 10 题 · ${esc(catName(cat))}</button><button class="btn" data-act="ex75">完整模拟考 75 题</button></div>
+   <p class="ex">模拟考覆盖第 1–5 章，不会每题显示对错，最后统一看成绩和错题。建议目标 80% 以上。</p>${last?`<p class="ex"><b>最近的模拟考</b></p><ul class="review">${last}</ul>`:""}</div>`;
+  keepPos();
 }
 function quizView(){
-  const q=quiz;stage.classList.remove("flipped");
-  if(q.i>=q.qs.length){
-    const pct=Math.round(q.score/q.qs.length*100);
-    stage.innerHTML=`<div class="fig"><div style="text-align:center"><div class="big">${q.score}/${q.qs.length}</div><div class="zh">${pct>=80?"太棒了！":pct>=50?"不错，继续加油":"多练几次就好"}</div></div></div><div><div class="term">完成一轮</div><p class="def">答对 ${q.score} 题，获得 ${q.score*10} XP。答对两次的词会算作"已掌握"。</p><div class="row"><button class="btn main" data-act="restart">再来一轮</button><button class="btn" data-mode="learn">去复习学习卡</button></div></div>`;
-    return;
-  }
-  const c=q.qs[q.i];
-  // scenario questions show the body as a hint; lever diagrams would give the answer away, so show a plain lever
-  const art=c.t?(c.why&&c.t.a&&c.t.a.lv!==undefined?{lv:0}:c.t.a):null;
+  const q=quiz;stage.classList.remove("flipped");stage.classList.add("quizm");clearInterval(tick);
+  if(q.i>=q.qs.length)return endView();
+  const c=q.qs[q.i],en=q.lang==="en";q.sel=c.multi?[]:null;
+  const art=c.img?Object.assign({},c.t.a,{lab:null}):neutralArt(c.t);
   stage.innerHTML=`<div class="fig">${art?figure(art):`<div class="quote"><div class="big">?</div></div>`}</div><div>
-   <div class="q">第 ${q.i+1} / ${q.qs.length} 题 · ${c.kind}</div><div class="bar"><i style="width:${q.i/q.qs.length*100}%"></i></div>
-   <div class="ask">${c.ask}</div>
-   <div class="opts">${c.opts.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join("")}</div>
+   <div class="q">${en?"Question":"第"} ${q.i+1} / ${q.qs.length}${en?"":" 题"} · ${esc(c.kind)}${q.mock?` · <span class="tmr" id="tmr">${mmss(now()-q.start)}</span>`:""}</div><div class="bar"><i style="width:${q.i/q.qs.length*100}%"></i></div>
+   <div class="ask"${en?' lang="en"':""}>${c.ask}</div>
+   ${en&&c.hint?`<button class="btn sm" data-act="hint">中文提示</button><div class="hint hidden" id="hint">${c.hint}</div>`:""}
+   <div class="opts">${c.opts.map((o,i)=>`<button class="opt" data-o="${i}"${en?' lang="en"':""}>${esc(o)}${c.glo&&c.glo[i]?`<small class="gl${en?" hidden":""}">${esc(c.glo[i])}</small>`:""}</button>`).join("")}</div>
+   ${c.multi||q.mock?`<div class="row act"><button class="btn main" data-act="submit">${q.mock?(q.i+1<q.qs.length?"Next 下一题":"Finish 交卷"):"Submit 提交"}</button></div>`:""}
    <div id="fb"></div></div>`;
   stage.dataset.t=c.t?c.t.e:"";
+  if(q.mock)tick=setInterval(()=>{const e=$("tmr");if(e)e.textContent=mmss(now()-q.start);else clearInterval(tick)},1000);
+  scrollTo(0,0);
 }
-function answer(i){
-  const q=quiz;if(q.ans)return;q.ans=true;
-  const c=q.qs[q.i],t=c.t,ok=i===c.ans;
-  stage.querySelectorAll(".opt").forEach((b,j)=>{if(j===c.ans)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
-  if(ok){q.score++;S.xp+=10;S.streak++;if(t)S.m[t.e]=(S.m[t.e]||0)+1}else{S.streak=0}
-  save();stats();chips();stage.classList.add("flipped");
-  if(c.why&&t)stage.querySelector(".fig").innerHTML=figure(t.a);
+function choose(i){
+  const q=quiz,c=q.qs[q.i];if(q.ans)return;
+  if(c.multi){const k=q.sel.indexOf(i);k<0?q.sel.push(i):q.sel.splice(k,1)}
+  else if(q.mock)q.sel=i;
+  else return answer(i);
+  stage.querySelectorAll(".opt").forEach((b,j)=>b.classList.toggle("sel",c.multi?q.sel.includes(j):q.sel===j));
+}
+function answer(sel){
+  const q=quiz;if(q.ans)return;
+  const c=q.qs[q.i];
+  if(sel===null||(Array.isArray(sel)&&!sel.length)){toast(q.lang==="en"?"Choose an answer first 请先选择答案":"请先选择答案");return}
+  q.ans=true;
+  const ok=c.multi?sel.length===c.ans.length&&sel.every(i=>c.ans.includes(i)):sel===c.ans;
+  if(ok)q.score++;else q.wrong.push({c,sel});
+  if(c.t)srs(c.t,ok);
+  if(ok){S.xp+=10;S.streak++}else S.streak=0;
+  save();stats();chips();
+  if(q.mock){q.i++;q.ans=false;quizView();return}
+  const en=q.lang==="en",picked=Array.isArray(sel)?sel:[sel],right=c.multi?c.ans:[c.ans];
+  stage.querySelectorAll(".opt").forEach((b,j)=>{b.classList.remove("sel");if(right.includes(j))b.classList.add("right");else if(picked.includes(j))b.classList.add("wrong")});
+  stage.querySelectorAll(".gl").forEach(g=>g.classList.remove("hidden"));
+  const sub=stage.querySelector('[data-act="submit"]');if(sub)sub.parentElement.remove();
+  stage.classList.add("flipped");
+  if(c.t&&hasArt(c.t))stage.querySelector(".fig").innerHTML=figure(c.t.a);
+  $("fb").innerHTML=`<div class="reveal">${feedback(c,ok,en)}</div>`;
+  // the row sits directly in the column so it can stay pinned to the bottom of a phone screen
+  stage.lastElementChild.insertAdjacentHTML("beforeend",`<div class="row act">${c.t?`<button class="btn" data-say="en">${SPK}听发音</button>`:""}<button class="btn main" data-act="qnext">${en?"Next 下一题":"下一题"}</button></div>`);
+}
+function answerText(c){return(c.multi?c.ans:[c.ans]).map(i=>c.opts[i]+(c.glo&&c.glo[i]?`（${c.glo[i]}）`:"")).join("、")}
+function feedback(c,ok,en){
+  const head=`<div class="zh">${ok?(en?"Correct! 答对了！":"答对了！"):(en?"Answer 正确答案：":"正确答案：")+(ok?"":esc(answerText(c)))}</div>`;
   const why=c.why?`<p class="def">${esc(c.why)}</p>`:"";
-  const info=t?`<p class="def"><b lang="en">${esc(t.e)}</b> · ${esc(t.z)}：${esc(t.d)}</p>`:"";
-  $("fb").innerHTML=`<div class="reveal"><div class="zh">${ok?"答对了！":"正确答案："+esc(c.opts[c.ans])}</div>${why}${info}<div class="row">${t?`<button class="btn" data-say="en">${SPK}听发音</button>`:""}<button class="btn main" data-act="qnext">下一题</button></div></div>`;
+  let info="";
+  if(c.act){const {yes}=actSets(c.act);info=`<p class="def"><b lang="en">${esc(cap(c.act))}</b> · ${esc(AZ[c.act])}：${esc(yes.map(e=>`${e}（${zhOf(e)}）`).join("、"))}</p>`}
+  else if(c.t){info=`<p class="def"><b lang="en">${esc(c.t.e)}</b> · ${esc(c.t.z)}${ED[c.t.e]?`<br><span lang="en">${esc(ED[c.t.e])}</span>`:""}</p>${c.mo?oiaBox(c.t):""}`}
+  return head+why+info;
+}
+function endView(){
+  const q=quiz,pct=Math.round(q.score/q.qs.length*100),en=q.lang==="en",sec=Math.round((now()-q.start)/1000);
+  if(q.mock){S.mock=(S.mock||[]).concat({d:now(),s:q.score,n:q.qs.length,sec}).slice(-10);save()}
+  const msg=pct>=80?"太棒了！":pct>=60?"不错，继续加油":"多练几次就好";
+  const rev=q.wrong.map(({c,sel})=>`<li><span lang="en">${esc(strip(c.ask))}</span><br>✓ ${esc(answerText(c))}${!c.multi&&sel!=null&&c.opts[sel]!==undefined?`<br><span class="zhs">你选了：${esc(c.opts[sel])}</span>`:""}</li>`).join("");
+  stage.classList.remove("flipped");
+  stage.innerHTML=`<div class="fig"><div style="text-align:center"><div class="big">${q.score}/${q.qs.length}</div><div class="zh">${pct}% · ${msg}</div>${q.mock?`<p class="ex">用时 ${mmss(sec*1000)}</p>`:""}</div></div><div><div class="term">${q.mock?"模拟考完成":"完成一轮"}</div>
+   <p class="def">答对 ${q.score} 题，获得 ${q.score*10} XP。${q.mock?(pct>=80?"已经达到 80% 的目标。":"目标是 80% 以上，先复习下面的错题。"):""}答错的词已经放进「今日复习」。一个词要在不同的日子答对 3 次，才算"已掌握"。</p>
+   ${rev?`<p class="ex"><b>错题回顾（${q.wrong.length}）</b></p><ol class="review">${rev}</ol>`:""}
+   <div class="row act"><button class="btn main" data-act="restart">${q.mock?"再考一次":"再来一轮"}</button><button class="btn" data-act="review">复习错词</button><button class="btn" data-mode="learn">学习卡</button></div></div>`;
+  scrollTo(0,0);
 }
 function render(){
-  stats();chips();
+  stats();chips();clearInterval(tick);
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===mode));
-  if(mode==="learn")learn();else{if(!quiz)newQuiz();quizView()}
+  if(mode==="learn")learn();
+  else if(mode==="exam"){if(!quiz)examStart();else quizView()}
+  else{if(!quiz)newQuiz();quizView()}
+  keepPos();
 }
-function setMode(m){mode=m;quiz=null;flip=false;render()}
+function setMode(m){mode=m;quiz=null;flip=false;cur=null;render()}
+function setCat(c){cat=c;idx=0;flip=false;quiz=null;cur=null;rq=[];render()}
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.c){cat=b.dataset.c;idx=0;flip=false;quiz=null;render();return}
+  if(b.dataset.c){setCat(b.dataset.c);return}
   if(b.dataset.m){setMode(b.dataset.m);return}
   if(b.dataset.mode){setMode(b.dataset.mode);return}
-  if(b.dataset.say){const t=D.find(x=>x.e===stage.dataset.t);if(!t)return;
+  if(b.dataset.say){const t=DT(stage.dataset.t);if(!t)return;
     if(b.dataset.say==="cue"){if(FC[t.e])say(FC[t.e][1],"en-GB")}else say(t.e,"en-GB");return}
-  if(b.dataset.o!==undefined){answer(+b.dataset.o);return}
+  if(b.dataset.o!==undefined){choose(+b.dataset.o);return}
   const a=b.dataset.act,p=pool();
+  if(a==="reset"){if(confirm("清除所有学习进度（XP、已掌握、复习记录、模考成绩）？这一步不能撤销。")){S={xp:0,r:{},streak:0,pos:null,mock:[]};save();quiz=null;cur=null;rq=[];render();toast("进度已清除")}return}
   if(a==="flip"){flip=true;learn()}
-  if(a==="next"){idx=(idx+1)%p.length;flip=false;learn()}
-  if(a==="prev"){idx=(idx-1+p.length)%p.length;flip=false;learn()}
-  if(a==="know"||a==="again"){const t=p[idx];if(a==="know"){S.m[t.e]=Math.max(2,(S.m[t.e]||0)+1);S.xp+=5}else{S.m[t.e]=0}save();idx=(idx+1)%p.length;flip=false;stats();chips();learn()}
+  if(a==="next")nextCard();
+  if(a==="prev"){cur=null;idx=(idx-1+p.length)%Math.max(p.length,1);flip=false;learn();scrollTo(0,0)}
+  if(a==="know"){if(!toldKnow){toast("记住了 ≠ 已掌握：在练习或模考里隔天答对 3 次才算掌握");toldKnow=true}nextCard()}
+  if(a==="again"){const t=cur||p[idx];const r=S.r[t.e]||(S.r[t.e]={b:0,due:0,w:0});r.b=0;r.due=now();r.w=(r.w||0)+1;save();if(!rq.some(x=>x.t===t))rq.push({t,n:3});stats();chips();nextCard()}
+  if(a==="hint"){const h=$("hint");if(h){h.classList.toggle("hidden");stage.querySelectorAll(".gl").forEach(g=>g.classList.toggle("hidden",h.classList.contains("hidden")))}}
+  if(a==="submit"){answer(quiz.sel)}
   if(a==="qnext"){quiz.i++;quiz.ans=false;quizView()}
-  if(a==="restart"){newQuiz();quizView()}
+  if(a==="ex10"){newExam(10);quizView()}
+  if(a==="ex75"){newExam(75);quizView()}
+  if(a==="review"){cat="due";idx=0;cur=null;rq=[];setMode("learn");return}
+  if(a==="restart"){if(quiz&&quiz.exam)newExam(quiz.mock?75:10);else newQuiz();quizView()}
 });
+$("catsel").addEventListener("change",e=>setCat(e.target.value));
 document.addEventListener("keydown",e=>{
-  if(mode!=="learn"||e.target.closest("input,button"))return;
-  if(e.key==="ArrowRight"){idx=(idx+1)%pool().length;flip=false;learn()}
-  if(e.key==="ArrowLeft"){idx=(idx-1+pool().length)%pool().length;flip=false;learn()}
+  if(mode!=="learn"||e.target.closest("input,button,select"))return;
+  if(e.key==="ArrowRight")nextCard();
+  if(e.key==="ArrowLeft"){const n=pool().length;cur=null;idx=(idx-1+n)%Math.max(n,1);flip=false;learn()}
   if(e.key===" "){e.preventDefault();flip=!flip;learn()}
 });
 try{speechSynthesis.getVoices()}catch(e){}
