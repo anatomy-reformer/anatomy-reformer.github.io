@@ -73,6 +73,7 @@ button:focus-visible{outline:2px solid var(--sage);outline-offset:3px}
 .toast.on{opacity:1}
 @media(max-width:700px){.top p{display:none}.top h1{font-size:21px}.topin{padding:12px 14px 10px}.stats{margin-top:0;gap:12px;font-size:13px}.wrap{padding:8px 12px 16px}.chips{padding-bottom:4px}.chip{min-height:36px;font-size:14px}.tabs{margin:8px 0 10px}.tab{min-height:36px;font-size:14px}body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}.wrap{flex:1;display:flex;flex-direction:column;width:100%}.stage{flex:1;display:flex;flex-direction:column;align-items:stretch;padding:12px;gap:8px;min-height:0;border-radius:16px}.stage>div:last-child{flex:none}.fig{flex:1 1 0;aspect-ratio:auto;height:auto;max-height:none;min-height:170px}.stage.flipped .fig{min-height:100px}.topin{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px}.top h1{flex:none}.term{font-size:26px;margin:2px 0}.zh{font-size:19px;margin:4px 0 2px}.def,.ex,.box{font-size:14px;line-height:1.5}.ex{margin-top:4px}.box{margin-top:6px}.reveal{margin-top:8px}.row{margin-top:10px;gap:6px}.btn{min-height:40px;padding:6px 14px;font-size:14px}.box .btn{min-height:34px}.ask{font-size:16px;margin:6px 0 2px}.opts{gap:6px;margin-top:8px}.opt{min-height:44px;padding:8px 12px;font-size:14px}}
 @media(max-width:420px){.opts{grid-template-columns:minmax(0,1fr)}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,button,select{touch-action:manipulation}
 .gl{display:block;font-size:12px;color:var(--mute);margin-top:2px;font-weight:400}
 .opt.sel{border-color:var(--sage);background:color-mix(in srgb,var(--sage) 10%,var(--card))}
 .hint{font-size:14px;color:var(--ink);background:var(--soft);border-radius:10px;padding:8px 12px;margin-top:8px}
@@ -80,11 +81,11 @@ button:focus-visible{outline:2px solid var(--sage);outline-offset:3px}
 .zhs{display:block;color:var(--mute);font-size:13px}
 .box.oia p{margin:6px 0 0}.box.oia p>b{display:inline-block;width:18px;font-size:12px;color:var(--sage)}
 .ex.en b{font-size:11px;color:var(--sage);margin-right:4px}
-.catsel{display:none;width:100%;min-height:40px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);color:var(--ink)}
+.catsel{display:none;width:100%;min-height:40px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);color:var(--ink)}
 button.pill{font-size:inherit;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .review{font-size:14px;padding-left:20px;margin:6px 0 0}.review li{margin-bottom:8px}
 .tmr{font-variant-numeric:tabular-nums}
-@media(max-width:700px){.chips{display:none}.catsel{display:block}.act{position:sticky;bottom:0;background:var(--card);padding:8px 0 6px;margin-top:8px;z-index:2;box-shadow:0 -10px 10px -10px rgba(0,0,0,.18)}.stage.quizm .fig{min-height:110px}.stage.quizm.flipped .fig{min-height:90px}.tab{padding:0 14px}.stats{gap:10px}}
+@media(max-width:700px){.chips{display:none}.catsel{display:block}.act{position:sticky;bottom:0;background:var(--card);padding:8px 0 6px;margin-top:8px;z-index:2;box-shadow:0 -10px 10px -10px rgba(0,0,0,.18)}.stage .fig,.stage.flipped .fig{flex:none;height:40vh;height:40svh;min-height:170px}.stage.quizm .fig,.stage.quizm.flipped .fig{height:26vh;height:26svh;min-height:110px}.tab{padding:0 14px}.stats{gap:10px}}
 </style>
 </head>
 <body>
@@ -1061,6 +1062,8 @@ if(!["learn","quiz","exam"].includes(mode))mode="learn";
 const $=id=>document.getElementById(id);
 const stage=$("stage");
 const now=()=>Date.now();
+// only bring the card back into view if it has scrolled off the top; never jump the page otherwise
+function toTop(){const y=stage.getBoundingClientRect().top+scrollY-8;if(scrollY>y)scrollTo(0,Math.max(0,y))}
 const isDue=t=>{const r=S.r[t.e];return!!r&&r.due<=now()};
 const pool=()=>cat==="all"?D:cat==="due"?D.filter(isDue):D.filter(t=>t.c===cat);
 const catName=c=>(CATS.find(x=>x[0]===c)||["",""])[1];
@@ -1151,7 +1154,7 @@ function nextCard(){
   const p=pool();rq.forEach(x=>x.n--);
   const i=rq.findIndex(x=>x.n<=0&&p.includes(x.t));
   if(i>=0){cur=rq[i].t;rq.splice(i,1)}else{cur=null;idx=(idx+1)%Math.max(p.length,1)}
-  flip=false;learn();scrollTo(0,0);
+  flip=false;learn();toTop();
 }
 // Pilates scenario questions: [category, term shown in the figure, question, [correct, wrong, wrong, wrong], explanation]
 const SQ=[
@@ -1423,7 +1426,7 @@ function quizView(){
    <div id="fb"></div></div>`;
   stage.dataset.t=c.t?c.t.e:"";
   if(q.mock)tick=setInterval(()=>{const e=$("tmr");if(e)e.textContent=mmss(now()-q.start);else clearInterval(tick)},1000);
-  scrollTo(0,0);
+  toTop();
 }
 function choose(i){
   const q=quiz,c=q.qs[q.i];if(q.ans)return;
@@ -1472,7 +1475,7 @@ function endView(){
    <p class="def">答对 ${q.score} 题，获得 ${q.score*10} XP。${q.mock?(pct>=80?"已经达到 80% 的目标。":"目标是 80% 以上，先复习下面的错题。"):""}答错的词已经放进「今日复习」。一个词要在不同的日子答对 3 次，才算"已掌握"。</p>
    ${rev?`<p class="ex"><b>错题回顾（${q.wrong.length}）</b></p><ol class="review">${rev}</ol>`:""}
    <div class="row act"><button class="btn main" data-act="restart">${q.mock?"再考一次":"再来一轮"}</button><button class="btn" data-act="review">复习错词</button><button class="btn" data-mode="learn">学习卡</button></div></div>`;
-  scrollTo(0,0);
+  toTop();
 }
 function render(){
   stats();chips();clearInterval(tick);
@@ -1496,7 +1499,7 @@ document.addEventListener("click",e=>{
   if(a==="reset"){if(confirm("清除所有学习进度（XP、已掌握、复习记录、模考成绩）？这一步不能撤销。")){S={xp:0,r:{},streak:0,pos:null,mock:[]};save();quiz=null;cur=null;rq=[];render();toast("进度已清除")}return}
   if(a==="flip"){flip=true;learn()}
   if(a==="next")nextCard();
-  if(a==="prev"){cur=null;idx=(idx-1+p.length)%Math.max(p.length,1);flip=false;learn();scrollTo(0,0)}
+  if(a==="prev"){cur=null;idx=(idx-1+p.length)%Math.max(p.length,1);flip=false;learn();toTop()}
   if(a==="know"){if(!toldKnow){toast("记住了 ≠ 已掌握：在练习或模考里隔天答对 3 次才算掌握");toldKnow=true}nextCard()}
   if(a==="again"){const t=cur||p[idx];const r=S.r[t.e]||(S.r[t.e]={b:0,due:0,w:0});r.b=0;r.due=now();r.w=(r.w||0)+1;save();if(!rq.some(x=>x.t===t))rq.push({t,n:3});stats();chips();nextCard()}
   if(a==="hint"){const h=$("hint");if(h){h.classList.toggle("hidden");stage.querySelectorAll(".gl").forEach(g=>g.classList.toggle("hidden",h.classList.contains("hidden")))}}
