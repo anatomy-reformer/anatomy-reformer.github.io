@@ -109,7 +109,7 @@ button.pill{font-size:inherit;color:var(--mute);text-decoration:underline;text-u
 <div class="toast" id="toast"></div>
 <script>
 {
-const CATS=[['all','全部'],['due','今日复习'],['pos','方位'],['plane','平面与杠杆'],['move','动作'],['tissue','肌肉基础'],['joint','关节'],['stott','STOTT 原则'],['bone','骨骼与骨性标志'],['bmark','骨的类型与标志词'],['core','核心肌群'],['neck','颈与呼吸'],['hip','髋与腿'],['sh','肩与背']];
+const CATS=[['all','全部'],['due','今日复习'],['pos','方位'],['plane','平面与杠杆'],['move','动作'],['tissue','肌肉基础'],['joint','关节'],['stott','STOTT 原则'],['equip','Reformer 器械与配件'],['bone','骨骼与骨性标志'],['bmark','骨的类型与标志词'],['core','核心肌群'],['neck','颈与呼吸'],['hip','髋与腿'],['sh','肩与背']];
 const T=(c,e,s,z,d,x,a)=>({c,e,s,z,d,x,a});
 const D=[
 T("pos","Anatomical position","an-uh-TOM-i-kul puh-ZISH-un","解剖学姿势","站直、面朝前、手掌朝前。所有方位术语都从这个姿势来描述。","All directions start from here.",{v:"f"}),
@@ -599,6 +599,7 @@ const AR=`<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidt
 function figure(a){
   if(!a)return"";
   if(a.lv!==undefined)return lever(a.lv);
+  if(a.ic)return icon(a.ic);
   const back=a.v==="b";
   let hl="";
   (a.r||[]).forEach(k=>{const g=R[k];if(!g)return;const t=g[5]||0;
@@ -1048,6 +1049,109 @@ const FAM={};[["quad","Quadriceps","Rectus femoris","Vastus lateralis","Vastus m
 const RQ=[["The knee is ___ to the hip.","inferior",["distal"]],["The sternum is ___ to the spine.","anterior",[]],["The big toe is on the ___ side of the foot.","medial",[]],["The shoulder is ___ to the elbow.","proximal",["superior"]],["The fingers are ___ to the wrist.","distal",["inferior"]],["The head is ___ to the shoulders.","superior",[]],["The ears are ___ to the nose.","lateral",["posterior"]],["The spine is ___ to the sternum.","posterior",["deep"]],["Transversus abdominis is ___ to rectus abdominis.","deep",["posterior"]],["The skin is ___ to the muscles.","superficial",[]],["In anatomical position, the thumb is on the ___ side of the hand.","lateral",[]],["The ankle is ___ to the knee.","distal",["inferior"]],["The pelvis is ___ to the rib cage.","inferior",[]],["The scapulae are ___ to the rib cage.","posterior",["superficial"]],["The elbow is ___ to the wrist.","proximal",["superior"]],["The navel is ___ to the spine.","anterior",[]]];
 const DIRS=["superior","inferior","anterior","posterior","medial","lateral","proximal","distal","superficial","deep"];
 const DIRZ={superior:"上",inferior:"下",anterior:"前",posterior:"后",medial:"内侧",lateral:"外侧",proximal:"近端",distal:"远端",superficial:"浅层",deep:"深层"};
+// ---- v3: STOTT Principles course notes (rewritten, not copied) + Reformer accessories ----
+Object.assign(R,{dnf:[100,66,4,7],upribs:[100,106,26,10],lowribs:[100,136,32,9]});
+function icon(k){
+  const s='fill="var(--skin)" stroke="var(--skin2)" stroke-width="3"',hl='class="hl"';
+  const g={
+    box:`<rect x="40" y="120" width="220" height="100" rx="10" ${s}/><rect x="70" y="140" width="40" height="18" rx="6" fill="var(--soft)"/><rect x="190" y="140" width="40" height="18" rx="6" fill="var(--soft)"/><rect x="40" y="110" width="220" height="14" rx="6" ${hl}/>`,
+    platform:`<rect x="30" y="150" width="240" height="34" rx="12" ${s}/><rect x="40" y="140" width="220" height="14" rx="6" ${hl}/>`,
+    straps:`<path d="M60 40 C60 160 130 190 130 260" fill="none" stroke="var(--skin2)" stroke-width="6"/><path d="M240 40 C240 160 170 190 170 260" fill="none" stroke="var(--skin2)" stroke-width="6"/><ellipse cx="130" cy="262" rx="18" ry="12" fill="none" ${hl} stroke="var(--hl)" stroke-width="6"/><ellipse cx="170" cy="262" rx="18" ry="12" fill="none" stroke="var(--hl)" stroke-width="6"/>`,
+    handles:`<path d="M70 80 h50 a30 30 0 0 1 0 90 h-50 z" fill="none" stroke="var(--skin2)" stroke-width="8"/><rect x="60" y="78" width="16" height="96" rx="8" ${hl}/><path d="M180 80 h50 a30 30 0 0 1 0 90 h-50 z" fill="none" stroke="var(--skin2)" stroke-width="8"/><rect x="170" y="78" width="16" height="96" rx="8" ${hl}/>`,
+    pole:`<rect x="20" y="140" width="260" height="16" rx="8" ${s} transform="rotate(-20 150 148)"/><rect x="20" y="140" width="260" height="16" rx="8" ${hl} transform="rotate(-20 150 148)"/>`,
+    cushion:`<path d="M50 200 L250 200 L250 170 Q150 120 50 170 Z" ${s}/><path d="M50 200 L250 200 L250 186 L50 186 Z" ${hl}/>`,
+    pad:`<rect x="20" y="170" width="260" height="26" rx="8" ${s}/><rect x="20" y="170" width="260" height="8" rx="4" ${hl}/>`,
+    ball:`<circle cx="150" cy="160" r="70" ${s}/><circle cx="150" cy="160" r="70" ${hl} opacity=".35"/>`
+  }[k]||"";
+  return`<svg viewBox="0 0 300 300" role="img" aria-label="equipment">${g}</svg>`;
+}
+const NEWT=[
+T("stott","Mind-body awareness","MYND BOD-ee uh-WAIR-nis","身心觉察","呼吸原则的第一个好处：把注意力放在呼吸上，能帮学员专注、放松，注意到自己身体哪里紧张、姿势有什么变化。学会\"感觉\"自己的动作，是学习和改正动作模式的第一步。教学时可以先让学员只是安静地观察自己自然的呼吸。","Notice your natural breath pattern.",{v:"f",r:["head","ribs"]}),
+T("stott","Three-dimensional breathing","three-dy-MEN-shun-ul BREE-thing","三维呼吸","吸气时胸廓同时往前后、左右、上下三个方向扩张，而不是只往上提（耸肩）或只鼓肚子。这样膈肌和肺能全方位打开，深层稳定肌也处在最好用力的长度。胸廓的三种运动见：泵柄、桶柄、卡钳。","Breathe into the front, sides and back of the ribs.",{v:"f",r:["ribs"],a:["M40 120 L14 120","M160 120 L186 120"]}),
+T("stott","Pump handle motion","PUMP HAN-dul MOH-shun","泵柄运动","上部肋骨在呼吸时的运动方式：吸气时胸骨和上部肋骨向前、稍微向上移动，像压水井的把手被抬起。如果吸气只往上提（不往前后扩张），就会变成\"垂直呼吸\"，过度使用斜角肌、斜方肌和胸锁乳突肌。","Upper ribs: forward and slightly up.",{v:"f",r:["upribs"],a:["M150 104 L182 92"]}),
+T("stott","Bucket handle motion","BUK-it HAN-dul MOH-shun","桶柄运动","下部肋骨在呼吸时的运动方式：吸气时向两侧、稍微向上打开，像水桶的提手往两边抬起。STOTT 的侧向呼吸主要就是在练这个方向，两边应该一样多。","Lower ribs: out to the sides and up.",{v:"f",r:["lowribs"],a:["M66 140 L30 128","M134 140 L170 128"]}),
+T("stott","Caliper motion","KAL-i-per MOH-shun","卡钳运动","最下面两根肋骨（浮肋）在呼吸时的运动方式：吸气时向外侧张开，呼气时收回，像卡钳的两只脚张开合拢。","The last two ribs move out to the sides.",{v:"b",r:["rib11","rib12"],a:["M66 158 L34 158","M134 158 L166 158"]}),
+T("stott","Intra-abdominal pressure","IN-truh ab-DOM-i-nul PRESH-er","腹内压 (IAP)","腹腔里的压力。膈肌在上、盆底肌在下、腹横肌在四周，一起把腹腔变成一个有压力的\"罐子\"。合适的腹内压像汽车安全气囊一样，从里面撑住脊柱、减少压迫，让躯干稳定。只鼓肚子的腹式呼吸很难建立腹内压。","Diaphragm, transversus and pelvic floor work together.",{v:"f",r:["diaph","ta","pfloor"]}),
+T("stott","Pursed-lip breathing","PURST-lip BREE-thing","缩唇呼气","STOTT PILATES® 的呼吸方式：用鼻子吸气（确保膈肌参与），用微微收拢的嘴唇呼气，像轻轻吹蜡烛。缩唇呼气能让腹肌在呼气时更好地收缩。","Inhale through the nose, exhale through slightly pursed lips.",{v:"f",r:["head"],a:["M112 46 L150 40"]}),
+T("stott","Accessory breathing muscles","ak-SES-uh-ree BREE-thing MUS-ulz","辅助呼吸肌","在深呼吸或呼吸方式不好时帮忙的肌肉：斜角肌、斜方肌（上部）、胸锁乳突肌。用嘴呼吸、或把气吸到胸口上方时，它们会过度工作，表现为吸气时耸肩、脖子紧。","Scalenes, upper trapezius, sternocleidomastoid.",{v:"f",r:["scal","scm"]}),
+T("stott","Belly breathing","BEL-ee BREE-thing","腹式呼吸","吸气时只让小腹鼓起来。它能帮助放松，但单独使用时不能建立足够的腹内压，躯干不够稳定，所以 STOTT 练习中不用这种方式。","Relaxing, but does not create IAP on its own.",{v:"f",r:["abs"],a:["M112 170 L140 170"]}),
+T("stott","Length-tension relationship","LENGKTH TEN-shun ri-LAY-shun-ship","长度-张力关系","肌肉在\"中等长度\"时最容易产生合适的力量，太长或太短都不好用力。骨盆中立位时，深层稳定肌正好处在中等长度，所以中立位是很好的起始位置。","Deep stabilisers work best at mid-range length.",{v:"f",r:["ta","multi"]}),
+T("stott","Rib flare","RIB FLAIR","肋骨外翻","下部肋骨往前顶出来，常见于手臂举过头或背部伸展时，胸椎也会跟着伸展。要分清：有的人肋骨结构本身就外翻（仰卧时肋骨角仍贴着垫子），有的人是因为脊柱伸展才\"冒出来\"，后者才需要用腹斜肌把肋骨收回。","Arms overhead: keep the ribs connected to the pelvis.",{v:"f",r:["lowribs"],a:["M150 140 L182 132"]}),
+T("stott","Physiological spinal motion","fiz-ee-oh-LOJ-i-kul SPY-nul MOH-shun","呼吸时的脊柱生理运动","呼吸和脊柱是连在一起的：用力吸气时胸椎会轻微伸展、胸口上抬；用力呼气时胸椎会轻微屈曲。平静呼吸时这种动作应该很小、看不出来。STOTT 练习利用这个关系：伸展时多配吸气，屈曲时多配呼气。","Active inhale extends the spine; active exhale flexes it.",{v:"b",r:["spineT"],a:["M120 90 Q140 120 120 150"]}),
+T("stott","Axio-scapular muscles","AK-see-oh SKAP-yoo-ler MUS-ulz","轴肩胛肌","连接躯干（脊柱、肋骨）和肩胛骨的肌肉，比如斜方肌、菱形肌、前锯肌、肩胛提肌、胸小肌。因为肩胛骨没有直接和肋骨、脊柱用骨头相连，只通过锁骨间接相连，所以它要靠这些肌肉像\"会动的韧带\"一样固定和控制。","They act like dynamic ligaments for the scapulae.",{v:"b",r:["trap","rhomb","serr"]}),
+T("stott","Push movement pattern","PUSH MOOV-ment PAT-ern","推的动作模式","把东西推开（或把自己推离固定物体）时，身体习惯的一串关节动作：伸肘、肩屈、肩胛前伸，可以带或不带脊柱屈曲。主要用身体前侧的肌肉。","Elbows extend, shoulders flex, scapulae protract.",{v:"f",r:["serr","pec"],a:["M40 150 L10 150"]}),
+T("stott","Pull movement pattern","PUL MOOV-ment PAT-ern","拉的动作模式","把东西拉向自己时的一串关节动作，和推相反：屈肘、肩伸、肩胛后缩，可以带脊柱伸展。主要用身体后侧的肌肉。旋转动作同时包含一边推、一边拉。","Elbows bend, shoulders extend, scapulae retract.",{v:"b",r:["rhomb","lat"],a:["M10 150 L40 150"]}),
+T("stott","Cranio-vertebral flexion","KRAY-nee-oh VER-tuh-brul FLEK-shun","颅椎屈曲（点头）","头在第 1、2 颈椎上做的一个很小的点头动作，后颈变长。它会激活深层颈屈肌，防止胸锁乳突肌这类浅层肌肉过度用力。要在头贴着垫子或靠垫时做（闭链），否则浅层肌肉会接管。卷起上身前先做它。","Nod first, lengthening the back of the neck.",{v:"f",r:["head","dnf"]}),
+T("stott","Deep neck flexors","DEEP NEK FLEK-serz","深层颈屈肌","贴着颈椎前面的深层小肌肉，负责把每一节颈椎稳定住。轻轻点头时它们先工作；它们无力时，胸锁乳突肌就会代偿，脖子前面的\"绳子\"很明显。","Activated by a small head nod.",{v:"f",r:["dnf"]}),
+T("stott","Lower body mobility and stability","LOH-er BOD-ee moh-BIL-i-tee and stuh-BIL-i-tee","下肢灵活与稳定","课程资料里五大基本原则之后的下肢原则：髋、膝、踝、脚是一条互相影响的\"下肢动力链\"。教学重点有三个：静态和动态的对线、灵活性、力量管理。身体总是走\"阻力最小的路\"：如果髋关节转不动，旋转就会跑到腰椎或膝盖，久了容易受伤。","The lower kinetic chain: hip, knee, ankle and foot.",{v:"f",r:["hipJ","knee","ankle"]}),
+T("stott","Tripod of the foot","TRY-pod ov the FOOT","足底三点支撑","理想站姿时，体重平均落在脚的三个点上：大脚趾根部、小脚趾根部、脚跟。骨盆在脚的正上方，髋、膝、踝在一条线上。","Big toe, little toe and heel.",{v:"f",r:["foot"],dot:[[78,392],[92,392]]}),
+T("stott","Ground reaction force","GROWND ree-AK-shun FORS","地面反作用力","脚踩地（或踩 footbar）时，地面反推回身体的力。主动往下压，关节会被轻轻压紧，给身体位置感觉 (proprioception)，肌肉和筋膜就能更有效地传递力量。","Press into the floor to move well.",{v:"f",r:["foot"],a:["M83 420 L83 330"]}),
+T("stott","Hinge pattern","HINJ PAT-ern","髋铰链模式","在髋关节屈曲，骨盆在股骨上向前转，脊柱保持中立，膝盖可以稍微弯。它是弯腰、下蹲、弓步的开始，发生在矢状面。","Bend at the hips with a neutral spine.",{v:"f",r:["hipJ"],a:["M150 120 Q175 160 160 210"]}),
+T("stott","Squat pattern","SKWOT PAT-ern","深蹲模式","髋屈、膝屈、踝背屈一起发生，脊柱保持中立、脚跟着地，是\"坐下—站起\"的基础。理想时躯干和小腿角度一样，从正面看膝盖对着脚尖。","Knees stay in line with the toes.",{v:"f",r:["hipJ","knee","ankle"],a:["M120 300 L120 340"]}),
+T("stott","Lunge pattern","LUNJ PAT-ern","弓步模式","在深蹲基础上加上迈步，把体重从两条腿转到一条腿。要求更好的平衡：躯干直立不转、骨盆水平且在两脚中间。","Step forward and lower the back knee.",{v:"f",r:["quad1","knee"],a:["M60 300 L40 340"]}),
+T("equip","Reformer box","ree-FOR-mer BOKS","长箱","放在 carriage 上的木箱，可以坐、趴或躺在上面做动作，让身体离开 carriage、改变角度和难度。每台 Reformer 配 1 个。","Placed on the carriage for sitting or prone work.",{a:{ic:"box"}}),
+T("equip","Padded platform extender","PAD-id PLAT-form ek-STEN-der","软垫平台延伸板","垫在 carriage 和固定平台之间、填补空隙的软垫板，让跪姿或站姿动作有更大、更稳的支撑面。课程配件单里写明它可以代替 C 号泡棉垫。","Fills the gap to give a larger, safer surface.",{a:{ic:"platform"}}),
+T("equip","Long spine straps","LONG SPINE STRAPS","长绳带","比普通绳带更长的一对带子，用于需要更长绳长的动作。V2 Max Plus™ Reformer 自带；使用可伸缩绳索系统 (Retractable Rope System) 的机器不需要。","A longer pair of straps.",{a:{ic:"straps"}}),
+T("equip","Foam-grip handles","FOHM-grip HAN-dulz","泡棉握把","一对包着泡棉的手柄，接在绳子上，手握更舒适、更稳。V2 Max Plus™ Reformer 自带。","Padded handles for the ropes.",{a:{ic:"handles"}}),
+T("equip","Maple pole","MAY-pul POHL","枫木棍","一根长木棍，常用来给手臂动作和身体对线提供参考和反馈。","A wooden pole for arm work and alignment feedback.",{a:{ic:"pole"}}),
+T("equip","Foam cushions A and C","FOHM KUSH-unz AY and SEE","泡棉垫 A 和 C","不同形状的泡棉支撑垫，用来垫在头、骨盆等位置，帮学员找到舒服、对线的姿势（比如驼背或头前伸的学员仰卧时垫头）。C 号可以用软垫平台延伸板代替。","Support cushions, e.g. under the head.",{a:{ic:"cushion"}}),
+T("equip","Pilates pad","pi-LAH-teez PAD","普拉提垫","环保材质的普拉提垫，用于垫上和站姿的准备练习。","An eco-friendly mat.",{a:{ic:"pad"}}),
+T("equip","Mini stability ball","MIN-ee stuh-BIL-i-tee BAWL","小稳定球","小号的软球，可以垫在身体下面做支撑，也可以夹或压来增加反馈和挑战。","A small, soft ball for support or feedback.",{a:{ic:"ball"}})
+];
+NEWT.forEach(t=>{if(t.a&&t.a.a&&t.a.a.ic){t.a={ic:t.a.a.ic}}XD[t.e]=t.d;t.d=t.d.split("。")[0]+"。";});
+D.push(...NEWT);
+Object.assign(ED,{
+"Mind-body awareness":"Using attention on the breath and body to notice tension, posture and movement quality; the first step in learning a movement.",
+"Three-dimensional breathing":"Breathing that expands the rib cage to the front, sides and back, not only upwards.",
+"Pump handle motion":"How the upper ribs move in breathing: the sternum and upper ribs move forward and slightly up on the inhale.",
+"Bucket handle motion":"How the lower ribs move in breathing: they open out to the sides and slightly up on the inhale.",
+"Caliper motion":"How the last two ribs move in breathing: they move out to the sides on the inhale.",
+"Intra-abdominal pressure":"Pressure inside the abdomen, created by the diaphragm, transversus and pelvic floor, that supports the spine like an airbag.",
+"Pursed-lip breathing":"Breathing in through the nose and out through slightly closed lips, which helps the abdominals work on the exhale.",
+"Accessory breathing muscles":"Neck and shoulder muscles (scalenes, upper trapezius, sternocleidomastoid) that help breathing and often overwork in vertical breathing.",
+"Belly breathing":"Letting only the lower abdomen expand on the inhale; relaxing, but on its own it does not create torso stability.",
+"Length-tension relationship":"A muscle produces force best at a middle length, not too stretched and not too short.",
+"Rib flare":"The lower front ribs lifting or pushing forward, often with extension of the thoracic spine.",
+"Physiological spinal motion":"The natural link between breath and spine: an active inhale extends the thoracic spine and an active exhale flexes it.",
+"Axio-scapular muscles":"Muscles between the trunk and the shoulder blades that hold and control the scapulae like dynamic ligaments.",
+"Push movement pattern":"Elbow extension, shoulder flexion and scapular protraction, with or without spinal flexion, to move something away.",
+"Pull movement pattern":"Elbow flexion, shoulder extension and scapular retraction, with or without spinal extension, to bring something closer.",
+"Cranio-vertebral flexion":"A small nod of the head on the top two neck vertebrae that lengthens the back of the neck.",
+"Deep neck flexors":"Small, deep muscles in front of the cervical spine that stabilise each neck segment.",
+"Lower body mobility and stability":"The principle that the hip, knee, ankle and foot work as one chain needing alignment, flexibility and force management.",
+"Tripod of the foot":"Ideal standing support through the base of the big toe, the base of the little toe and the heel.",
+"Ground reaction force":"The force the ground pushes back into the body when you press into it.",
+"Hinge pattern":"Bending forward at the hip joints with the spine kept neutral.",
+"Squat pattern":"Hip and knee flexion with ankle dorsiflexion, keeping the spine neutral and the heels down.",
+"Lunge pattern":"A step forward with both knees bending, moving the weight from two legs to one.",
+"Reformer box":"A wooden box placed on the carriage to sit, lie or kneel on.",
+"Padded platform extender":"A padded board that fills the gap between the carriage and the platform to give a larger surface.",
+"Long spine straps":"A longer pair of straps used for exercises that need more rope length.",
+"Foam-grip handles":"A pair of foam-covered handles that attach to the ropes.",
+"Maple pole":"A long wooden pole used for arm work and alignment feedback.",
+"Foam cushions A and C":"Foam support cushions placed under the head or pelvis for comfort and alignment.",
+"Pilates pad":"A floor mat for mat and preparation exercises.",
+"Mini stability ball":"A small, soft ball used for support or as feedback to squeeze or press."
+});
+// fuller principle cards, based on the course notes (own words)
+Object.assign(XD,{
+"Breathing":"STOTT PILATES® 第一个原则。教学时按三个问题讲：是什么、为什么、怎么练。呼吸的三个好处：① 身心觉察——帮学员专注、发现紧张；② 三维呼吸——胸廓前后、左右、上下一起扩张（上部肋骨泵柄运动，下部肋骨桶柄运动，最后两根肋骨卡钳运动）；③ 肌肉激活——稳定肌喜欢用氧气产生的能量，膈肌、腹横肌、盆底肌一起维持腹内压，像气囊一样保护脊柱。方式：鼻子吸气，缩唇呼气。",
+"Pelvic placement":"STOTT PILATES® 第二个原则：在所有体位、所有动作中都稳定骨盆和腰椎，静止时和运动时都要。最常用两种位置：中立位 (neutral) 和印刻位 (imprint)。先练骨盆前倾后倾的摇动找范围，再练中立位到印刻位，然后在腿滑动、抬腿、脚尖点地中保持骨盆不动。",
+"Neutral pelvis":"仰卧时，ASIS 和耻骨大约在同一水平面，腰椎保留自然的向前弧度，骶骨的重量放在垫子上。这时深层稳定肌在中等长度，最能灵活应对各种力量。注意：不要用力拱腰去\"做出\"中立位；如果腰部伸肌或屈髋肌紧张，就让骨盆稍微往后倾一点。腰不紧张，比 ASIS 和耻骨完全对齐更重要。",
+"Imprinted pelvis":"当学员在动作中保持不住中立位时使用：骨盆轻微后倾，同时腰椎向屈曲方向\"拉长\"，主要用腹斜肌把肋骨和骨盆前面拉近。不需要把腰完全压到垫子上，也不要用腹直肌和臀肌把骨盆卷起来，那样反而不稳。腹肌弱或腰椎前凸大的人适合用。长期目标是慢慢减小印刻的幅度，直到能控制地保持中立位。",
+"Rib cage placement":"STOTT PILATES® 第三个原则，三个重点：① 骨性连接——胸廓和胸椎连在一起，胸廓的位置能反映胸椎的对线，理想时胸廓叠在骨盆正上方，上面的膈肌和下面的盆底肌平行；② 肌肉连接——腹肌连着肋骨和骨盆，靠腹斜肌防止仰卧时肋骨抬起、坐姿时胸廓前移；③ 呼吸时的脊柱运动——用力吸气胸椎伸展，用力呼气胸椎屈曲。练习：仰卧举臂，手臂只举到肋骨还能保持连接的位置。",
+"Scapular movement and stabilization":"STOTT PILATES® 第四个原则（课程资料里也叫 Scapular Mobility & Stability）。肩胛骨没有直接和肋骨、脊柱用骨头相连，只通过锁骨间接相连，所以非常灵活，但需要轴肩胛肌像\"会动的韧带\"一样控制它。目标：肩带前后都保持宽度，不过度圆肩、也不完全夹紧，肩胛骨贴着胸廓滑动——要控制，不要僵硬。上肢动作分推（前伸）和拉（后缩）两种模式。",
+"Head and cervical placement":"STOTT PILATES® 第五个原则，分上颈椎（头和 C1–C2）和下颈椎（C3–C7）两部分。坐或站时，头的重量平衡在肩膀和躯干正上方。屈颈先做一个小点头（颅椎屈曲），激活深层颈屈肌；伸颈先轻轻抬下巴，可以用眼睛的方向带动。动作中颈椎要延续胸椎的线条，不要下巴压胸，也不要后脑压向后颈。驼背或头前伸的人仰卧时可以垫头。"
+});
+Object.assign(FC,{
+"Pump handle motion":["双手放在胸骨上，深吸一口气，感觉胸口往前、稍微往上动。","Let the breastbone float gently forward as you inhale; keep the shoulders soft."],
+"Bucket handle motion":["双手放在下部肋骨两侧，吸气时感觉肋骨往两侧推开你的手。","Inhale wide into the sides of the ribs."],
+"Caliper motion":["双手放在背后腰上方最下面的肋骨上，吸气时感觉它们往外张开。","Breathe into the back of the lower ribs."],
+"Pursed-lip breathing":["像轻轻吹凉一勺热汤那样呼气，嘴唇微微收拢。","Inhale through the nose, exhale through pursed lips."],
+"Cranio-vertebral flexion":["仰卧，头不离开垫子，做一个很小的\"是\"的点头，感觉后颈变长。","Nod the head, lengthening the back of the neck."],
+"Tripod of the foot":["赤脚站着，前后左右轻轻晃，找到体重平均落在大脚趾根、小脚趾根和脚跟的位置。","Stand evenly on the tripod of each foot."],
+"Ground reaction force":["站着，主动把脚往地上压，感觉腿和躯干变得更稳。","Press the feet into the bar and lengthen up through the spine."]
+});
 // keep foundations and STOTT first
 D.sort((x,y)=>CATS.findIndex(c=>c[0]===x.c)-CATS.findIndex(c=>c[0]===y.c));
 // storage + spaced repetition (box 0–5; a term is mastered at box 3 = right on 3 separate days)
@@ -1123,7 +1227,7 @@ function mask(s,t){
     const stem=w.slice(0,Math.max(4,w.length-3));out=out.replace(new RegExp("\\b"+rx(stem)+"\\w*","gi"),"____")}
   return out;
 }
-const hasArt=t=>!!(t&&t.a&&(t.a.r||t.a.p||t.a.a||t.a.dot||t.a.lv!==undefined));
+const hasArt=t=>!!(t&&t.a&&(t.a.r||t.a.p||t.a.a||t.a.dot||t.a.ic||t.a.lv!==undefined));
 const figKey=t=>JSON.stringify(Object.assign({},t.a||{},{lab:0}));
 function oiaBox(t,open){
   const m=MO[t.e];if(!m)return"";
@@ -1259,6 +1363,66 @@ const SQE=[
 ["In what position are Swan and Pulling straps done?"],
 ["In four-point kneeling, the client lifts the right arm and the left leg (bird dog). What is the relationship between that arm and leg?"]
 ];
+// ---- v3 scenario questions from the STOTT Principles course notes ----
+SQ.push(
+["stott","Pump handle motion","吸气时，胸骨和上部肋骨向前、稍微向上移动。这是哪种肋骨运动？",["Pump handle motion","Bucket handle motion","Caliper motion","Lateral flexion"],"上部肋骨 = 泵柄运动；下部肋骨 = 桶柄运动；最后两根肋骨 = 卡钳运动。"],
+["stott","Bucket handle motion","STOTT 侧向呼吸时，下部肋骨向两侧、稍微向上打开。这是哪种运动？",["Bucket handle motion","Pump handle motion","Caliper motion","Rib flare"],"下部肋骨像水桶提手一样往两边抬起。两侧的幅度应该对称。"],
+["stott","Caliper motion","最下面两根肋骨在吸气时向外侧张开，叫做？",["Caliper motion","Pump handle motion","Bucket handle motion","Upward rotation"],"第 11、12 肋（浮肋）做卡钳运动。"],
+["stott","Intra-abdominal pressure","膈肌、腹横肌和盆底肌一起工作，像汽车安全气囊一样从里面撑住脊柱。这种压力叫？",["Intra-abdominal pressure","Ground reaction force","Force couple","Length-tension relationship"],"合适的腹内压抵消腹壁收缩和脊柱运动带来的压迫，让腰盆区稳定。"],
+["stott","Pursed-lip breathing","STOTT PILATES® 练习中建议的呼吸方式是？",["鼻子吸气，微微缩唇用嘴呼气","嘴巴吸气，鼻子呼气","全程用嘴快速呼吸","憋气，动作结束再呼吸"],"鼻子吸气确保膈肌参与；缩唇呼气帮助腹肌在呼气时更好地收缩。"],
+["stott","Accessory breathing muscles","学员习惯用嘴呼吸、把气吸到胸口上方。哪些肌肉容易过度工作？",["Scalenes, upper trapezius and sternocleidomastoid","Diaphragm and transversus abdominis","Gluteus maximus and hamstrings","Rhomboids and latissimus dorsi"],"这种\"垂直呼吸\"会过度使用辅助呼吸肌，引导学员把气吸到肋骨两侧和后面。"],
+["stott","Belly breathing","吸气时只让小腹鼓起来，为什么不作为 STOTT 练习的主要呼吸方式？",["单独使用时无法建立足够的腹内压来稳定躯干","它会让肩膀紧张","它会让肋骨外翻","它只能站着做"],"腹式呼吸能放松，但单独使用时躯干不够稳定。"],
+["stott","Neutral pelvis","学员仰卧找中立位时，腰部伸肌明显用力、很紧张。你应该？",["让骨盆稍微往后倾一点，先让腰放松","继续用力拱腰，直到 ASIS 和耻骨完全对齐","改成俯卧","让他憋气"],"腰部不紧张，比 ASIS 和耻骨完全在同一水平面更重要。中立位不应该靠用力拱腰做出来。"],
+["stott","Imprinted pelvis","让骨盆轻微后倾、腰椎往屈曲方向拉长时，主要应该用哪些肌肉？",["Oblique abdominals","Rectus abdominis and gluteus maximus","Erector spinae","Hip flexors"],"用腹斜肌把肋骨和骨盆前面拉近、拉长腰椎。用腹直肌和臀肌把骨盆卷起来反而降低稳定性。"],
+["stott","Imprinted pelvis","学员保持不住中立位，只能先用骨盆轻微后倾的位置。长期的训练目标是？",["慢慢减小印刻幅度，直到能控制地保持中立位","把腰越压越紧，完全贴住垫子","一直用印刻位，不需要改变","改用骨盆前倾"],"印刻位是保护性的过渡，目标是最终能在中立位下保持控制。"],
+["stott","Physiological spinal motion","用力吸气和用力呼气时，胸椎分别会怎样？",["吸气时伸展，呼气时屈曲","吸气时屈曲，呼气时伸展","都保持完全不动","吸气时旋转，呼气时侧屈"],"平静呼吸时这种运动应该很小；STOTT 练习利用它：伸展配吸气、屈曲配呼气。"],
+["stott","Rib flare","学员仰卧，下部肋骨看起来往前凸，但肋骨角仍然贴着垫子。这更可能是？",["肋骨本身的结构形状","胸椎伸展造成的肋骨外翻","骨盆前倾","肩胛前伸"],"如果肋骨角仍贴着垫子，多半是结构性的；因为脊柱伸展而\"冒出来\"的才需要用腹斜肌收回。"],
+["stott","Axio-scapular muscles","为什么肩胛骨特别需要肌肉来稳定？",["它没有直接和肋骨、脊柱用骨头相连，只通过锁骨间接相连","它和肋骨之间有一个很深的球窝关节","它被韧带完全固定","它是脊柱的一部分"],"肩胛骨很灵活，所以轴肩胛肌要像\"会动的韧带\"一样控制它。"],
+["stott","Push movement pattern","伸肘 + 肩屈 + 肩胛前伸，是哪种上肢动作模式？",["Push movement pattern","Pull movement pattern","Hinge pattern","Squat pattern"],"推的模式主要用身体前侧肌肉；拉的模式相反（屈肘、肩伸、肩胛后缩）。"],
+["stott","Pull movement pattern","做推拉旋转 (torso rotation with push & pull) 时，学员总是偏向脊柱屈曲。应该多强调哪个动作？",["拉 (pull)","推 (push)","都不强调","只做侧屈"],"偏向伸展就多强调推；偏向屈曲就多强调拉。"],
+["stott","Cranio-vertebral flexion","颈椎屈曲开始时的小点头动作，应该在什么情况下练？",["头贴着垫子或靠垫（闭链）","头悬空抬起","趴着抬头","站着用力低头"],"头离开支撑时，浅层颈部肌肉会接管。先点头，再卷起上身。"],
+["stott","Head and cervical placement","开始颈部伸展（例如 Breast stroke prep 抬起上身）时，怎样启动比较好？",["轻轻抬下巴，用眼睛的方向带动，同时肩胛下沉后缩","用力把头往后仰","下巴压向胸口","耸肩把头抬起来"],"轻抬下巴激活深层颈伸肌；肩胛下沉后缩给胸椎伸展留出空间，避免颈椎过度伸展。"],
+["stott","Tripod of the foot","理想站姿时，脚底的重量应该分布在哪里？",["大脚趾根、小脚趾根和脚跟","只在脚跟","只在脚尖","脚的外侧边缘"],"三点支撑，骨盆在脚的正上方，髋膝踝在一条线上。"],
+["stott","Squat pattern","深蹲时，从正面看膝盖应该？",["对着脚尖的方向","往内扣","往外打开超过脚尖","锁死伸直"],"躯干和小腿角度一致，脚跟着地，脊柱中立，膝盖对着脚尖。"],
+["stott","Lower body mobility and stability","学员的髋关节旋转很僵硬，做旋转动作时会怎样？",["旋转跑到腰椎或膝盖等更容易动的地方","完全转不动","只会在踝关节转","没有影响"],"身体总是走阻力最小的路，久了这种代偿可能造成磨损或受伤。"],
+["stott","Hinge pattern","弯腰捡东西时，理想的\"髋铰链\"是？",["在髋关节屈曲，脊柱保持中立","只弯腰椎，髋不动","膝盖完全伸直锁死","先低头再弯腰"],"髋铰链是下蹲、弓步、弯腰的开始，在矢状面完成。"],
+["equip","Padded platform extender","课程配件单里，哪个配件可以代替 C 号泡棉垫 (Foam Cushion C)？",["Padded platform extender","Reformer box","Maple pole","Mini stability ball"],"配件单写明 Foam Cushion C 可以用软垫平台延伸板代替。"],
+["equip","Long spine straps","哪种情况下不需要那对更长的绳带？",["机器使用可伸缩绳索系统 (Retractable Rope System)","机器是 V2 Max Plus™","做 Footwork","做站姿动作"],"V2 Max Plus™ 自带长绳带；使用可伸缩绳索系统时不需要。"],
+["equip","Maple pole","想给学员的手臂动作和身体对线一个直观的参考，可以用哪个配件？",["Maple pole","Padded platform extender","Reformer box","Long spine straps"],"枫木棍常用来给手臂动作和对线提供反馈。"],
+["equip","Foam cushions A and C","驼背、头前伸的学员仰卧时脖子后仰、很不舒服。可以用哪个配件？",["Foam cushions A and C","Maple pole","Long spine straps","Foam-grip handles"],"把泡棉垫垫在头下，让颈椎延续胸椎的线条（头与颈椎原则）。"],
+["equip","Reformer box","学员要坐、跪或趴在 carriage 上方做动作，需要放上哪个配件？",["Reformer box","Pilates pad","Maple pole","Mini stability ball"],"长箱放在 carriage 上，改变身体的位置和角度。"],
+["equip","Mini stability ball","想给学员一个可以夹住或压住的小道具来增加反馈，可以用？",["Mini stability ball","Reformer box","Padded platform extender","Maple pole"],"小稳定球可以垫在身下支撑，也可以夹或压来增加反馈。"]
+);
+SQE.push(
+["On the inhale, the sternum and upper ribs move forward and slightly up. Which rib motion is this?"],
+["In lateral breathing, the lower ribs open out to the sides and slightly up. Which motion is this?"],
+["What is the outward motion of the last two ribs on the inhale called?"],
+["The diaphragm, transversus abdominis and pelvic floor work together to support the spine like an airbag. What is this pressure called?"],
+["Which breath pattern is suggested in STOTT PILATES® exercises?",["Inhale through the nose, exhale through slightly pursed lips","Inhale through the mouth, exhale through the nose","Fast breathing through the mouth only","Hold the breath until the movement ends"]],
+["A client usually breathes through the mouth, high into the upper chest. Which muscles tend to overwork?"],
+["Why is letting only the lower abdomen expand not the main breath pattern in STOTT exercises?",["On its own it does not create enough intra-abdominal pressure for torso stability","It makes the shoulders tense","It makes the ribs flare","It can only be done standing"]],
+["Finding neutral in supine, the client feels strong tension in the lower-back extensors. What should you do?",["Shift the pelvis slightly towards a posterior tilt so the back can relax","Keep arching until the ASIS and pubic bone are exactly level","Change to prone","Ask the client to hold the breath"]],
+["Which muscles should mainly create a slight posterior tilt with a lengthened lumbar spine?"],
+["A client cannot hold neutral and starts with a slight posterior tilt. What is the long-term goal?",["Gradually reduce the imprint until neutral can be held with control","Press the lower back harder into the mat","Stay in imprint forever","Change to an anterior tilt"]],
+["What happens to the thoracic spine during an active inhale and an active exhale?",["It extends on the inhale and flexes on the exhale","It flexes on the inhale and extends on the exhale","It stays completely still","It rotates on the inhale and side-bends on the exhale"]],
+["A client lying supine shows lower ribs that look prominent, but the rib angles still touch the mat. What is this more likely to be?",["The structural shape of the rib cage","Rib flare from spinal extension","An anterior pelvic tilt","Scapular protraction"]],
+["Why do the scapulae need so much muscular support?",["They have no direct bony attachment to the rib cage or spine, only an indirect link through the clavicles","They sit in a deep ball-and-socket joint","They are fixed by ligaments","They are part of the spine"]],
+["Elbow extension, shoulder flexion and scapular protraction make up which upper-body movement pattern?"],
+["During torso rotation with push and pull, a client keeps biasing towards spinal flexion. Which part should you emphasise?",["The pull","The push","Neither","Side bending only"]],
+["How should the small nod that starts cervical flexion be practised?",["With the head supported on the mat or a cushion (closed chain)","With the head lifted in the air","Prone, lifting the head","Standing, dropping the head forcefully"]],
+["How should you begin cervical extension, for example in a breast stroke prep?",["With a slight chin lift led by the eyes, while depressing and retracting the scapulae","By dropping the head back forcefully","By pressing the chin into the chest","By shrugging to lift the head"]],
+["In an ideal standing position, where should the weight sit on the foot?",["Base of the big toe, base of the little toe and the heel","Only on the heels","Only on the toes","On the outer edges of the feet"]],
+["In a squat seen from the front, where should the knees point?",["In line with the toes","Inwards","Out past the toes","Locked straight"]],
+["A client's hips are stiff in rotation. What tends to happen in rotational movements?",["The rotation moves to an easier joint such as the lumbar spine or knee","They cannot rotate at all","Only the ankles rotate","Nothing changes"]],
+["When bending to pick something up, what is an optimal hinge?",["Flexing at the hip joints with the spine neutral","Bending only the lumbar spine","Locking the knees straight","Dropping the head first"]],
+["In the course accessory list, which item can replace Foam Cushion C?"],
+["When is the longer pair of straps not required?",["When the Reformer has the Retractable Rope System","When it is a V2 Max Plus™ Reformer","During Footwork","During standing work"]],
+["Which accessory can give a client a clear reference for arm movements and alignment?"],
+["A client with a kyphosis and forward head posture feels the neck arching back when lying supine. Which accessory can help?"],
+["The client needs to sit, kneel or lie above the carriage. Which accessory do you place on it?"],
+["Which small prop can a client squeeze or press for extra feedback?"]
+);
+
 // ---------- question makers ----------
 const DT=e=>D.find(x=>x.e===e);
 const zhOf=o=>{const t=DT(o);return t?t.z:""};
@@ -1400,7 +1564,7 @@ function newExam(n){
   quiz={qs:shuffle(qs),i:0,score:0,ans:false,lang:"en",fb:n!==75,mock:n===75,exam:true,wrong:[],start:now(),sel:null};
 }
 // ---------- views ----------
-const neutralArt=t=>{if(!t||!t.a||t.a.lv!==undefined)return null;return{v:t.a.v||"f",rot:t.a.rot}};
+const neutralArt=t=>{if(!t||!t.a||t.a.lv!==undefined||t.a.ic)return null;return{v:t.a.v||"f",rot:t.a.rot}};
 const mmss=ms=>{const s=Math.floor(ms/1000);return`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
 function examStart(){
   stage.classList.remove("flipped");stage.classList.add("quizm");
