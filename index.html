@@ -109,7 +109,7 @@ button.pill{font-size:inherit;color:var(--mute);text-decoration:underline;text-u
 <div class="toast" id="toast"></div>
 <script>
 {
-const CATS=[['all','全部'],['due','今日复习'],['pos','方位'],['plane','平面与杠杆'],['move','动作'],['tissue','肌肉基础'],['joint','关节'],['stott','STOTT 原则'],['equip','Reformer 器械与配件'],['bone','骨骼与骨性标志'],['bmark','骨的类型与标志词'],['core','核心肌群'],['neck','颈与呼吸'],['hip','髋与腿'],['sh','肩与背']];
+const CATS=[['all','全部'],['due','今日复习'],['pos','方位'],['plane','平面与杠杆'],['move','动作'],['tissue','肌肉基础'],['joint','关节'],['stott','STOTT 原则'],['equip','Reformer 器械与配件'],['ex','Reformer 常见动作'],['bone','骨骼与骨性标志'],['bmark','骨的类型与标志词'],['core','核心肌群'],['neck','颈与呼吸'],['hip','髋与腿'],['sh','肩与背']];
 const T=(c,e,s,z,d,x,a)=>({c,e,s,z,d,x,a});
 const D=[
 T("pos","Anatomical position","an-uh-TOM-i-kul puh-ZISH-un","解剖学姿势","站直、面朝前、手掌朝前。所有方位术语都从这个姿势来描述。","All directions start from here.",{v:"f"}),
@@ -594,29 +594,39 @@ const XD={
 const R={pec:[82,104,15,11,1],delt:[57,90,10,12,1],bicep:[53,122,7,18,1],bicep1:[53,122,7,18],tricep:[53,122,7,18,1],abs:[100,160,11,36],extob:[77,160,9,26,1],intob:[81,170,8,18,1],ta:[100,172,32,22],diaph:[100,128,32,7],pfloor:[100,220,13,5],psoas:[88,202,7,16,1],quad:[82,262,12,38,1],quad1:[82,262,12,38],quad2:[118,262,12,38],add:[93,262,5,30,1],serr:[68,126,6,14,1],tibia:[83,345,4,30,1],sternum:[100,104,5,20],clav:[80,80,18,4,1],ribs:[100,120,34,22],pelvis:[100,210,34,16],asis:[74,200,5,5,1],pubic:[100,224,7,4],humerus:[53,118,4,30,1],femur:[82,265,5,42,1],troch:[69,226,5,6,1],elbow:[51,148,8,8,1],knee:[82,312,10,9,1],ankle:[83,380,8,6,1],shoulderJ:[58,86,10,10,1],hipJ:[80,222,9,9,1],wrist:[48,212,7,5,1],hand:[48,226,8,10,1],foot:[82,390,14,6,1],head:[100,36,20,24],trap:[100,96,32,20],rhomb:[100,114,10,11],lat:[76,148,12,26,1],erector:[93,165,4,42,1],multi:[97,182,2.5,30,1],ql:[87,188,6,10,1],glmax:[85,222,15,13,1],glmed:[77,206,10,7,1],ham:[82,268,12,36,1],gastroc:[83,335,9,20,1],cuff:[70,98,12,9,1],scap:[76,110,13,18,1],spineC:[100,64,3.5,9],spineT:[100,120,3.5,40],spineL:[100,180,4,18],sacrum:[100,210,8,10],coccyx:[100,226,3,4],ischial:[88,232,5,4,1],
 scm:[95,64,3,10,1,-20],scal:[92,68,3,6,1,20],pecmin:[84,100,9,5,1,-30],coracoid:[70,88,4,4,1],cbr:[58,106,4,12,1],icost:[80,122,14,15,1],tfl:[70,212,5,10,1,10],itb:[68,266,3,42,1],sart:[86,256,4,44,1,-22],tibant:[78,342,4,26,1],fib:[72,342,3,24,1],patella:[82,310,6,6,1],tibtub:[83,323,3,3,1],condyle:[82,304,11,5,1],medmal:[90,380,3,3,1],latmal:[75,380,3,3,1],icrest:[76,196,14,4,1,-15],pcrest:[100,225,10,3],scj:[94,81,4,3,1],acj:[66,82,4,3,1],linea:[100,160,2.5,36],retin:[83,374,8,3,1],
 sspine:[76,99,13,3,1,-12],medb:[87,113,2.5,15,1],infang:[84,128,3.5,3.5,1],supang:[86,95,3.5,3.5,1],acrom:[64,86,5,3,1],spinous:[100,140,3.5,3.5],transv:[93,140,3,2,1],c7:[100,72,3.5,3.5],rib12:[84,162,13,3,1,22],psis:[91,208,3.5,3.5,1],sij:[94,212,3,8,1],calc:[83,390,6,5,1],levsc:[89,82,3,11,1,25],teres:[70,124,8,4,1,25],splen:[95,64,4,9,1,15],subocc:[100,56,10,3],tsp:[97,150,2.5,55,1],spsup:[88,98,9,4,1,-15],spinf:[86,158,9,4,1,15],levcost:[93,132,3,22,1],glmin:[78,210,8,6,1],pirif:[86,215,11,3,1,-15],lrot:[86,222,10,6,1],soleus:[83,352,8,13,1],popl:[83,318,6,3,1],tibpost:[83,352,3,20,1],achil:[83,372,3,9,1],tlf:[100,186,22,12],costv:[93,125,3,25,1],ivj:[100,165,3,50]};
-const SIDE=`<ellipse cx="100" cy="36" rx="20" ry="24"/><rect x="92" y="54" width="16" height="18" rx="4"/><path d="M62 78Q100 70 138 78L141 130Q133 170 131 200L136 230H64L69 200Q67 170 59 130Z"/><g id="lf"><rect x="44" y="80" width="18" height="72" rx="9"/><rect x="40" y="146" width="16" height="70" rx="8"/><ellipse cx="48" cy="226" rx="8" ry="11"/><rect x="68" y="220" width="29" height="96" rx="13"/><rect x="72" y="308" width="22" height="74" rx="10"/><ellipse cx="83" cy="390" rx="14" ry="6"/></g><use href="#lf" transform="translate(200 0) scale(-1 1)"/>`;
+const SIDE=`<g id="lf"><path d="M62 80 C50 80 45 90 45 104 C45 120 44 136 44 150 C43 170 41 190 40 210 L53 211 C54 192 56 172 57 154 C59 138 61 122 63 108Z"/><path d="M40 208 C36 214 36 226 38 234 C40 241 51 242 53 236 C55 228 55 218 53 209Z"/><path d="M40 214 C35 216 32 222 33 227 C35 229 38 225 41 222Z"/><path d="M65 226 C63 250 65 278 69 302 C71 316 71 328 71 342 C71 358 74 372 76 384 L91 384 C92 372 94 358 95 342 C96 328 97 316 97 302 C99 278 100 256 100 238Z"/><path d="M75 382 C70 386 69 394 75 397 L94 397 C99 395 97 386 92 382Z"/></g><use href="#lf" transform="translate(200 0) scale(-1 1)"/><path d="M100 70 C88 70 74 72 64 78 C56 82 55 92 57 104 C59 122 65 142 68 160 C70 176 68 192 65 206 C63 216 63 226 66 234 Q100 244 134 234 C137 226 137 216 135 206 C132 192 130 176 132 160 C135 142 141 122 143 104 C145 92 144 82 136 78 C126 72 112 70 100 70Z"/><path d="M91 50 L90 74 L110 74 L109 50Z"/><ellipse cx="100" cy="34" rx="19" ry="23"/>`;
 const AR=`<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
 function figure(a){
   if(!a)return"";
   if(a.lv!==undefined)return lever(a.lv);
   if(a.ic)return icon(a.ic);
+  if(a.lie)return lie(a.lie);
+  if(a.p)return plane3d(a.p);
   const back=a.v==="b";
   let hl="";
   (a.r||[]).forEach(k=>{const g=R[k];if(!g)return;const t=g[5]||0;
     hl+=`<ellipse class="hl" cx="${g[0]}" cy="${g[1]}" rx="${g[2]}" ry="${g[3]}" transform="rotate(${t} ${g[0]} ${g[1]})"/>`;
     if(g[4])hl+=`<ellipse class="hl" cx="${200-g[0]}" cy="${g[1]}" rx="${g[2]}" ry="${g[3]}" transform="rotate(${-t} ${200-g[0]} ${g[1]})"/>`});
   let pl="";
-  if(a.p==="s")pl=`<rect x="97" y="4" width="6" height="396" fill="#3c7cff" opacity=".55"/>`;
-  if(a.p==="f")pl=`<rect x="20" y="4" width="160" height="396" rx="8" fill="#3c7cff" opacity=".2" stroke="#3c7cff" stroke-dasharray="6 5"/>`;
-  if(a.p==="t")pl=`<rect x="10" y="164" width="180" height="10" fill="#3c7cff" opacity=".55"/>`;
+  if(a.p==="s")pl=`<polygon points="72,26 128,2 128,388 72,412" fill="#3c7cff" fill-opacity=".26" stroke="#3c7cff" stroke-width="1.5" stroke-linejoin="round"/><text x="100" y="424" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">切成 左 | 右 两半</text>`;
+  if(a.p==="f")pl=`<polygon points="14,18 170,4 186,402 30,414" fill="#3c7cff" fill-opacity=".26" stroke="#3c7cff" stroke-width="1.5" stroke-linejoin="round"/><text x="100" y="424" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">切成 前 | 后 两半</text>`;
+  if(a.p==="t")pl=`<polygon points="2,182 58,148 198,156 142,192" fill="#3c7cff" fill-opacity=".26" stroke="#3c7cff" stroke-width="1.5" stroke-linejoin="round"/><text x="100" y="424" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">切成 上 | 下 两半</text>`;
   const mid=a.mid?`<line x1="100" y1="4" x2="100" y2="400" stroke="var(--mute)" stroke-dasharray="4 5"/>`:"";
   const ar=(a.a||[]).map(d=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" marker-end="url(#ah)"/>`).join("");
   const dots=(a.dot||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="3.5" fill="var(--ink)"/>`).join("");
-  const spine=back?`<line x1="100" y1="58" x2="100" y2="225" stroke="var(--skin2)" stroke-width="3"/>`:"";
+  const spine=back?`<path d="M82 30 C82 12 118 12 118 30 C118 44 112 50 100 51 C88 50 82 44 82 30Z" fill="var(--skin2)" opacity=".75"/><line x1="100" y1="76" x2="100" y2="225" stroke="var(--skin2)" stroke-width="3"/>`:`<g fill="var(--ink)" opacity=".5"><circle cx="93" cy="32" r="1.8"/><circle cx="107" cy="32" r="1.8"/><circle cx="100" cy="176" r="1.6"/></g><path d="M95 45 Q100 48 105 45" fill="none" stroke="var(--ink)" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/>`;
   const lab=a.lab?`<text x="100" y="420" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${a.lab}</text>`:"";
   const body=`<g fill="var(--skin)" stroke="var(--skin2)" stroke-width="1.5">${SIDE}</g>${spine}${pl}${mid}${hl}${dots}<g style="color:var(--ink)">${ar}</g>`;
   if(a.rot)return`<svg viewBox="-30 -30 460 300" role="img" aria-label="lying figure">${AR}<g transform="translate(420 40) rotate(90)">${body}</g><line x1="-10" y1="252" x2="430" y2="252" stroke="var(--skin2)" stroke-width="6" stroke-linecap="round"/></svg>`;
   return`<svg viewBox="0 0 200 430" role="img" aria-label="${back?"back":"front"} view">${AR}${body}${lab}</svg>`;
+}
+function plane3d(k){
+  const P=(x,y,z)=>[(30+.85*x+.45*z).toFixed(1),(.18*x+y-.2*z).toFixed(1)].join(",");
+  const poly=pts=>'<polygon points="'+pts.map(p=>P(...p)).join(" ")+'" fill="#3c7cff" fill-opacity=".28" stroke="#3c7cff" stroke-width="1.6" stroke-linejoin="round"/>';
+  const pl={s:poly([[100,-4,-70],[100,-4,70],[100,410,70],[100,410,-70]]),f:poly([[4,-4,0],[196,-4,0],[196,410,0],[4,410,0]]),t:poly([[-10,176,-75],[210,176,-75],[210,176,75],[-10,176,75]])}[k];
+  const txt={s:"切成 左 | 右 两半",f:"切成 前 | 后 两半",t:"切成 上 | 下 两半"}[k];
+  const face='<g fill="var(--ink)" opacity=".5"><circle cx="93" cy="32" r="1.8"/><circle cx="107" cy="32" r="1.8"/><circle cx="100" cy="176" r="1.6"/></g>';
+  return '<svg viewBox="-10 -24 250 500" role="img" aria-label="plane">'+'<g transform="matrix(.85 .18 0 1 30 0)"><g fill="var(--skin)" stroke="var(--skin2)" stroke-width="1.5">'+SIDE+'</g>'+face+'</g>'+pl+'<text x="115" y="470" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">'+txt+'</text></svg>';
 }
 function lever(n){
   const pos={1:["E","F","L"],2:["F","L","E"],3:["F","E","L"]}[n]||["","F",""];
@@ -1052,6 +1062,7 @@ const DIRZ={superior:"上",inferior:"下",anterior:"前",posterior:"后",medial:
 // ---- v3: STOTT Principles course notes (rewritten, not copied) + Reformer accessories ----
 Object.assign(R,{dnf:[100,66,4,7],upribs:[100,106,26,10],lowribs:[100,136,32,9]});
 function icon(k){
+  if(k.indexOf("pose:")===0)return pose(k.slice(5));
   const s='fill="var(--skin)" stroke="var(--skin2)" stroke-width="3"',hl='class="hl"';
   const g={
     box:`<rect x="40" y="120" width="220" height="100" rx="10" ${s}/><rect x="70" y="140" width="40" height="18" rx="6" fill="var(--soft)"/><rect x="190" y="140" width="40" height="18" rx="6" fill="var(--soft)"/><rect x="40" y="110" width="220" height="14" rx="6" ${hl}/>`,
@@ -1062,6 +1073,10 @@ function icon(k){
     cushion:`<path d="M50 200 L250 200 L250 170 Q150 120 50 170 Z" ${s}/><path d="M50 200 L250 200 L250 186 L50 186 Z" ${hl}/>`,
     pad:`<rect x="20" y="170" width="260" height="26" rx="8" ${s}/><rect x="20" y="170" width="260" height="8" rx="4" ${hl}/>`,
     ball:`<circle cx="150" cy="160" r="70" ${s}/><circle cx="150" cy="160" r="70" ${hl} opacity=".35"/>`
+,
+    sole:`<path d="M150 30 C196 30 212 78 206 124 C201 160 186 186 184 214 C182 246 176 276 150 278 C122 276 116 248 116 220 C116 190 98 164 96 124 C92 74 108 30 150 30Z" ${s}/><path d="M150 30 C196 30 212 78 206 124 C201 160 186 186 184 214 C182 246 176 276 150 278 C122 276 116 248 116 220 C116 190 98 164 96 124 C92 74 108 30 150 30Z" ${hl}/><text x="150" y="296" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">脚底 sole</text>`,
+    palm:`<path d="M96 150 L96 70 Q96 58 108 58 Q120 58 120 70 L120 130 L124 50 Q124 38 136 38 Q148 38 148 50 L148 128 L154 46 Q154 34 166 34 Q178 34 178 46 L176 130 L184 64 Q184 52 196 52 Q208 52 208 64 L204 170 Q200 230 156 246 Q110 250 96 210 L66 150 Q60 136 72 132 Q84 128 92 142Z" ${s}/><ellipse cx="152" cy="190" rx="44" ry="42" ${hl}/><text x="150" y="284" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">手掌 palm</text>`,
+    dorsum:`<path d="M48 228 L48 120 Q48 96 74 98 Q92 100 96 120 L104 150 C140 168 210 180 252 192 Q276 200 270 222 Q266 230 250 230 L62 230 Q48 230 48 228Z" ${s}/><path d="M72 100 Q90 100 96 120 L104 150 C140 168 210 180 252 192 L250 206 C206 194 136 182 92 162 L82 124 Q78 110 66 106Z" ${hl}/><text x="150" y="270" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">脚背 top of the foot</text>`
   }[k]||"";
   return`<svg viewBox="0 0 300 300" role="img" aria-label="equipment">${g}</svg>`;
 }
@@ -1152,6 +1167,133 @@ Object.assign(FC,{
 "Tripod of the foot":["赤脚站着，前后左右轻轻晃，找到体重平均落在大脚趾根、小脚趾根和脚跟的位置。","Stand evenly on the tripod of each foot."],
 "Ground reaction force":["站着，主动把脚往地上压，感觉腿和躯干变得更稳。","Press the feet into the bar and lengthen up through the spine."]
 });
+// ---- v4: anatomy course Section 1 (terminology, positions, planes) ----
+function lie(k){
+  const s='fill="var(--skin)" stroke="var(--skin2)" stroke-width="2"',up=k==="up";
+  const head=`<circle cx="62" cy="222" r="24" ${s}/>`+(up?`<path d="M58 198 L62 189 L68 199" ${s}/><circle cx="54" cy="212" r="2.4" fill="var(--ink)" opacity=".6"/>`:`<path d="M58 246 L62 255 L68 245" ${s}/><circle cx="54" cy="232" r="2.4" fill="var(--ink)" opacity=".6"/>`);
+  const feet=up?`<rect x="398" y="196" width="16" height="52" rx="7" ${s}/>`:`<rect x="398" y="234" width="30" height="14" rx="6" ${s}/>`;
+  const body=`<rect x="84" y="${up?204:204}" width="160" height="44" rx="20" ${s}/><rect x="236" y="212" width="170" height="34" rx="16" ${s}/><rect x="104" y="${up?214:220}" width="120" height="14" rx="7" fill="var(--skin2)" opacity=".7"/>`;
+  return`<svg viewBox="-20 130 470 140" role="img" aria-label="${up?"supine":"prone"}">${AR}${feet}${body}${head}<line x1="0" y1="252" x2="440" y2="252" stroke="var(--skin2)" stroke-width="6" stroke-linecap="round"/><text x="220" y="170" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${up?"脸朝上 face up ↑":"脸朝下 face down ↓"}</text></svg>`;
+}
+const NEW4=[
+T("pos","Intermediate","in-ter-MEE-dee-it","中间（介于两者之间）","位于两个结构之间。","The clavicle is intermediate between the sternum and the shoulder.",{v:"f",r:["clav"],mid:1}),
+T("pos","Midline","MID-line","中线","一条从头顶竖直通到两脚之间、把身体分成左右两半的假想线。","Medial means towards the midline.",{v:"f",mid:1}),
+T("pos","Side lying","SIDE LY-ing","侧卧","身体的左侧或右侧贴着垫子躺着。","Side-lying leg work on the mat.",{v:"f",rot:1,lab:"侧卧"}),
+T("pos","Plantar","PLAN-ter","足底（的）","和脚底有关的那一面。","Footwork: the plantar surface presses the bar.",{ic:"sole"}),
+T("pos","Palmar","PAL-mer","掌侧（手掌那一面）","手掌、也就是抓东西的那一面。","Palms press the footbar in Elephant.",{ic:"palm"}),
+T("pos","Dorsal","DOR-sul","背侧（手背 / 足背）","手背或脚背那一面，和掌侧、足底相对。","The dorsal surface of the foot is where the laces go.",{ic:"dorsum"})
+];
+const XD4={
+"Intermediate":"Intermediate 表示\"在两个结构中间\"。比如锁骨一端连着胸骨（靠近中线、medial），另一端连着肩膀（lateral），所以说锁骨在两者之间 (intermediate)。它常和 medial、lateral 一起用。",
+"Midline":"中线是一条假想的竖线：从头顶正中往下，经过鼻子、胸骨、肚脐，一直到两脚之间，把身体分成左右两半。Medial（内侧）就是朝中线的方向，lateral（外侧）就是离开中线的方向。矢状面正好沿着这条线把身体切开。",
+"Side lying":"侧卧：身体的一侧（左或右）贴着垫子，两腿通常叠在一起。在 Reformer 和垫上都有侧卧的动作，比如侧卧的腿部练习。侧卧时骨盆和肩膀要上下叠好，不往前倒也不往后倒。",
+"Plantar":"Plantar 指脚底那一面。Footwork 时脚底踩在 footbar 上，就是用 plantar surface 发力。相关词：plantar flexion（跖屈，脚尖往下踩）、plantar fascia（足底筋膜）。",
+"Palmar":"Palmar 指手掌那一面，也就是抓东西的那一面。解剖学姿势里手掌朝前，所以 palmar 面朝前。做 Elephant、Long stretch 时手掌压在 footbar 上。",
+"Dorsal":"Dorsal 原意是\"背\"。用在整个身体上时它和 posterior 同义（背侧）；用在手和脚上时，指手背和脚背——和 palmar（手掌）、plantar（脚底）相对。注意：脚背是脚朝上的那一面。勾脚 (dorsiflexion) 就是让脚背靠近小腿。"
+};
+const ED4={
+"Intermediate":"Between two structures, for example between a medial and a lateral one.",
+"Midline":"An imaginary vertical line that divides the body into left and right halves.",
+"Side lying":"Lying on the right or left side of the body.",
+"Plantar":"Relating to the sole of the foot.",
+"Palmar":"Relating to the palm, the grasping side of the hand.",
+"Dorsal":"Relating to the back of the body, or the back of the hand and the top of the foot."
+};
+D.push(...NEW4);Object.assign(XD,XD4);Object.assign(ED,ED4);
+// clearer lying figures
+D.forEach(t=>{if(t.e==="Supine")t.a={lie:"up"};if(t.e==="Prone")t.a={lie:"down"};});
+// course-style examples and synonyms
+const EX4={
+"Superior":["The head is superior to the neck."," 也叫 cranial / cephalic（朝向头）。例子：头在脖子上面，the head is superior to the neck。Superior 和 inferior 都是沿着身体的竖直方向来比较。"," Also called cranial or cephalic."],
+"Inferior":["The navel is inferior to the sternum."," 也叫 caudal（朝向尾部）。例子：肚脐在胸骨下面，the umbilicus (navel) is inferior to the sternum。"," Also called caudal."],
+"Anterior":["The sternum is anterior to the heart."," 也叫 ventral（腹侧）。例子：胸骨在心脏前面，the sternum is anterior to the heart；腹肌在身体的 anterior 一侧。"," Also called ventral."],
+"Posterior":["The heart is posterior to the sternum."," 也叫 dorsal（背侧）。例子：心脏在胸骨后面，the heart is posterior to the sternum。前后是相对的：心脏相对胸骨是 posterior，相对脊柱却是 anterior。"," Also called dorsal."],
+"Medial":["The nose is medial to the eyes."," 例子：鼻子在两眼中间，the nose is medial to the eyes。",""],
+"Lateral":["The eye is lateral to the nose."," 例子：眼睛在鼻子两边，the eye is lateral to the nose。",""],
+"Proximal":["The elbow is proximal to the wrist."," 也叫 central。它只用在有\"起点和终点\"的结构上，比如上肢、下肢：起点是连着躯干的那一端。例子：股骨 (femur) 比胫骨 (tibia) 更靠近髋，所以 the femur is proximal to the tibia。"," Also called central."],
+"Distal":["The wrist is distal to the elbow."," 也叫 peripheral（外周）。例子：the wrist joint is distal to the elbow joint；the tibia (shin bone) is distal to the femur (thigh bone)。"," Also called peripheral."],
+"Deep":[null," 也叫 internal（内部）。"," Also called internal."],
+"Superficial":[null," 也叫 external（外部）。"," Also called external."],
+"Frontal plane":[null," 课程里写作 frontal / coronal plane，是同一个平面。",""]
+};
+D.forEach(t=>{const e=EX4[t.e];if(!e)return;if(e[0])t.x=e[0];XD[t.e]=(XD[t.e]||t.d)+e[1];if(e[2]&&ED[t.e])ED[t.e]=ED[t.e].replace(/\.?$/,".")+e[2];});
+XD["Anatomical position"]="解剖学姿势有五个要点：① 身体站直 (standing upright)；② 脸朝前 (facing forward)；③ 双腿平行 (legs parallel)；④ 双臂垂在身体两侧 (arms hang at either side)；⑤ 手掌朝前 (palms face forward)，所以大拇指在外侧。它是所有方位术语的\"标准起点\"：不管学员实际是躺着、趴着还是侧卧，上下、前后、内外都按这个姿势来描述。";
+XD["Sagittal plane"]=(XD["Sagittal plane"]||"")+" 记法：想象一块玻璃从头顶正中竖着切下去，把身体切成左、右两半。";
+XD["Frontal plane"]=(XD["Frontal plane"]||"")+" 记法：想象一块玻璃从两耳之间竖着切下去，把身体切成前、后两半。";
+XD["Transverse plane"]=(XD["Transverse plane"]||"")+" 记法：想象一块玻璃横着从腰部切过去，把身体切成上、下两半。";
+RQ.push(["The tibia (shin bone) is ___ to the femur (thigh bone).","distal",["inferior"]],["The femur is ___ to the tibia.","proximal",["superior"]],["The heart is ___ to the sternum.","posterior",["deep"]],["The umbilicus is ___ to the sternum.","inferior",[]],["The eye is ___ to the nose.","lateral",[]],["The head is ___ to the neck.","superior",[]],["The wrist is ___ to the elbow.","distal",["inferior"]]);
+// synonyms are never used as wrong options for each other
+const SYN={Posterior:"Dorsal",Dorsal:"Posterior"};
+// ---- v4: common Reformer exercises (own simple drawings) ----
+const POSE={
+fw:[[205,192],[[200,204,140,204],[140,204,104,172],[104,172,56,152]]],
+hun:[[198,178],[[194,188,140,204],[140,204,120,172],[120,172,88,172],[188,192,150,190]]],
+bridge:[[208,198],[[198,202,140,166],[140,166,96,140],[96,140,56,152]]],
+st:[[205,192],[[200,204,140,204],[140,204,92,118]],[[92,118,284,100]]],
+arms:[[205,192],[[200,204,140,204],[140,204,120,176],[120,176,92,176],[196,200,228,176]],[[228,176,284,106]]],
+ele:[[66,166],[[182,206,122,122],[122,122,72,152],[76,150,52,150]]],
+ls:[[42,104],[[196,204,56,116],[56,116,52,150]]],
+kneel:[[60,140],[[206,206,170,206],[170,206,140,166],[140,166,72,150],[76,150,52,150]]],
+sit:[[172,134],[[188,204,176,150],[188,204,120,176],[120,176,58,154],[178,160,206,196]]],
+box_prone:[[100,168],[[205,182,116,180],[205,182,252,182],[124,182,150,168]],[[150,168,284,106]],1],
+box_sit:[[166,104],[[170,180,166,120],[170,180,112,186],[166,128,150,150],[150,150,182,146]],null,1],
+kneel_up:[[140,94],[[140,206,110,206],[140,206,140,160],[140,160,140,110],[140,122,186,126]],[[186,126,284,106]]],
+mermaid:[[110,116],[[162,198,122,130],[162,198,198,206],[126,136,56,150],[140,160,96,104]]],
+split:[[104,68],[[62,214,104,140],[150,208,104,140],[104,140,104,84],[74,100,134,100]]]
+};
+function pose(k){
+  const p=POSE[k];if(!p)return"";
+  const rf=`<line x1="20" y1="232" x2="280" y2="232" stroke="var(--skin2)" stroke-width="8" stroke-linecap="round"/><line x1="30" y1="232" x2="30" y2="256" stroke="var(--skin2)" stroke-width="6"/><line x1="270" y1="232" x2="270" y2="256" stroke="var(--skin2)" stroke-width="6"/><rect x="110" y="210" width="100" height="16" rx="5" fill="var(--soft)" stroke="var(--skin2)" stroke-width="2"/><rect x="196" y="196" width="8" height="16" rx="3" fill="var(--skin2)"/><path d="M50 232 L50 154" stroke="var(--skin2)" stroke-width="6"/><circle cx="50" cy="150" r="6" fill="var(--skin2)"/><rect x="24" y="214" width="34" height="14" rx="4" fill="var(--soft)" stroke="var(--skin2)" stroke-width="2"/><line x1="284" y1="100" x2="284" y2="232" stroke="var(--skin2)" stroke-width="5"/>`;
+  const box=p[3]?`<rect x="108" y="${k==="box_sit"?182:184}" width="104" height="28" rx="5" fill="var(--soft)" stroke="var(--skin2)" stroke-width="2"/>`:"";
+  const rope=(p[2]||[]).map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"/>`).join("");
+  const limbs=p[1].map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="var(--hl)" stroke-width="11" stroke-linecap="round"/>`).join("");
+  return`<svg viewBox="0 30 300 240" role="img" aria-label="Reformer exercise">${rf}${box}${rope}<g opacity=".9">${limbs}<circle cx="${p[0][0]}" cy="${p[0][1]}" r="13" fill="var(--hl)"/></g></svg>`;
+}
+const EXR=[
+["Footwork","FOOT-werk","脚踩踏板（Footwork）","仰卧，双脚踩在 footbar 上，把 carriage 推出去再控制回来。","Push the carriage out and resist it back in.","fw","仰卧在 carriage 上，头靠头枕、肩靠肩托，双脚放在 footbar 上，伸直髋和膝把 carriage 推出去，再慢慢屈膝回来。动作在矢状面，是闭链 (closed kinetic chain) 动作，主要练股四头肌、臀大肌、腘绳肌和小腿。保持骨盆中立、膝盖对着第二脚趾。常见脚位：脚趾 (toes)、脚跟 (heels)、外开小 V (Pilates V)。"],
+["Running","RUN-ing","原地跑步（Running）","仰卧，双脚踩 footbar，腿伸直后左右交替放下脚跟。","Lower one heel under the bar, then the other.","fw","在 Footwork 的伸直位置，两脚轮流把脚跟往 footbar 下面放（踝背屈），另一只脚踮起（跖屈），像原地跑步。主要练小腿（腓肠肌、比目鱼肌）和踝的控制，骨盆保持不晃。"],
+["Hundred","HUN-dred","百次拍击（Hundred）","仰卧卷起上身，双臂上下小幅拍动，配合 5 次吸、5 次呼。","Pump the arms: inhale for five, exhale for five.","hun","仰卧，头和肩卷离 carriage（先点头），双腿桌面位或伸直，手握绳子，双臂在身体两侧上下小幅拍动，5 拍吸气、5 拍呼气，共 100 下。主要练腹肌（腹直肌、腹横肌）和呼吸控制。腿越低越难，保持不住就用印刻位 (imprint)。"],
+["Bottom lift","BOT-um LIFT","臀桥（Bottom lift / Bridging）","仰卧，脚踩 footbar，一节一节把脊柱卷起、抬高臀部。","Articulate the spine up one vertebra at a time.","bridge","仰卧，双脚踩 footbar，从尾骨开始一节一节把脊柱卷离 carriage，抬起骨盆到髋伸直，再一节一节放下。主要练臀大肌、腘绳肌和脊柱的逐节活动 (articulation)。可以在上面加推 carriage 的动作，增加难度。"],
+["Frog","FROG","青蛙腿（Feet in straps: Frog）","仰卧，双脚套在绳带里，屈膝外开，再把腿斜向伸直。","Heels together, knees open, then extend the legs.","st","仰卧，双脚套在绳带里，脚跟并拢、膝盖打开（髋外旋、外展），伸直腿推向斜上方再收回。脚没有踩在固定物体上，所以是开链 (open kinetic chain)。主要练内收肌、腘绳肌和臀肌，同时要保持骨盆稳定。"],
+["Leg circles","LEG SUR-kulz","腿画圈（Feet in straps: Leg circles）","仰卧，双脚在绳带里，双腿一起在空中画圈。","Circle the legs, keeping the pelvis still.","st","仰卧，双脚套在绳带里，双腿伸直一起画圈：分开、往下、并拢、往上。这是髋关节的环转 (circumduction)，同时经过屈伸和内收外展。重点是腿在动、骨盆不动。"],
+["Supine arm work","SOO-pine ARM werk","仰卧手臂（Arms in straps）","仰卧，双手拉绳子，把手臂从上往下压到身体两侧。","Press the arms down to the sides of the body.","arms","仰卧，双腿桌面位，双手握绳子，从指向天花板的位置把手臂往下压到身体两侧（肩伸展），再控制回去。主要练背阔肌、三头肌后侧和肩胛稳定。肋骨不要外翻，肩不要耸。"],
+["Elephant","EL-uh-funt","大象（Elephant）","站在 carriage 上，手扶 footbar，臀部高高翘起，把 carriage 推出去再收回。","Keep the hips high and move the carriage with the legs.","ele","双脚站在 carriage 上、脚跟靠着肩托，双手扶 footbar，身体像倒 V 字（臀部最高）。用腿把 carriage 往后推出去、再收回来，上身保持不动。大腿后侧（腘绳肌）会有拉伸，同时腹肌和肩胛要稳定。"],
+["Long stretch","LONG STRECH","长伸展（Long stretch）","平板支撑姿势，手扶 footbar，脚踩肩托，身体整块往后推再拉回。","Hold a long plank as the carriage moves.","ls","手握 footbar、脚抵着肩托，身体呈一条直线的平板支撑 (plank)。肩关节屈伸，把整条身体往后推、再拉回来。主要练核心稳定、肩胛稳定和肩部力量，这是一个推 (push) 的动作模式。腰不要塌、臀不要翘。"],
+["Knee stretch","NEE STRECH","跪姿伸展（Knee stretch）","跪在 carriage 上，手扶 footbar，用腿把 carriage 推出去再收回。","Keep the back still and move from the hips.","kneel","双膝跪在 carriage 上、脚抵着肩托，双手扶 footbar。用髋关节伸展把 carriage 推出去，再屈髋收回来，背部（圆背、平背或拱背）保持不动。主要练腹肌、臀肌和躯干稳定。"],
+["Stomach massage","STUM-uk muh-SAHZH","坐姿脚踩（Stomach massage）","坐在 carriage 前端，双脚踩 footbar，像坐着做 Footwork。","Sit tall or rounded and push the carriage out.","sit","坐在 carriage 靠 footbar 的一端，双脚踩 footbar，手扶身后或肩托，用腿把 carriage 推出去再收回。脊柱可以圆背（屈曲）或坐直，主要练腹肌对脊柱位置的控制和腿部力量。"],
+["Pulling straps","PUL-ing STRAPS","俯卧拉绳（Pulling straps）","趴在长箱上，双手拉绳子，手臂往后拉、胸口抬起。","Pull the straps back and lift the chest.","box_prone","俯卧在长箱 (long box) 上，双手握绳子，把直臂从前往后拉到身体两侧（肩伸展），同时轻轻抬起胸口（胸椎伸展）。主要练背阔肌、背部伸肌（竖脊肌）和肩胛后缩，这是一个拉 (pull) 的动作模式。"],
+["Short box: round back","SHORT BOKS ROWND BAK","短箱：圆背（Short box: round back）","坐在箱子上，脚勾住脚带，骨盆后倾、圆背往后倒再回来。","Curl back and return, keeping the C-curve.","box_sit","坐在横放的箱子上，脚勾住脚带 (foot strap)，双手交叉在胸前。骨盆后倾，脊柱圆成 C 形，往后倒再卷回来。主要练腹肌（腹直肌、腹斜肌）对脊柱屈曲的控制，在矢状面。"],
+["Short box: side over","SHORT BOKS SIDE OH-ver","短箱：侧弯（Short box: side over）","侧坐在箱子上，脚勾住脚带，身体向侧面弯下去再回来。","Bend to the side and lift back up.","box_sit","侧坐在箱子上，双脚固定，身体往侧面弯下去（侧屈）再抬回来。动作在冠状面，主要练腹斜肌和腰方肌。肩膀和骨盆保持在同一个平面，不要往前倒。"],
+["Short box: twist","SHORT BOKS TWIST","短箱：转体（Short box: twist）","坐在箱子上，脚勾住脚带，坐直后转动上身。","Rotate the ribs, keep the pelvis still.","box_sit","坐在箱子上，脊柱坐直，骨盆不动，上身向一侧旋转再回来（也可以加上往后倾）。动作在水平面，主要练腹内斜肌、腹外斜肌。转的是胸廓，不是骨盆。"],
+["Kneeling arm work","NEE-ling ARM werk","跪姿手臂","跪在 carriage 上，双手拉绳子做手臂动作，躯干保持不动。","Keep the torso still while the arms move.","kneel_up","跪在 carriage 上，躯干直立，双手握绳子做各种手臂动作（比如胸前拉、侧拉）。底面很窄又会移动，所以非常考验核心和骨盆的稳定，同时练肩部和肩胛控制。"],
+["Mermaid","MUR-mayd","美人鱼（Mermaid）","侧坐在 carriage 上，一手扶 footbar，推出去做侧弯伸展。","Reach long and side bend over the bar.","mermaid","侧坐在 carriage 上，一只手扶着 footbar，另一只手举过头，把 carriage 推出去，身体向侧面弯曲伸展，再回来。动作在冠状面，可以拉伸背阔肌和腰侧（腰方肌、腹斜肌）。"],
+["Side splits","SIDE SPLITS","侧劈腿（Side splits）","站在机器上，一脚在平台、一脚在 carriage，双腿向两侧打开再并拢。","Open and close the legs, keeping the pelvis level.","split","侧身站在机器上，一只脚踩在固定平台上，另一只脚踩在 carriage 上，双腿向两侧打开（外展）再并拢（内收）。动作在冠状面，主要练内收肌和臀中肌，以及站立平衡。"]
+];
+const EXR_ED={
+"Footwork":"Lying supine with the feet on the footbar, extending the hips and knees to push the carriage out.",
+"Running":"Feet on the footbar with straight legs, lowering one heel at a time.",
+"Hundred":"A supine curl-up with small arm pumps, breathing in for five counts and out for five.",
+"Bottom lift":"Lying supine with the feet on the bar, rolling the spine up to lift the pelvis.",
+"Frog":"Feet in the straps, heels together and knees open, extending the legs diagonally.",
+"Leg circles":"Feet in the straps, drawing circles with straight legs while the pelvis stays still.",
+"Supine arm work":"Lying supine and pressing the arms down to the sides against the straps.",
+"Elephant":"Standing on the carriage with hands on the bar and hips high, moving the carriage with the legs.",
+"Long stretch":"A plank with hands on the footbar, moving the whole body back and forth.",
+"Knee stretch":"Kneeling on the carriage with hands on the bar, pushing the carriage away with the legs.",
+"Stomach massage":"Sitting at the front of the carriage with the feet on the bar, pushing the carriage out.",
+"Pulling straps":"Lying prone on the long box and pulling the straps back while lifting the chest.",
+"Short box: round back":"Sitting on the box with the feet secured, curling back in a C-curve and returning.",
+"Short box: side over":"Sitting sideways on the box and bending to the side.",
+"Short box: twist":"Sitting tall on the box and rotating the upper body.",
+"Kneeling arm work":"Kneeling upright on the carriage and moving the arms with the straps.",
+"Mermaid":"Side sitting on the carriage with one hand on the bar, pushing out into a side bend.",
+"Side splits":"Standing with one foot on the platform and one on the carriage, opening and closing the legs."
+};
+EXR.forEach(([e,s,z,d,x,k,xd])=>{D.push(T("ex",e,s,z.replace(/（[A-Za-z][^）]*）$/,""),d,x,{ic:"pose:"+k}));XD[e]=xd;ED[e]=EXR_ED[e];});
+// everyday movements for the three planes
+XD["Sagittal plane"]+=" 生活例子：走路、跑步、深蹲、点头、前滚翻、Footwork。";
+XD["Frontal plane"]+=" 生活例子：侧手翻 (cartwheel)、开合跳 (jumping jacks)、侧弯、侧抬腿、Side splits。";
+XD["Transverse plane"]+=" 生活例子：转头说\"不\"、打高尔夫挥杆、扭腰转身、Short box twist。";
 // keep foundations and STOTT first
 D.sort((x,y)=>CATS.findIndex(c=>c[0]===x.c)-CATS.findIndex(c=>c[0]===y.c));
 // storage + spaced repetition (box 0–5; a term is mastered at box 3 = right on 3 separate days)
@@ -1227,7 +1369,7 @@ function mask(s,t){
     const stem=w.slice(0,Math.max(4,w.length-3));out=out.replace(new RegExp("\\b"+rx(stem)+"\\w*","gi"),"____")}
   return out;
 }
-const hasArt=t=>!!(t&&t.a&&(t.a.r||t.a.p||t.a.a||t.a.dot||t.a.ic||t.a.lv!==undefined));
+const hasArt=t=>!!(t&&t.a&&(t.a.r||t.a.p||t.a.a||t.a.dot||t.a.ic||t.a.lie||t.a.mid||t.a.rot||t.a.lv!==undefined));
 const figKey=t=>JSON.stringify(Object.assign({},t.a||{},{lab:0}));
 function oiaBox(t,open){
   const m=MO[t.e];if(!m)return"";
@@ -1423,11 +1565,91 @@ SQE.push(
 ["Which small prop can a client squeeze or press for extra feedback?"]
 );
 
+// ---- v4 scenario questions: anatomy course Section 1 ----
+SQ.push(
+["pos","Anterior","Ventral（腹侧）和哪个方位术语意思一样？",["Anterior","Posterior","Superior","Medial"],"Ventral = anterior = 身体的前面。腹肌就在 ventral / anterior 一侧。"],
+["pos","Posterior","描述整个身体时，dorsal（背侧）和哪个术语意思一样？",["Posterior","Anterior","Inferior","Lateral"],"Dorsal = posterior = 身体的后面。用在手和脚上时，dorsal 指手背和脚背。"],
+["pos","Superior","Cranial 或 cephalic（朝向头）和哪个术语意思一样？",["Superior","Inferior","Proximal","Anterior"],"Cranial / cephalic / rostral 都是朝向头的方向，等于 superior。"],
+["pos","Inferior","Caudal（朝向尾部）和哪个术语意思一样？",["Inferior","Superior","Distal","Posterior"],"Caudal 来自拉丁语\"尾巴\"，指远离头、朝脚的方向，等于 inferior。"],
+["pos","Proximal","在四肢上，central（靠近中心）和哪个术语意思一样？",["Proximal","Distal","Medial","Deep"],"Proximal = central：更靠近肢体和躯干相连的起点。"],
+["pos","Distal","在四肢上，peripheral（外周）和哪个术语意思一样？",["Distal","Proximal","Lateral","Superficial"],"Distal = peripheral：离肢体的起点更远。"],
+["pos","Deep","Internal（内部）和哪个术语意思一样？",["Deep","Superficial","Medial","Posterior"],"Deep = internal：离身体表面更远。"],
+["pos","Superficial","External（外部）和哪个术语意思一样？",["Superficial","Deep","Lateral","Anterior"],"Superficial = external：更靠近身体表面。"],
+["plane","Frontal plane","Coronal plane 是哪个平面的另一个名字？",["Frontal plane","Sagittal plane","Transverse plane","Longitudinal axis"],"Coronal = frontal，把身体分成前、后两半。"],
+["pos","Side lying","学员躺下，身体的左侧或右侧贴着垫子，两腿叠在一起。这个体位叫？",["Side lying","Supine","Prone","Bilateral"],"Supine 脸朝上，prone 脸朝下，side lying 侧身躺。"],
+["pos","Intermediate","锁骨在胸骨（内侧）和肩膀（外侧）之间。描述这种\"在两者之间\"的位置用？",["Intermediate","Medial","Lateral","Bilateral"],"Intermediate = 在两个结构之间。"],
+["pos","Plantar","Footwork 时脚底踩在 footbar 上。脚底这一面叫？",["Plantar","Palmar","Dorsal","Lateral"],"脚底 = plantar；手掌 = palmar；手背、脚背 = dorsal。"],
+["pos","Palmar","做 Elephant 时手掌压在 footbar 上。手掌这一面叫？",["Palmar","Plantar","Dorsal","Posterior"],"手掌（抓东西的那一面）= palmar。"],
+["pos","Dorsal","脚背（系鞋带的那一面）叫做脚的哪一面？",["Dorsal","Plantar","Palmar","Inferior"],"脚背 = dorsal，脚底 = plantar。勾脚 (dorsiflexion) 就是让脚背靠近小腿。"],
+["pos","Midline","把身体分成左右两半、从头顶通到两脚之间的那条假想竖线叫？",["Midline","Mediolateral axis","Transverse plane","Lateral"],"Medial = 朝向中线，lateral = 离开中线。"],
+["pos","Distal","判断：胫骨 tibia (shin bone) 和股骨 femur (thigh bone) 的位置关系，哪句是对的？",["The tibia is distal to the femur","The tibia is proximal to the femur","The femur is distal to the tibia","The femur is lateral to the tibia"],"沿着下肢从髋往下：股骨在上、靠近起点 (proximal)，胫骨在下、离起点更远 (distal)。"],
+["pos","Anatomical position","下面哪一项不是解剖学姿势的要点？",["手掌朝向身体","身体站直、脸朝前","双腿平行","双臂垂在身体两侧"],"解剖学姿势里手掌朝前，大拇指在外侧。"]
+);
+SQE.push(
+["Which directional term means the same as ventral?"],
+["When describing the whole body, which term means the same as dorsal?"],
+["Which term means the same as cranial or cephalic?"],
+["Which term means the same as caudal?"],
+["On a limb, which term means the same as central?"],
+["On a limb, which term means the same as peripheral?"],
+["Which term means the same as internal?"],
+["Which term means the same as external?"],
+["The coronal plane is another name for which plane?"],
+["A client lies on the right or left side with the legs stacked. What is this position called?"],
+["The clavicle lies between the sternum (medial) and the shoulder (lateral). Which term describes a position between two structures?"],
+["In Footwork the soles press the footbar. What is the sole surface called?"],
+["In Elephant the palms press the footbar. What is the palm surface called?"],
+["The top of the foot, where the laces go, is which surface?"],
+["What is the imaginary vertical line that divides the body into left and right halves?"],
+["Which statement about the tibia (shin bone) and the femur (thigh bone) is correct?"],
+["Which of these is NOT part of the anatomical position?",["Palms face the body","Standing upright, facing forward","Legs parallel","Arms hang at either side"]]
+);
+
+// ---- v4 scenario questions: planes in daily life + Reformer exercises ----
+SQ.push(
+["plane","Frontal plane","侧手翻 (cartwheel) 主要在哪个平面完成？",["Frontal plane","Sagittal plane","Transverse plane","Longitudinal axis"],"侧手翻是身体往侧面翻转，在冠状面 (frontal / coronal plane) 完成，不是矢状面。"],
+["plane","Frontal plane","开合跳 (jumping jacks) 时手臂和腿向两侧打开、并拢，主要在哪个平面？",["Frontal plane","Sagittal plane","Transverse plane","Mediolateral axis"],"外展和内收都在冠状面。"],
+["plane","Sagittal plane","走路、跑步时腿前后摆动，主要在哪个平面？",["Sagittal plane","Frontal plane","Transverse plane","Anteroposterior axis"],"屈和伸在矢状面。"],
+["plane","Transverse plane","打高尔夫挥杆或转头说\"不\"，主要在哪个平面？",["Transverse plane","Sagittal plane","Frontal plane","Mediolateral axis"],"旋转在水平面，绕垂直轴转。"],
+["plane","Sagittal plane","前滚翻 (forward roll) 主要在哪个平面？",["Sagittal plane","Frontal plane","Transverse plane","Longitudinal axis"],"往前翻滚是脊柱屈曲，在矢状面。"],
+["ex","Footwork","仰卧、双脚踩在 footbar 上把 carriage 推出去，这个动作叫？",["Footwork","Elephant","Long stretch","Knee stretch"],"Footwork 是 Reformer 最基础的热身动作，在矢状面。"],
+["ex","Side splits","Side splits（一脚在平台、一脚在 carriage，双腿开合）主要在哪个平面？",["Frontal plane","Sagittal plane","Transverse plane","Longitudinal axis"],"双腿外展、内收，在冠状面。"],
+["ex","Mermaid","Mermaid（侧坐推 carriage 侧弯）主要是哪种脊柱动作？",["Lateral flexion","Rotation","Extension","Circumduction"],"侧弯 = lateral flexion，在冠状面。"],
+["ex","Short box: twist","Short box twist 主要练哪块肌肉？",["External oblique","Gluteus medius","Triceps brachii","Gastrocnemius"],"转体靠腹内斜肌和腹外斜肌。"],
+["ex","Pulling straps","俯卧在长箱上拉绳子 (Pulling straps)，主要练哪块肌肉？",["Latissimus dorsi","Quadriceps","Rectus abdominis","Adductors"],"把手臂往后拉是肩伸展，主要靠背阔肌，属于拉 (pull) 的模式。"],
+["ex","Elephant","做 Elephant 时，大腿后侧有拉伸感。被拉伸的是？",["Hamstrings","Quadriceps","Adductors","Gluteus medius"],"臀部高翘、腿伸直时，腘绳肌被拉长。"],
+["ex","Frog","Frog（双脚套在绳带里伸腿）属于开链还是闭链？",["Open kinetic chain","Closed kinetic chain","Bilateral","Ipsilateral"],"脚在绳带里、没有踩在固定物体上，所以是开链。"],
+["ex","Footwork","Footwork 时脚踩在固定的 footbar 上推动身体，属于？",["Closed kinetic chain","Open kinetic chain","Unilateral","Contralateral"],"脚固定、身体移动 = 闭链。"],
+["ex","Leg circles","Leg circles 中髋关节做的动作叫？",["Circumduction","Rotation","Lateral flexion","Dorsiflexion"],"画圈 = 环转 (circumduction)，包括屈伸和内收外展。"],
+["ex","Long stretch","Long stretch 的身体姿势像哪个常见练习？",["平板支撑 (plank)","深蹲 (squat)","仰卧起坐 (sit-up)","弓步 (lunge)"],"全身成一直线的平板支撑，考验核心和肩胛稳定。"],
+["ex","Hundred","Hundred 中手臂拍动时的呼吸节奏是？",["5 拍吸气，5 拍呼气","一直憋气","1 拍吸气，1 拍呼气","只用嘴呼吸"],"5 吸 5 呼，共 100 下。"],
+["ex","Running","Running 中两脚轮流把脚跟放到 footbar 下方，这时下放的那只踝在做？",["Dorsiflexion","Circumduction","Abduction","Lateral flexion"],"脚跟往下、脚背靠近小腿 = 背屈。"]
+);
+SQE.push(
+["In which plane is a cartwheel performed?"],
+["Jumping jacks open and close the arms and legs to the sides. Which plane is this?"],
+["When walking or running the legs swing forward and back. Which plane is this?"],
+["A golf swing or shaking the head “no” happens mainly in which plane?"],
+["A forward roll happens mainly in which plane?"],
+["Lying supine with the feet on the footbar and pushing the carriage out: what is this exercise?"],
+["Side splits (one foot on the platform, one on the carriage, opening and closing the legs) happen mainly in which plane?"],
+["Mermaid (side sitting and pushing the carriage into a side bend) is mainly which spinal movement?"],
+["Which muscle mainly works in the short box twist?"],
+["Lying prone on the long box and pulling the straps (Pulling straps) mainly works which muscle?"],
+["In Elephant, the back of the thigh feels a stretch. Which muscle is lengthened?"],
+["Is Frog (feet in the straps, extending the legs) an open or a closed kinetic chain exercise?"],
+["In Footwork the feet push against the fixed footbar. This is…"],
+["In Leg circles, what movement does the hip joint make?"],
+["The body position in Long stretch is most like which exercise?",["A plank","A squat","A sit-up","A lunge"]],
+["What is the breath pattern for the arm pumps in the Hundred?",["Inhale for five counts, exhale for five","Hold the breath","Inhale for one, exhale for one","Breathe only through the mouth"]],
+["In Running, one heel lowers under the footbar. What is that ankle doing?"]
+);
+
 // ---------- question makers ----------
 const DT=e=>D.find(x=>x.e===e);
 const zhOf=o=>{const t=DT(o);return t?t.z:""};
 function distract(t,key,n,img){
-  const fk=img?figKey(t):null,ok=x=>x!==t&&!(img&&figKey(x)===fk);
+  const fk=img?figKey(t):null,ok=x=>x!==t&&SYN[t.e]!==x.e&&!(img&&figKey(x)===fk);
   const same=shuffle(D.filter(x=>ok(x)&&x.c===t.c)),rest=shuffle(D.filter(x=>ok(x)&&x.c!==t.c));
   const out=[],k=key(t);for(const x of [...same,...rest]){const v=key(x);if(v&&v!==k&&!out.includes(v))out.push(v);if(out.length===n)break}return out;
 }
@@ -1446,7 +1668,7 @@ function termQ(t,lang,force){
     const o=shuffle([t.z,...distract(t,x=>x.z,3)]);return{t,kind:"术语 → 中文",ask:`<span lang="en">${esc(t.e)}</span> 是什么意思？`,opts:o,ans:o.indexOf(t.z)};
   }
   if(k==="mean"){
-    const ts=[t,...shuffle(D.filter(x=>x!==t&&ED[x.e]&&x.c===t.c)).slice(0,3)];
+    const ts=[t,...shuffle(D.filter(x=>x!==t&&ED[x.e]&&x.c===t.c&&SYN[t.e]!==x.e)).slice(0,3)];
     if(ts.length<4)ts.push(...shuffle(D.filter(x=>!ts.includes(x)&&ED[x.e])).slice(0,4-ts.length));
     const o=shuffle(ts);return{t,kind:"Meaning",ask:`What does <b lang="en">${esc(t.e)}</b> mean?`,hint:`「${t.e}」是什么意思？（${t.z}）`,opts:o.map(x=>mask(ED[x.e],x)),glo:o.map(x=>x.z),ans:o.indexOf(t)};
   }
