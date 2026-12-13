@@ -621,15 +621,6 @@ function figure(a){
   if(a.rot)return`<svg viewBox="-30 -30 460 300" role="img" aria-label="lying figure">${AR}<g transform="translate(420 40) rotate(90)">${body}</g><line x1="-10" y1="252" x2="430" y2="252" stroke="var(--skin2)" stroke-width="6" stroke-linecap="round"/></svg>`;
   return`<svg viewBox="0 0 200 430" role="img" aria-label="${back?"back":"front"} view">${AR}${body}${lab}</svg>`;
 }
-function plane3d(k){
-  const P=(x,y,z)=>[(30+.85*x+.45*z).toFixed(1),(.18*x+y-.2*z).toFixed(1)].join(",");
-  const poly=(pts,op)=>'<polygon points="'+pts.map(p=>P(...p)).join(" ")+'" fill="#5aa7e8" fill-opacity="'+(op||.45)+'" stroke="#3c7cff" stroke-width="1.6" stroke-linejoin="round"/>';
-  // the part of the plane behind the body is drawn first, the part in front after it
-  const back={s:poly([[100,-4,-70],[100,-4,0],[100,410,0],[100,410,-70]],.6),f:poly([[-6,-8,0],[206,-8,0],[206,414,0],[-6,414,0]],.6),t:poly([[-10,176,-75],[210,176,-75],[210,176,0],[-10,176,0]],.6)}[k];
-  const front={s:poly([[100,-4,0],[100,-4,70],[100,410,70],[100,410,0]]),f:"",t:poly([[-10,176,0],[210,176,0],[210,176,75],[-10,176,75]])}[k];
-  const txt={s:"切成 左 | 右 两半",f:"切成 前 | 后 两半",t:"切成 上 | 下 两半"}[k];
-  return '<svg viewBox="-10 -24 250 500" role="img" aria-label="plane">'+back+'<g transform="matrix(.85 .18 0 1 30 0)">'+toon(false)+'</g>'+front+'<text x="115" y="470" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">'+txt+'</text></svg>';
-}
 function lever(n){
   const pos={1:["E","F","L"],2:["F","L","E"],3:["F","E","L"]}[n]||["","F",""];
   const xs=[50,150,250];
@@ -1303,7 +1294,69 @@ const PYRE=new RegExp("["+Object.keys(PY).join("")+"]","g");
 function zr(s){return esc(s).replace(PYRE,c=>`<ruby>${c}<rt>${PY[c]}</rt></ruby>`)}
 // annotate only the first time each character appears (longer explanations)
 function zr1(s){const seen=new Set();return esc(s).replace(PYRE,c=>{if(seen.has(c))return c;seen.add(c);return`<ruby>${c}<rt>${PY[c]}</rt></ruby>`})}
-function toon(back){
+// ---- 3D cartoon figure: rounded, shaded body parts placed in 3D and projected ----
+// model units match the flat figure: x = screen right in front view, y = up from the floor, z = towards the front
+const TSK=["#fde6d4","#f2c9a8","#d29a76"],TCL=["#e6aba4","#c9837c","#9e5953"],THR=["#b07a55","#8b5a3c","#5a3622"],TOL="#5b4033";
+function tmodel(){
+  const g=[],L=(s)=>[
+    [[s*17,6,-3],[s*19,5,16],6,5,TSK],[[s*17,16,0],[s*18,84,1],7.5,11,TSK],[[s*18,84,1],[s*19,140,1],11.5,15,TSK],[[s*19,138,1],[s*20,176,0],15.5,18,TCL]],
+  A=(s)=>[[[s*41,302,0],[s*48,248,-1],11,8.6,TSK],[[s*48,248,-1],[s*51,188,3],8.2,6.2,TSK],[[s*51,188,3],[s*52,166,5],6.6,6,TSK],[[s*53,182,6],[s*57,172,9],2.6,2.4,TSK]];
+  g.push(L(-1),L(1),A(-1),A(1));
+  g.push([[[0,168,0],[0,200,0],[34,20],[32,19],TCL,"e"],[[0,200,0],[0,236,1],[30,18],[31,18],TSK,"e"],[[0,236,1],[0,284,1],[34,20],[38,21],TCL,"e"],
+    [[0,284,0],[0,301,-1],[37,19],[33,17],TSK,"e"],[[-33,299,-1],[-38,302,-1],13,12,TSK],[[33,299,-1],[38,302,-1],13,12,TSK],[[0,298,-1],[0,328,0],8.5,8.5,TSK]]);
+  g.push([[[0,350,-6],[0,368,-4],22,22,THR],[[0,350,2],[0,366,1],19.5,19.5,TSK],[[-16,336,-1],[-17,358,0],6,7,THR],[[16,336,-1],[17,358,0],6,7,THR],[[-9,372,7],[9,372,7],8,8,THR],[[0,356,-20],[0,326,-24],7,5,THR]]);
+  return g;
+}
+let TGID=0;
+function trender(th,ph,ox,oy){
+  const c=Math.cos(th),s=Math.sin(th),cp=Math.cos(ph),sp=Math.sin(ph);
+  const P=([x,y,z])=>{const x1=x*c+z*s,z1=-x*s+z*c;return{x:ox+x1,y:oy-(y*cp-z1*sp),d:z1*cp+y*sp}};
+  const f=v=>v.toFixed(1),defs=[];
+  const cap=(a,b,ra,rb)=>{const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);
+    if(l<.6)return{d:`M${f(a.x-ra)} ${f(a.y)}a${ra} ${ra} 0 1 0 ${f(2*ra)} 0a${ra} ${ra} 0 1 0 ${f(-2*ra)} 0Z`,n:[0,1]};
+    const u=[dx/l,dy/l],n=[-u[1],u[0]],pt=(p,v,r)=>`${f(p.x+v[0]*r)} ${f(p.y+v[1]*r)}`,neg=v=>[-v[0],-v[1]];
+    return{d:`M${pt(a,n,ra)}L${pt(b,n,rb)}A${rb} ${rb} 0 0 0 ${pt(b,u,rb)}A${rb} ${rb} 0 0 0 ${pt(b,neg(n),rb)}L${pt(a,neg(n),ra)}A${ra} ${ra} 0 0 0 ${pt(a,neg(u),ra)}A${ra} ${ra} 0 0 0 ${pt(a,n,ra)}Z`,n};};
+  const M=tmodel();if(c>0)M[5].pop();const groups=M.map(parts=>{
+    const ps=parts.map(([A3,B3,ra,rb,col,el])=>{const a=P(A3),b=P(B3);
+      if(el){const W=([x,y])=>Math.sqrt((x*c)**2+(y*s)**2),H=([x,y])=>Math.max(3,Math.sqrt((x*s)**2+(y*c)**2)*sp),wa=W(ra),wb=W(rb),ha=H(ra),hb=H(rb),id="tg"+(TGID++),cx=(a.x+b.x)/2,w=Math.max(wa,wb);
+        defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f(cx-w)}" y1="0" x2="${f(cx+w)}" y2="0"><stop offset="0" stop-color="${col[0]}"/><stop offset=".45" stop-color="${col[1]}"/><stop offset="1" stop-color="${col[2]}"/></linearGradient>`);
+        return{id,dep:(a.d+b.d)/2,d:`M${f(a.x-wa)} ${f(a.y)}L${f(b.x-wb)} ${f(b.y)}A${f(wb)} ${f(hb)} 0 0 1 ${f(b.x+wb)} ${f(b.y)}L${f(a.x+wa)} ${f(a.y)}A${f(wa)} ${f(ha)} 0 0 1 ${f(a.x-wa)} ${f(a.y)}Z`}}
+      const k=cap(a,b,ra,rb),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=Math.max(ra,rb);
+      let n=k.n;if(n[0]*-.6+n[1]*-.8<0)n=[-n[0],-n[1]];
+      const id="tg"+(TGID++);
+      defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f(mx+n[0]*r)}" y1="${f(my+n[1]*r)}" x2="${f(mx-n[0]*r)}" y2="${f(my-n[1]*r)}"><stop offset="0" stop-color="${col[0]}"/><stop offset=".45" stop-color="${col[1]}"/><stop offset="1" stop-color="${col[2]}"/></linearGradient>`);
+      return{d:k.d,id,dep:(a.d+b.d)/2}});
+    ps.sort((p,q)=>p.dep-q.dep);
+    const dep=ps.reduce((t,p)=>t+p.dep,0)/ps.length;
+    // outline pass first, then fills: only the outer edge of each group gets a line
+    return{dep,svg:ps.map(p=>`<path d="${p.d}" fill="${TOL}" stroke="${TOL}" stroke-width="2.8" stroke-linejoin="round"/>`).join("")+ps.map(p=>`<path d="${p.d}" fill="url(#${p.id})"/>`).join("")};
+  });
+  groups.sort((p,q)=>p.dep-q.dep);
+  // face only when it turns towards the viewer
+  const hc=P([0,358,0]);let face="";
+  const ft=(p3,fn)=>{const p=P(p3);if(p.d>hc.d+8)face+=fn(p)};
+  [-7,7].forEach(x=>{ft([x,358,19],p=>`<ellipse cx="${f(p.x)}" cy="${f(p.y)}" rx="1.8" ry="2.5" fill="${TOL}"/>`);
+    ft([x,364,18.5],p=>`<path d="M${f(p.x-3.5)} ${f(p.y+.6)}Q${f(p.x)} ${f(p.y-1.4)} ${f(p.x+3.5)} ${f(p.y+.6)}" fill="none" stroke="${TOL}" stroke-width="1.2" stroke-linecap="round"/>`);
+    ft([x*1.6,349,15],p=>`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="3.2" fill="#f0a0a0" opacity=".5"/>`);});
+  ft([0,352,21],p=>`<path d="M${f(p.x)} ${f(p.y-3)}Q${f(p.x-1.6)} ${f(p.y+1)} ${f(p.x+.8)} ${f(p.y+1.4)}" fill="none" stroke="${TOL}" stroke-width="1.1" opacity=".6"/>`);
+  ft([0,344,18],p=>`<path d="M${f(p.x-4.5)} ${f(p.y-.6)}Q${f(p.x)} ${f(p.y+2.6)} ${f(p.x+4.5)} ${f(p.y-.6)}" fill="none" stroke="${TOL}" stroke-width="1.3" stroke-linecap="round"/>`);
+  ft([0,200,22],p=>`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="1.5" fill="${TOL}" opacity=".55"/>`);
+  return{P,svg:`<defs>${defs.join("")}</defs>`+groups.map(g=>g.svg).join("")+face};
+}
+function toon(back){return trender(back?Math.PI:0,0,100,396).svg}
+function plane3d(k){
+  const th=.6,ph=.2,c=Math.cos(th),s=Math.sin(th);
+  const body=trender(th,ph,0,400),P=body.P;
+  const Q={s:[[0,-8,-80],[0,-8,80],[0,404,80],[0,404,-80]],f:[[-80,-8,0],[80,-8,0],[80,404,0],[-80,404,0]],t:[[-85,205,-80],[85,205,-80],[85,205,80],[-85,205,80]]}[k];
+  // split the plane into the half behind the body and the half in front of it
+  const side=p=>-p[0]*s+p[2]*c;
+  const clip=(pts,sgn)=>{const out=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],da=sgn*side(a),db=sgn*side(b);
+    if(da>=0)out.push(a);if((da>=0)!==(db>=0)){const t=da/(da-db);out.push(a.map((v,j)=>v+(b[j]-v)*t))}}return out};
+  const poly=(pts,op)=>pts.length<3?"":`<polygon points="${pts.map(p=>{const q=P(p);return q.x.toFixed(1)+","+q.y.toFixed(1)}).join(" ")}" fill="#5aa7e8" fill-opacity="${op}" stroke="#2f7fd6" stroke-width="1.6" stroke-linejoin="round"/>`;
+  const txt={s:"切成 左 | 右 两半",f:"切成 前 | 后 两半",t:"切成 上 | 下 两半"}[k];
+  return`<svg viewBox="-125 -12 250 480" role="img" aria-label="plane">${poly(clip(Q,-1),.75)}${body.svg}${poly(clip(Q,1),.42)}<text x="0" y="458" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">${txt}</text></svg>`;
+}
+function toonFlat(back){
   const OL="#5b4033",HR="#8b5a3c",CL="#c9837c";
   const ln=(d,o)=>`<path d="${d}" fill="none" stroke="${OL}" stroke-width="1.3" stroke-linecap="round" opacity="${o||.55}"/>`;
   const skin=`<g fill="#f5d0b5" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round">${SIDE}</g>`;
