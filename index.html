@@ -86,6 +86,7 @@ button.pill{font-size:inherit;color:var(--mute);text-decoration:underline;text-u
 .review{font-size:14px;padding-left:20px;margin:6px 0 0}.review li{margin-bottom:8px}
 .tmr{font-variant-numeric:tabular-nums}
 @media(max-width:700px){.chips{display:none}.catsel{display:block}.act{position:sticky;bottom:0;background:var(--card);padding:8px 0 6px;margin-top:8px;z-index:2;box-shadow:0 -10px 10px -10px rgba(0,0,0,.18)}.stage .fig,.stage.flipped .fig{flex:none;height:40vh;height:40svh;min-height:170px}.stage.quizm .fig,.stage.quizm.flipped .fig{height:26vh;height:26svh;min-height:110px}.tab{padding:0 14px}.stats{gap:10px}}
+ruby{ruby-position:over}rt{font-size:.55em;color:var(--mute);font-weight:400;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -616,17 +617,18 @@ function figure(a){
   const dots=(a.dot||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="3.5" fill="var(--ink)"/>`).join("");
   const spine=back?`<path d="M82 30 C82 12 118 12 118 30 C118 44 112 50 100 51 C88 50 82 44 82 30Z" fill="var(--skin2)" opacity=".75"/><line x1="100" y1="76" x2="100" y2="225" stroke="var(--skin2)" stroke-width="3"/>`:`<g fill="var(--ink)" opacity=".5"><circle cx="93" cy="32" r="1.8"/><circle cx="107" cy="32" r="1.8"/><circle cx="100" cy="176" r="1.6"/></g><path d="M95 45 Q100 48 105 45" fill="none" stroke="var(--ink)" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/>`;
   const lab=a.lab?`<text x="100" y="420" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${a.lab}</text>`:"";
-  const body=`<g fill="var(--skin)" stroke="var(--skin2)" stroke-width="1.5">${SIDE}</g>${spine}${pl}${mid}${hl}${dots}<g style="color:var(--ink)">${ar}</g>`;
+  const body=`${a.toon?toon(back):`<g fill="var(--skin)" stroke="var(--skin2)" stroke-width="1.5">${SIDE}</g>`+spine}${pl}${mid}${hl}${dots}<g style="color:var(--ink)">${ar}</g>`;
   if(a.rot)return`<svg viewBox="-30 -30 460 300" role="img" aria-label="lying figure">${AR}<g transform="translate(420 40) rotate(90)">${body}</g><line x1="-10" y1="252" x2="430" y2="252" stroke="var(--skin2)" stroke-width="6" stroke-linecap="round"/></svg>`;
   return`<svg viewBox="0 0 200 430" role="img" aria-label="${back?"back":"front"} view">${AR}${body}${lab}</svg>`;
 }
 function plane3d(k){
   const P=(x,y,z)=>[(30+.85*x+.45*z).toFixed(1),(.18*x+y-.2*z).toFixed(1)].join(",");
-  const poly=pts=>'<polygon points="'+pts.map(p=>P(...p)).join(" ")+'" fill="#3c7cff" fill-opacity=".28" stroke="#3c7cff" stroke-width="1.6" stroke-linejoin="round"/>';
-  const pl={s:poly([[100,-4,-70],[100,-4,70],[100,410,70],[100,410,-70]]),f:poly([[4,-4,0],[196,-4,0],[196,410,0],[4,410,0]]),t:poly([[-10,176,-75],[210,176,-75],[210,176,75],[-10,176,75]])}[k];
+  const poly=(pts,op)=>'<polygon points="'+pts.map(p=>P(...p)).join(" ")+'" fill="#5aa7e8" fill-opacity="'+(op||.45)+'" stroke="#3c7cff" stroke-width="1.6" stroke-linejoin="round"/>';
+  // the part of the plane behind the body is drawn first, the part in front after it
+  const back={s:poly([[100,-4,-70],[100,-4,0],[100,410,0],[100,410,-70]],.6),f:poly([[-6,-8,0],[206,-8,0],[206,414,0],[-6,414,0]],.6),t:poly([[-10,176,-75],[210,176,-75],[210,176,0],[-10,176,0]],.6)}[k];
+  const front={s:poly([[100,-4,0],[100,-4,70],[100,410,70],[100,410,0]]),f:"",t:poly([[-10,176,0],[210,176,0],[210,176,75],[-10,176,75]])}[k];
   const txt={s:"切成 左 | 右 两半",f:"切成 前 | 后 两半",t:"切成 上 | 下 两半"}[k];
-  const face='<g fill="var(--ink)" opacity=".5"><circle cx="93" cy="32" r="1.8"/><circle cx="107" cy="32" r="1.8"/><circle cx="100" cy="176" r="1.6"/></g>';
-  return '<svg viewBox="-10 -24 250 500" role="img" aria-label="plane">'+'<g transform="matrix(.85 .18 0 1 30 0)"><g fill="var(--skin)" stroke="var(--skin2)" stroke-width="1.5">'+SIDE+'</g>'+face+'</g>'+pl+'<text x="115" y="470" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">'+txt+'</text></svg>';
+  return '<svg viewBox="-10 -24 250 500" role="img" aria-label="plane">'+back+'<g transform="matrix(.85 .18 0 1 30 0)">'+toon(false)+'</g>'+front+'<text x="115" y="470" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">'+txt+'</text></svg>';
 }
 function lever(n){
   const pos={1:["E","F","L"],2:["F","L","E"],3:["F","E","L"]}[n]||["","F",""];
@@ -1294,6 +1296,30 @@ EXR.forEach(([e,s,z,d,x,k,xd])=>{D.push(T("ex",e,s,z.replace(/（[A-Za-z][^）]*
 XD["Sagittal plane"]+=" 生活例子：走路、跑步、深蹲、点头、前滚翻、Footwork。";
 XD["Frontal plane"]+=" 生活例子：侧手翻 (cartwheel)、开合跳 (jumping jacks)、侧弯、侧抬腿、Side splits。";
 XD["Transverse plane"]+=" 生活例子：转头说\"不\"、打高尔夫挥杆、扭腰转身、Short box twist。";
+// ---- v5: pinyin for uncommon characters + cartoon figure for position / plane cards ----
+const PY={矢:"shǐ",冠:"guān",额:"é",跖:"zhí",绷:"bēng",胛:"jiǎ",桡:"ráo",腱:"jiàn",韧:"rèn",膜:"mó",囊:"náng",拮:"jié",戌:"xū",铰:"jiǎo",鞍:"ān",椭:"tuǒ",盂:"yú",肱:"gōng",椎:"zhuī",肋:"lèi",骶:"dǐ",髂:"qià",髋:"kuān",胫:"jìng",踝:"huái",廓:"kuò",脊:"jǐ",颅:"lú",钳:"qián",蹲:"dūn",臀:"tún",劈:"pǐ",棘:"jí",耻:"chǐ",冈:"gāng",喙:"huì",嵴:"jí",髌:"bìn",髁:"kē",凸:"tū",驼:"tuó",腓:"féi",寰:"huán",枢:"shū",臼:"jiù",腕:"wàn",跗:"fū",籽:"zǐ",膈:"gé",枕:"zhěn",锯:"jù",腘:"guó",阔:"kuò",缝:"féng",菱:"líng",俯:"fǔ",屈:"qū",纤:"xiān",窝:"wō",迹:"jì",筋:"jīn",膝:"xī",枫:"fēng",杠:"gàng"};
+const PYRE=new RegExp("["+Object.keys(PY).join("")+"]","g");
+// annotate every uncommon character (short Chinese names, options)
+function zr(s){return esc(s).replace(PYRE,c=>`<ruby>${c}<rt>${PY[c]}</rt></ruby>`)}
+// annotate only the first time each character appears (longer explanations)
+function zr1(s){const seen=new Set();return esc(s).replace(PYRE,c=>{if(seen.has(c))return c;seen.add(c);return`<ruby>${c}<rt>${PY[c]}</rt></ruby>`})}
+function toon(back){
+  const OL="#5b4033",HR="#8b5a3c",CL="#c9837c";
+  const ln=(d,o)=>`<path d="${d}" fill="none" stroke="${OL}" stroke-width="1.3" stroke-linecap="round" opacity="${o||.55}"/>`;
+  const skin=`<g fill="#f5d0b5" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round">${SIDE}</g>`;
+  const shorts=`<path d="M65 204 Q100 212 135 204 C137 220 138 240 138 262 L103 266 Q100 250 97 266 L62 262 C62 240 63 220 65 204Z" fill="${CL}" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  const knees=ln("M75 316 Q82 320 89 316",.45)+ln("M111 316 Q118 320 125 316",.45);
+  if(back){
+    return skin+`<path d="M63 112 Q100 120 137 112 L137 130 Q100 140 63 130Z" fill="${CL}" stroke="${OL}" stroke-width="1.6"/>`+ln("M80 80 L84 113",.9)+ln("M120 80 L116 113",.9)+ln("M100 134 L100 202",.35)+shorts+ln("M100 214 L100 250",.4)+knees
+      +`<path d="M80 36 C78 10 122 10 120 36 C121 50 116 58 100 60 C84 58 79 50 80 36Z" fill="${HR}" stroke="${OL}" stroke-width="1.4"/><path d="M96 56 C92 70 94 84 100 92 C106 84 108 70 104 56Z" fill="${HR}" stroke="${OL}" stroke-width="1.4"/>`;
+  }
+  return skin+`<path d="M64 86 C72 80 84 82 90 92 Q100 102 110 92 C116 82 128 80 136 86 C140 98 140 114 137 130 Q100 140 63 130 C60 114 60 98 64 86Z" fill="${CL}" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>`+shorts+knees
+    +ln("M86 80 Q92 83 98 81")+ln("M102 81 Q108 83 114 80")+`<circle cx="100" cy="178" r="1.5" fill="${OL}" opacity=".6"/>`
+    +`<path d="M80 38 C76 8 124 8 120 38 C122 50 124 62 118 68 C114 60 114 46 112 34 C104 26 96 26 88 34 C86 46 86 60 82 68 C76 62 78 50 80 38Z" fill="${HR}" stroke="${OL}" stroke-width="1.4"/>`
+    +ln("M89 27 Q93 25 97 27",.8)+ln("M103 27 Q107 25 111 27",.8)+`<ellipse cx="93" cy="32" rx="1.6" ry="2.2" fill="${OL}"/><ellipse cx="107" cy="32" rx="1.6" ry="2.2" fill="${OL}"/>`
+    +ln("M100 34 Q98 40 101 41",.6)+ln("M95 46 Q100 49 105 46",.8)+`<circle cx="88" cy="40" r="3" fill="#f0a8a0" opacity=".55"/><circle cx="112" cy="40" r="3" fill="#f0a8a0" opacity=".55"/>`;
+}
+D.forEach(t=>{if((t.c==="pos"||t.c==="plane")&&t.a&&t.a.lv===undefined&&!t.a.ic&&!t.a.lie&&!t.a.p)t.a.toon=1});
 // keep foundations and STOTT first
 D.sort((x,y)=>CATS.findIndex(c=>c[0]===x.c)-CATS.findIndex(c=>c[0]===y.c));
 // storage + spaced repetition (box 0–5; a term is mastered at box 3 = right on 3 separate days)
@@ -1391,7 +1417,7 @@ function learn(){
   stage.innerHTML=`<div class="fig">${figure(t.a)}</div><div>
    <div class="cat">${catName(t.c)} · ${pos}${mastered(t)?" · 已掌握":""}</div>
    <div class="term">${esc(t.e)}</div><div class="syl">${esc(t.s)} <button class="icon" data-say="en" aria-label="英文发音">${SPK}</button></div>
-   <div class="reveal ${flip?"":"hidden"}"><div class="zh">${esc(t.z)}</div><p class="def">${esc(XD[t.e]||t.d)}</p>${ED[t.e]?`<p class="ex en" lang="en"><b>EN</b> ${esc(ED[t.e])}</p>`:""}${FC[t.e]||!t.x?"":`<p class="ex">e.g. ${esc(t.x)}</p>`}${oiaBox(t)}${extra(t)}</div>
+   <div class="reveal ${flip?"":"hidden"}"><div class="zh">${zr(t.z)}</div><p class="def">${zr1(XD[t.e]||t.d)}</p>${ED[t.e]?`<p class="ex en" lang="en"><b>EN</b> ${esc(ED[t.e])}</p>`:""}${FC[t.e]||!t.x?"":`<p class="ex">e.g. ${esc(t.x)}</p>`}${oiaBox(t)}${extra(t)}</div>
    <div class="row act">${flip?`<button class="btn" data-act="again">还不会</button><button class="btn good" data-act="know">记住了</button>`:`<button class="btn main" data-act="flip">看解析</button>`}
    <button class="btn" data-act="prev" aria-label="上一张">←</button><button class="btn" data-act="next" aria-label="下一张">→</button></div></div>`;
   stage.dataset.t=t.e;keepPos();
@@ -1786,7 +1812,7 @@ function newExam(n){
   quiz={qs:shuffle(qs),i:0,score:0,ans:false,lang:"en",fb:n!==75,mock:n===75,exam:true,wrong:[],start:now(),sel:null};
 }
 // ---------- views ----------
-const neutralArt=t=>{if(!t||!t.a||t.a.lv!==undefined||t.a.ic)return null;return{v:t.a.v||"f",rot:t.a.rot}};
+const neutralArt=t=>{if(!t||!t.a||t.a.lv!==undefined||t.a.ic)return null;return{v:t.a.v||"f",rot:t.a.rot,toon:t.a.toon}};
 const mmss=ms=>{const s=Math.floor(ms/1000);return`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
 function examStart(){
   stage.classList.remove("flipped");stage.classList.add("quizm");
@@ -1807,7 +1833,7 @@ function quizView(){
    <div class="q">${en?"Question":"第"} ${q.i+1} / ${q.qs.length}${en?"":" 题"} · ${esc(c.kind)}${q.mock?` · <span class="tmr" id="tmr">${mmss(now()-q.start)}</span>`:""}</div><div class="bar"><i style="width:${q.i/q.qs.length*100}%"></i></div>
    <div class="ask"${en?' lang="en"':""}>${c.ask}</div>
    ${en&&c.hint?`<button class="btn sm" data-act="hint">中文提示</button><div class="hint hidden" id="hint">${c.hint}</div>`:""}
-   <div class="opts">${c.opts.map((o,i)=>`<button class="opt" data-o="${i}"${en?' lang="en"':""}>${esc(o)}${c.glo&&c.glo[i]?`<small class="gl${en?" hidden":""}">${esc(c.glo[i])}</small>`:""}</button>`).join("")}</div>
+   <div class="opts">${c.opts.map((o,i)=>`<button class="opt" data-o="${i}"${en?' lang="en"':""}>${zr(o)}${c.glo&&c.glo[i]?`<small class="gl${en?" hidden":""}">${zr(c.glo[i])}</small>`:""}</button>`).join("")}</div>
    ${c.multi||q.mock?`<div class="row act"><button class="btn main" data-act="submit">${q.mock?(q.i+1<q.qs.length?"Next 下一题":"Finish 交卷"):"Submit 提交"}</button></div>`:""}
    <div id="fb"></div></div>`;
   stage.dataset.t=c.t?c.t.e:"";
@@ -1848,7 +1874,7 @@ function feedback(c,ok,en){
   const why=c.why?`<p class="def">${esc(c.why)}</p>`:"";
   let info="";
   if(c.act){const {yes}=actSets(c.act);info=`<p class="def"><b lang="en">${esc(cap(c.act))}</b> · ${esc(AZ[c.act])}：${esc(yes.map(e=>`${e}（${zhOf(e)}）`).join("、"))}</p>`}
-  else if(c.t){info=`<p class="def"><b lang="en">${esc(c.t.e)}</b> · ${esc(c.t.z)}${ED[c.t.e]?`<br><span lang="en">${esc(ED[c.t.e])}</span>`:""}</p>${c.mo?oiaBox(c.t):""}`}
+  else if(c.t){info=`<p class="def"><b lang="en">${esc(c.t.e)}</b> · ${zr(c.t.z)}${ED[c.t.e]?`<br><span lang="en">${esc(ED[c.t.e])}</span>`:""}</p>${c.mo?oiaBox(c.t):""}`}
   return head+why+info;
 }
 function endView(){
