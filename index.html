@@ -599,7 +599,7 @@ const SIDE=`<g id="lf"><path d="M62 80 C50 80 45 90 45 104 C45 120 44 136 44 150
 const AR=`<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
 function figure(a){
   if(!a)return"";
-  if(a.lv!==undefined)return lever(a.lv);
+  if(a.lv!==undefined)return lever2(a.lv,a.hl);
   if(a.ic)return icon(a.ic);
   if(a.lie)return lie(a.lie);
   if(a.p)return plane3d(a.p);
@@ -1429,6 +1429,46 @@ function posetoon(p,k){
   const cid="pc"+(PGID++);defs.push(`<clipPath id="${cid}"><circle cx="${hx}" cy="${hy}" r="${hr}"/></clipPath>`);const hair=`<circle clip-path="url(#${cid})" cx="${f(hx+Math.cos(ang)*8)}" cy="${f(hy+Math.sin(ang)*8)}" r="${hr}" fill="${THR[1]}"/>`;
   return`<defs>${defs.join("")}</defs>${outl}${fill}<circle cx="${hx}" cy="${hy}" r="${hr}" fill="url(#${hid})"/>${hair}`;
 }
+// ---- v9: levers (components, examples, Pilates relevance) + bilingual chapter names ----
+const CNAME={all:"全部 All",due:"今日复习 Review",pos:"方位 Directions",plane:"平面与杠杆 Planes & Levers",move:"动作 Movements",tissue:"肌肉基础 Muscle Basics",joint:"关节 Joints",stott:"STOTT 原则 Principles",equip:"器械与配件 Equipment",ex:"常见动作 Reformer Exercises",bone:"骨骼与骨性标志 Bones & Landmarks",bmark:"骨的类型与标志词 Bone Types & Markings",core:"核心肌群 Core Muscles",neck:"颈与呼吸 Neck & Breathing",hip:"髋与腿 Hip & Leg",sh:"肩与背 Shoulder & Back"};
+CATS.forEach(c=>{if(CNAME[c[0]])c[1]=CNAME[c[0]]});
+// lever picture with one part picked out
+function lever2(n,h){
+  const s=lever(n);if(!h)return s;
+  const pos={1:["E","F","L"],2:["F","L","E"],3:["F","E","L"]}[n]||["","F",""],xs=[50,150,250],x=k=>xs[pos.indexOf(k)];
+  let o="";
+  if(h==="E")o=`<ellipse cx="${x("E")}" cy="96" rx="34" ry="52" fill="none" stroke="var(--hl)" stroke-width="3" stroke-dasharray="7 5"/>`;
+  if(h==="L")o=`<ellipse cx="${x("L")}" cy="114" rx="40" ry="42" fill="none" stroke="var(--hl)" stroke-width="3" stroke-dasharray="7 5"/>`;
+  if(h==="bar")o=`<line x1="30" y1="150" x2="270" y2="150" stroke="var(--hl)" stroke-width="12" stroke-linecap="round" opacity=".7"/><text x="150" y="252" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">骨 = 杠杆 · 关节 = 支点</text>`;
+  if(h==="arm"||h==="ma"){const a=x("F"),b=x(h==="ma"?"E":"L"),lo=Math.min(a,b),hi=Math.max(a,b);
+    o=`<path d="M${lo} 240V254M${lo} 247H${hi}M${hi} 240V254" stroke="var(--hl)" stroke-width="3" fill="none"/><text x="${(lo+hi)/2}" y="272" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${h==="ma"?"力离支点远 → 省力":"阻力离支点的距离"}</text>`;}
+  return s.replace('viewBox="0 0 300 260"','viewBox="0 0 300 280"').replace("</svg>",o+"</svg>");
+}
+D.push(
+T("plane","Lever","LEE-ver","杠杆","绕一个固定点转动的坚硬结构。身体里：骨是杠杆，关节是支点。","Bones are levers; joints are the pivots.",{lv:1,hl:"bar"}),
+T("plane","Effort","EF-ert","力（动力）","让杠杆动起来的力量，身体里通常来自肌肉收缩。","The biceps provide the effort to bend the elbow.",{lv:3,hl:"E"}),
+T("plane","Load","LOHD","阻力（负荷）","力要对抗的东西：身体部位的重量、重力、外加重量或器械的弹簧。","The springs are the load in Footwork.",{lv:2,hl:"L"}),
+T("plane","Lever arm","LEE-ver arm","力臂（离关节的距离）","阻力或力离关节（支点）有多远。阻力离得越远，动作越难。","Straight legs far from the hip make the Hundred harder.",{lv:3,hl:"arm"}),
+T("plane","Mechanical advantage","meh-KAN-i-kul ad-VAN-tij","机械效益（省力）","用较小的力移动较大的阻力。第二类杠杆有这个优势。","Rising onto the toes lifts the whole body with the calf.",{lv:2,hl:"ma"})
+);
+Object.assign(XD,{
+Lever:"Lever（杠杆）是一个能绕固定点转动的坚硬结构。在身体里，骨头就是杠杆，关节是支点 (fulcrum)，肌肉提供力 (effort)，身体部位的重量、重力、弹簧或其他阻力就是负荷 (load)。每个杠杆都有这三个部分，三者的排列位置决定了杠杆属于第几类。普拉提里的意义：阻力不只看东西有多重，还看它离关节有多远，所以只改变手臂或腿的位置、不加任何重量，就能让动作变难或变容易。",
+Effort:"Effort（力 / 动力）是让杠杆动起来的力量。身体里通常来自肌肉收缩。例如屈肘时，肱二头肌就是提供力的那一方；踮脚时是小腿肌肉通过跟腱 (Achilles tendon) 发力。",
+Load:"Load（阻力 / 负荷）是力要对抗的东西，可以是身体部位本身的重量、重力、手里拿的重物，或普拉提器械的弹簧。例如屈肘时，前臂、手和手里的东西就是阻力；踮脚时，阻力是整个身体的重量。",
+"Lever arm":"Lever arm（力臂）指阻力或力离关节（支点）的距离。同样的重量，离关节越远就越难控制。这就是为什么普拉提里伸直手臂或腿、把它们放得更远（比如 Hundred 中把腿放得更低、手臂举过头顶）能让动作明显变难，而弯曲膝盖、把手臂收近身体会更容易。",
+"Mechanical advantage":"Mechanical advantage（机械效益）指用较小的力就能移动较大的阻力，也就是“省力”。第二类杠杆（阻力在中间）有这个优势，比如踮脚尖时，小腿肌肉就能把整个身体抬起来。第三类杠杆则相反：费力，但换来速度和更大的活动范围。"
+});
+Object.assign(ED,{
+Lever:"A rigid structure that turns around a fixed point; in the body, bones are levers and joints are the pivots.",
+Effort:"The force that creates movement; in the body, usually muscle contraction.",
+Load:"The resistance the effort works against: body weight, gravity, an external weight or the springs.",
+"Lever arm":"The distance of the load or effort from the joint; the farther the load, the harder the movement.",
+"Mechanical advantage":"Moving a larger load with a smaller effort, as in a second-class lever."
+});
+XD["First class lever"]=(XD["First class lever"]||"")+" 课程例子：头向后仰时，上颈椎的关节是支点，后颈肌肉提供力，头的重量是阻力。记法：第一类 = 支点在中间 (Fulcrum in the middle)。";
+XD["Second class lever"]=(XD["Second class lever"]||"")+" 课程例子：踮脚尖时，前脚掌是支点，体重是阻力，小腿肌肉通过跟腱发力。生活例子：独轮车、坚果夹 (nutcracker)。它有机械效益：用较小的力移动较大的阻力。记法：第二类 = 阻力在中间 (Load in the middle)。";
+XD["Third class lever"]=(XD["Third class lever"]||"")+" 课程例子：肱二头肌屈肘时，肘关节是支点，肱二头肌在离肘很近的地方用力，阻力（前臂、手和手里的东西）离得更远。生活例子：镊子。它在身体里最常见，换来的是速度和活动范围，而不是省力。记法：第三类 = 力在中间 (Effort in the middle)。";
+XD.Fulcrum=(XD.Fulcrum||"")+" 三类杠杆的区别只看一件事：支点、力、阻力三者中，哪一个在中间。";
 // keep foundations and STOTT first
 D.sort((x,y)=>CATS.findIndex(c=>c[0]===x.c)-CATS.findIndex(c=>c[0]===y.c));
 // storage + spaced repetition (box 0–5; a term is mastered at box 3 = right on 3 separate days)
@@ -1840,6 +1880,40 @@ SQE.push(
 ["Which movement happens in the sagittal plane?"],
 ["In a supine shoulder bridge the hips lift off the mat and lower again. What movements happen at the hips?"],
 ["In Bottom lift (bridging on the Reformer), at the top position the hip is in…?"]
+);
+
+// ---- v9: lever questions ----
+SQ.push(
+["plane","Second class lever","哪一类杠杆的阻力位于力和支点之间？",["Second class lever","First class lever","Third class lever","Mechanical advantage"],"阻力在中间 = 第二类杠杆（支点—阻力—力），例如踮脚尖。"],
+["plane","First class lever","头向后仰、抬头看天花板，属于哪一类杠杆？",["First class lever","Second class lever","Third class lever","Lever arm"],"上颈椎关节是支点，在中间；后颈肌肉在后面用力，头的重量在前面。支点在中间 = 第一类。"],
+["plane","Fulcrum","踮脚尖（提踵）时，前脚掌（脚掌球）是杠杆的哪个部分？",["Fulcrum","Effort","Load","Lever arm"],"前脚掌是支点，体重是阻力，小腿肌肉通过跟腱提供力。"],
+["plane","Third class lever","肱二头肌屈肘、把手抬起来，属于哪一类杠杆？",["Third class lever","First class lever","Second class lever","Mechanical advantage"],"肘是支点，肱二头肌在离肘很近处用力（在中间），阻力在更远的手上。力在中间 = 第三类。"],
+["plane","Effort","屈肘时，哪个部分负责产生让前臂抬起来的力量？",["肱二头肌 (biceps)","肘关节 (elbow joint)","手里的哑铃","前臂的骨头"],"肌肉收缩提供力 (effort)；肘关节是支点；哑铃和前臂的重量是阻力。"],
+["plane","Load","手拿哑铃屈肘时，肌肉要对抗的东西包括什么？",["前臂、手和哑铃的重量","肱二头肌的收缩","肘关节","肩关节"],"阻力是力要对抗的东西：身体部位的重量和手里的重物。"],
+["plane","Lever arm","做 Hundred 时把伸直的双腿放得更低，为什么会更难？",["腿离髋关节更远，阻力的力臂变长","腿变重了","弹簧变紧了","支点换到了膝盖"],"重量没变，但阻力离关节更远，所以更难。"],
+["plane","Lever arm","不加任何重量，怎样让一个普拉提动作更难？",["把手臂或腿伸直、放得离关节更远","换一个更软的垫子","憋气","动作做得更快"],"阻力不只看重量，还看离关节的距离。"],
+["plane","Mechanical advantage","第二类杠杆的好处是什么？",["用较小的力移动较大的阻力","动作速度最快","活动范围最大","不需要支点"],"阻力在中间，力臂比阻力更长，所以省力（机械效益）。"],
+["plane","Third class lever","第三类杠杆在身体里最常见，它主要换来的是什么？",["速度和活动范围","省力","更稳定的关节","更大的阻力"],"第三类杠杆费力，但动作快、幅度大。"],
+["plane","Second class lever","独轮车和坚果夹 (nutcracker) 属于哪一类杠杆？",["Second class lever","First class lever","Third class lever","Lever arm"],"支点在一端，阻力在中间，力在另一端。"],
+["plane","Third class lever","用镊子夹东西属于哪一类杠杆？",["Third class lever","First class lever","Second class lever","Mechanical advantage"],"手指在中间用力，支点在尾端，夹住的东西在尖端。"],
+["plane","Lever","在身体的力学系统里（关节是支点），骨头扮演什么角色？",["杠杆（转动的硬杆）","支点","力","阻力"],"骨是杠杆，关节是支点，肌肉提供力，身体重量 / 重力 / 弹簧是阻力。"],
+["plane","Lever","第一类、第二类、第三类的区别取决于什么？",["支点、力、阻力中哪一个在中间","肌肉有多大","骨头有多长","弹簧有几根"],"只看哪个部分在另外两个之间。"]
+);
+SQE.push(
+["Which class of lever has the load positioned between the effort and the fulcrum?"],
+["Tilting the head back to look at the ceiling is which class of lever?"],
+["When rising onto the toes, the ball of the foot is which part of the lever?"],
+["Bending the elbow with the biceps to lift the hand is which class of lever?"],
+["When bending the elbow, which part produces the force that lifts the forearm?"],
+["Holding a dumbbell and bending the elbow, what does the muscle work against?"],
+["In the Hundred, why is it harder to lower the straight legs further?"],
+["Without adding any weight, how can you make a Pilates exercise harder?"],
+["What is the benefit of a second-class lever?"],
+["Third-class levers are the most common in the body. What do they mainly give?"],
+["A wheelbarrow and a nutcracker are which class of lever?"],
+["Picking something up with tweezers is which class of lever?"],
+["In the body's movement system (the joints are the pivots), what role do the bones play?"],
+["What decides whether it is first, second or third class?"]
 );
 
 // ---------- question makers ----------
