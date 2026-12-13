@@ -88,6 +88,7 @@ button.pill{font-size:inherit;color:var(--mute);text-decoration:underline;text-u
 .tmr{font-variant-numeric:tabular-nums}
 @media(max-width:700px){.chips{display:none}.catsel{display:block}.act{position:sticky;bottom:0;background:var(--card);padding:8px 0 6px;margin-top:8px;z-index:2;box-shadow:0 -10px 10px -10px rgba(0,0,0,.18)}.stage .fig,.stage.flipped .fig{flex:none;height:40vh;height:40svh;min-height:170px}.stage.quizm .fig,.stage.quizm.flipped .fig{height:26vh;height:26svh;min-height:110px}.tab{padding:0 14px}.stats{gap:10px}}
 ruby{ruby-position:over}rt{font-size:.55em;color:var(--mute);font-weight:400;letter-spacing:0}
+.map{grid-column:1/-1;width:100%}.mapc{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;background:var(--card)}.mapc summary{cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:16px}.mapc summary small{color:var(--mute);white-space:nowrap}.maps{margin-top:10px}.mapsh{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}.mapt{display:flex;flex-wrap:wrap;gap:6px}.mapb{font:inherit;font-size:13px;line-height:1.3;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:none;color:var(--ink);cursor:pointer;text-align:left}.mapb span{color:var(--mute)}.mapb.ok{border-color:var(--sage)}.mapb.ok::before{content:"✓ ";color:var(--sage)}
 </style>
 </head>
 <body>
@@ -105,6 +106,7 @@ ruby{ruby-position:over}rt{font-size:.55em;color:var(--mute);font-weight:400;let
     <button class="tab" role="tab" data-m="learn" aria-selected="true">学习卡</button>
     <button class="tab" role="tab" data-m="quiz" aria-selected="false">练习</button>
     <button class="tab" role="tab" data-m="exam" aria-selected="false">英文模考</button>
+    <button class="tab" role="tab" data-m="map" aria-selected="false">知识地图</button>
   </div>
   <section class="stage" id="stage" aria-live="polite"></section>
 </main>
@@ -1474,8 +1476,97 @@ XD.Fulcrum=(XD.Fulcrum||"")+" 三类杠杆的区别只看一件事：支点、�
 const IMG={"Cervical spine":["cervical-spine.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Cervical_vertebrae_lateral.png"],"Thoracic spine":["thoracic-spine.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Thoracic_vertebrae_lateral.png"],"Lumbar spine":["lumbar-spine.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Lumbar_vertebrae_lateral.png"],"Sacrum":["sacrum.jpg","BodyParts3D is made by DBCLS","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Sacrum_-_anterior_view04.png"],"Coccyx":["coccyx.jpg","BodyParts3D is made by DBCLS","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Coccyx_-_anterior_view02.png"],"Pelvis":["pelvis.jpg","BodyParts3D is made by DBCLS","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Pelvis_(male)_03_-_posterior_view.png"],"ASIS":["asis.jpg","BodyParts3D is made by DBCLS","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:ASIS_01_posterior_view.png"],"Pubic symphysis":["pubic-symphysis.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray1228.png"],"Ischial tuberosity":["ischial-tuberosity.jpg","BodyParts3D is made by DBCLS","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Ischial_tuberosity_01_posterior_view.png"],"Rib cage":["rib-cage.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray115.png"],"Sternum":["sternum.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Sternum_front.png"],"Clavicle":["clavicle.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Right_clavicle_-_close-up_-_inferior_view.png"],"Scapula":["scapula.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Right_scapula_-_close-up_-_superior_view.png"],"Humerus":["humerus.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Humerus_-_anterior_view.png"],"Femur":["femur.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Femur_-_anterior_view2.png"],"Greater trochanter":["greater-trochanter.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray243.png"],"Tibia":["tibia.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Tibia_-_frontal_view.png"],"Spine of the scapula":["spine-of-the-scapula.jpg","BodyParts3D is made by DBCLS.","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Root_of_spine_-_left_scapula01.png"],"Medial border":["medial-border.jpg","BodyParts3D / Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Medial_border_of_scapula03.png"],"Inferior angle":["inferior-angle.jpg","BodyParts3D / Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Inferior_angle_of_the_scapula01.png"],"Superior angle":["superior-angle.jpg","BodyParts3D / Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Superior_angle_of_scapula03.png"],"Acromion":["acromion.jpg","BodyParts3D is made by DBCLS.","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Acromion_of_scapula04.png"],"Coracoid process":["coracoid-process.jpg","BodyParts3D is made by DBCLS.","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Coracoid_process_of_left_scapula01.png"],"Spinous process":["spinous-process.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray106.png"],"Transverse process":["transverse-process.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray106.png"],"C7":["c7.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:C7_lateral.png"],"Twelfth rib":["twelfth-rib.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray115.png"],"Iliac crest":["iliac-crest.jpg","BodyParts3D is made by DBCLS","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Iliac_crest_01_-_posterior_view.png"],"PSIS":["psis.jpg","BodyParts3D is made by DBCLS","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:PSIS_04_superior_view.png"],"Pubic crest":["pubic-crest.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray235.png"],"Tibial tuberosity":["tibial-tuberosity.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray1240.png"],"Femoral condyles":["femoral-condyles.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray245.png"],"Medial malleolus":["medial-malleolus.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray357.png"],"Lateral malleolus":["lateral-malleolus.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray357.png"],"Calcaneus":["calcaneus.jpg","BodyParts3D is made by DBCLS.","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Calcaneus_animation01.gif"],"Scoliosis":["scoliosis.jpg","BruceBlaus. When using this image in external sources it can","CC BY 3.0","https://commons.wikimedia.org/wiki/File:Blausen_0785_Scoliosis_01.png"],"Radius":["radius.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Radius_-_anterior_view.png"],"Ulna":["ulna.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Ulna_-_animation.gif"],"Fibula":["fibula.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Left_fibula_-_close-up_-_lateral_view.png"],"Ilium":["ilium.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray235.png"],"Ischium":["ischium.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray235.png"],"Pubis":["pubis.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray235.png"],"Atlas (C1)":["atlas-c1.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Atlas_(C1)_from_top_animation_small.gif"],"Axis (C2)":["axis-c2.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray105.png"],"Glenoid fossa":["glenoid-fossa.jpg","BodyParts3D / Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Glenoid_cavity_of_scapula01.png"],"Acetabulum":["acetabulum.jpg","BodyParts3D is made by DBCLS","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Acetabulum_03_inferior_view.png"],"Greater tubercle":["greater-tubercle.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray326.png"],"Lesser tubercle":["lesser-tubercle.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray326.png"],"Xiphoid process":["xiphoid-process.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Xiphoid_process_frontal.png"],"True ribs":["true-ribs.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:True_ribs_back.png"],"False ribs":["false-ribs.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:False_ribs_lateral.png"],"Floating ribs":["floating-ribs.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Floating_ribs_lateral.png"],"Carpals":["carpals.jpg","BodyParts3D is made by DBCLS.","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Carpus_(left_hand)_07_dorsal_view.png"],"Tarsals":["tarsals.jpg","BodyParts3D is made by DBCLS.","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Tarsal_bones09_superior_view.png"],"Transversus abdominis":["transversus-abdominis.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray388.png"],"Rectus abdominis":["rectus-abdominis.jpg","","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Rectus_abdominis.png"],"External oblique":["external-oblique.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray392.png"],"Internal oblique":["internal-oblique.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray395.png"],"Multifidus":["multifidus.jpg","Uwe Gille","Public domain","https://commons.wikimedia.org/wiki/File:Multifidi.png"],"Erector spinae":["erector-spinae.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray389_-_Erector_spinae.png"],"Pelvic floor":["pelvic-floor.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray241.png"],"Quadratus lumborum":["quadratus-lumborum.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray1124.png"],"Sternocleidomastoid":["sternocleidomastoid.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray512.png"],"Scalenes":["scalenes.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray385_-_Scalenus_medius_muscle.png"],"Splenius capitis":["splenius-capitis.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray385.png"],"Suboccipitals":["suboccipitals.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Suboccipital_triangle10.png"],"Intercostals":["intercostals.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Innermost_intercostal_muscles_back.png"],"Serratus posterior superior":["serratus-posterior-superior.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Serratus_posterior_superior_muscle_frontal.png"],"Serratus posterior inferior":["serratus-posterior-inferior.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Serratus_posterior_inferior_muscle_frontal.png"],"Levatores costorum":["levatores-costorum.jpg","Uwe Gille","Public domain","https://commons.wikimedia.org/wiki/File:Levatores_costarum.png"],"Gluteus maximus":["gluteus-maximus.jpg","Mikael Häggström. When using this image in external works, i","Public domain","https://commons.wikimedia.org/wiki/File:Gluteus_maximus_muscle.PNG"],"Gluteus medius":["gluteus-medius.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Gluteus_medius_muscle06.png"],"Iliopsoas":["iliopsoas.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray430.png"],"Quadriceps":["quadriceps.jpg","BodyParts3D/Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Quadriceps_3D.gif"],"Hamstrings":["hamstrings.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray434.png"],"Gastrocnemius":["gastrocnemius.jpg","Polygon data were generated by Database Center for Life Scie","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Gastrocnemius_muscle_-_posterior_view.png"],"Gluteus minimus":["gluteus-minimus.jpg","Mikael Häggström. When using this image in external works, i","Public domain","https://commons.wikimedia.org/wiki/File:Gluteus_minimus_muscle.PNG"],"Piriformis":["piriformis.jpg","Mikael Häggström. When using this image in external works, i","Public domain","https://commons.wikimedia.org/wiki/File:Piriformis_muscle.PNG"],"Deep lateral rotators":["deep-lateral-rotators.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray434.png"],"Sartorius":["sartorius.jpg","BodyParts3D/Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Sartorius_3D.gif"],"Soleus":["soleus.jpg","Polygon data is generated by Database Center for Life Scienc","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Soleus_muscle_-_posterior_view.png"],"Popliteus":["popliteus.jpg","Polygon data were generated by Database Center for Life Scie","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Popliteus_muscle_-_posterior_view.png"],"Tibialis anterior":["tibialis-anterior.jpg","Polygon data were generated by Database Center for Life Scie","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Tibialis_anterior_muscle_-_anteriror_view.png"],"Tibialis posterior":["tibialis-posterior.jpg","Polygon data were generated by Database Center for Life Scie","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Superior_view_of_tibialis_posterior_muscle_-_posterior.png"],"Fibularis longus and brevis":["fibularis-longus-and-brevis.jpg","Polygon data were generated by Database Center for Life Scie","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Inferior_view_fibularis_longus_muscle_-_animation.gif"],"Plantar fascia":["plantar-fascia.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray443.png"],"Rectus femoris":["rectus-femoris.jpg","BodyParts3D/Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Rectus_femoris_3D.gif"],"Vastus lateralis":["vastus-lateralis.jpg","British Columbia Institute of Technology (BCIT). Download th","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Im-vastus-lateralis.png"],"Vastus medialis":["vastus-medialis.jpg","modified by Uwe Gille","Public domain","https://commons.wikimedia.org/wiki/File:Vastus_medialis_muscle.png"],"Vastus intermedius":["vastus-intermedius.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray244.png"],"Biceps femoris":["biceps-femoris.jpg","Polygon data were generated by Database Center for Life Scie","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Biceps_femoris_muscle_-_animation_1.gif"],"Gracilis":["gracilis.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray235.png"],"Iliacus":["iliacus.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Iliacus_muscle06.png"],"Psoas major":["psoas-major.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Psoas_major_muscle11.png"],"Trapezius":["trapezius.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Trapezius_muscle_animation.gif"],"Rhomboids":["rhomboids.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Rhomboid_muscles_back.png"],"Serratus anterior":["serratus-anterior.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Serratus_anterior_muscles_back.png"],"Latissimus dorsi":["latissimus-dorsi.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Latissimus_dorsi_muscle_lateral.png"],"Pectoralis major":["pectoralis-major.jpg","DrJanaOfficial","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Pectoralis_Major_Muscle.png"],"Deltoid":["deltoid.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Deltoid_muscle_frontal.png"],"Rotator cuff":["rotator-cuff.jpg","Henry Gray, Anatomy of the Human Body (1918)","Public domain","https://commons.wikimedia.org/wiki/File:Gray412.png"],"Biceps brachii":["biceps-brachii.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Biceps_brachii_muscle06.png"],"Triceps brachii":["triceps-brachii.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Triceps_brachii_muscle06.png"],"Levator scapulae":["levator-scapulae.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Levator_scapulae_muscle_frontal.png"],"Pectoralis minor":["pectoralis-minor.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Pectoralis_minor_muscle_animation_small.gif"],"Teres major":["teres-major.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Teres_major_muscle_back.png"],"Coracobrachialis":["coracobrachialis.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Coracobrachialis_muscle05.png"],"Supraspinatus":["supraspinatus.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Supraspinatus_muscle_back4.png"],"Infraspinatus":["infraspinatus.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Infraspinatus_muscle_back4.png"],"Teres minor":["teres-minor.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Teres_minor_muscle_lateral2.png"],"Subscapularis":["subscapularis.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Subscapularis_muscle_frontal2.png"],"Upper trapezius":["upper-trapezius.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Trapezius_muscle_animation.gif"],"Middle trapezius":["middle-trapezius.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Trapezius_muscle_animation.gif"],"Lower trapezius":["lower-trapezius.jpg","Anatomography","CC BY-SA 2.1 jp","https://commons.wikimedia.org/wiki/File:Trapezius_muscle_animation.gif"]};
 function stdImg(t){const m=t&&IMG[t.e];if(!m)return"";
   return`<figure class="std"><img src="img/${m[0]}" alt="${esc(t.e)}" loading="lazy"><figcaption>标准解剖图 · ${esc(m[1]||"Wikimedia Commons")} · ${esc(m[2])} · <a href="${esc(m[3])}" target="_blank" rel="noopener">来源 source</a></figcaption></figure>`}
+// ---- v11: knowledge structure: chapter order, sections inside chapters, knowledge map ----
+// levers become their own chapter
+const LV=new Set(["Lever","Fulcrum","Effort","Load","First class lever","Second class lever","Third class lever","Lever arm","Mechanical advantage"]);
+D.forEach(t=>{if(LV.has(t.e))t.c="lever"});
+CNAME.plane="平面与轴 Planes & Axes";CNAME.lever="杠杆 Levers";CNAME.stott="STOTT 5 大原则 Principles";
+// basics -> body structure -> STOTT -> Reformer
+const CORDER=["all","due","pos","plane","move","lever","bmark","bone","joint","tissue","core","neck","hip","sh","stott","equip","ex"];
+CATS.splice(0,CATS.length,...CORDER.map(k=>[k,CNAME[k]||k]));
+const SEC={
+pos:[["基准 Reference",["Anatomical position","Midline"]],
+ ["成对的方向词 Direction pairs",["Superior","Inferior","Anterior","Posterior","Medial","Lateral","Intermediate","Proximal","Distal","Superficial","Deep"]],
+ ["身体两侧 Sides of the body",["Ipsilateral","Contralateral","Bilateral","Unilateral","Laterality","Reciprocal"]],
+ ["体位 Body positions",["Supine","Prone","Side lying"]],
+ ["表面 Surfaces",["Plantar","Palmar","Dorsal"]]],
+plane:[["三个平面 Planes",["Sagittal plane","Frontal plane","Transverse plane"]],
+ ["三条轴（和平面成对）Axes",["Mediolateral axis","Anteroposterior axis","Longitudinal axis"]]],
+move:[["屈与伸 Flexion & extension",["Flexion","Extension","Hyperextension"]],
+ ["外展与内收 Abduction & adduction",["Abduction","Adduction","Horizontal abduction","Horizontal adduction"]],
+ ["旋转与环转 Rotation",["Rotation","Internal rotation","External rotation","Circumduction"]],
+ ["脊柱 Spine",["Lateral flexion"]],
+ ["骨盆 Pelvis",["Anterior pelvic tilt","Posterior pelvic tilt"]],
+ ["肩胛 Scapula",["Protraction","Retraction","Elevation","Depression","Upward rotation","Downward rotation"]],
+ ["前臂与腕 Forearm & wrist",["Pronation","Supination","Radial deviation","Ulnar deviation"]],
+ ["踝与足 Ankle & foot",["Dorsiflexion","Plantarflexion","Inversion","Eversion"]]],
+lever:[["杠杆的组成 Parts of a lever",["Lever","Fulcrum","Effort","Load"]],
+ ["三类杠杆 Three classes",["First class lever","Second class lever","Third class lever"]],
+ ["杠杆与难度 Levers & difficulty",["Lever arm","Mechanical advantage"]]],
+bmark:[["骨骼的分区 Skeleton divisions",["Axial skeleton","Appendicular skeleton"]],
+ ["骨的形状 Bone shapes",["Long bone","Short bone","Flat bone","Irregular bone","Sesamoid bone"]],
+ ["骨的结构 Bone tissue",["Compact bone","Spongy bone","Periosteum"]],
+ ["骨性标志词 Marking words",["Process","Tuberosity","Tubercle","Condyle","Epicondyle","Fossa","Foramen","Facet","Crest","Spine (bony marking)","Notch","Head (bony marking)"]]],
+bone:[["脊柱 Spine",["Cervical spine","Atlas (C1)","Axis (C2)","C7","Thoracic spine","Lumbar spine","Sacrum","Coccyx","Spinous process","Transverse process"]],
+ ["脊柱弯曲 Spinal curves",["Primary curve","Secondary curve","Kyphosis","Lordosis","Scoliosis"]],
+ ["胸廓 Rib cage",["Rib cage","Sternum","Xiphoid process","True ribs","False ribs","Floating ribs","Twelfth rib"]],
+ ["骨盆 Pelvis",["Pelvis","Ilium","Ischium","Pubis","Iliac crest","ASIS","PSIS","Pubic symphysis","Pubic crest","Ischial tuberosity","Acetabulum"]],
+ ["肩带与手臂 Shoulder girdle & arm",["Clavicle","Scapula","Spine of the scapula","Acromion","Coracoid process","Medial border","Superior angle","Inferior angle","Glenoid fossa","Humerus","Greater tubercle","Lesser tubercle","Radius","Ulna","Carpals"]],
+ ["腿与足 Leg & foot",["Femur","Greater trochanter","Femoral condyles","Patella","Tibia","Tibial tuberosity","Fibula","Medial malleolus","Lateral malleolus","Talus","Calcaneus","Tarsals"]]],
+joint:[["按结构分类 Structural types",["Fibrous joint","Cartilaginous joint","Synovial joint"]],
+ ["六种滑膜关节 Six synovial types",["Ball-and-socket joint","Hinge joint","Pivot joint","Plane joint","Saddle joint","Condyloid joint"]],
+ ["脊柱与胸廓 Spine & ribs",["Intervertebral joint","Intervertebral disc","Costovertebral joint"]],
+ ["肩复合体 Shoulder complex",["Glenohumeral joint","Sternoclavicular joint","Acromioclavicular joint","Scapulothoracic joint"]],
+ ["骨盆与下肢 Pelvis & leg",["Sacroiliac joint","Hip joint","Tibiofemoral joint","Talocrural joint"]]],
+tissue:[["结缔组织 Connective tissue",["Tendon","Ligament","Fascia","Aponeurosis","Bursa","Retinaculum","Cartilage"]],
+ ["附着与作用 Attachments",["Origin","Insertion","Action"]],
+ ["肌肉的角色 Muscle roles",["Agonist","Antagonist","Synergist","Stabilizer","Force couple"]],
+ ["收缩类型 Contraction types",["Concentric contraction","Eccentric contraction","Isometric contraction"]],
+ ["动力链 Kinetic chain",["Open kinetic chain","Closed kinetic chain"]]],
+core:[["深层稳定 Deep stabilisers",["Transversus abdominis","Multifidus","Diaphragm","Pelvic floor"]],
+ ["腹壁 Abdominal wall",["Rectus abdominis","External oblique","Internal oblique"]],
+ ["背与腰 Back",["Erector spinae","Quadratus lumborum"]]],
+neck:[["颈部肌肉 Neck",["Sternocleidomastoid","Scalenes","Splenius capitis","Suboccipitals","Transversospinalis"]],
+ ["呼吸肌 Breathing muscles",["Intercostals","Serratus posterior superior","Serratus posterior inferior","Levatores costorum"]]],
+hip:[["臀部 Gluteals",["Gluteus maximus","Gluteus medius","Gluteus minimus","Tensor fasciae latae","Iliotibial band"]],
+ ["髋深层外旋 Deep rotators",["Deep lateral rotators","Piriformis"]],
+ ["屈髋 Hip flexors",["Iliopsoas","Psoas major","Iliacus","Sartorius"]],
+ ["股四头肌 Quadriceps",["Quadriceps","Rectus femoris","Vastus lateralis","Vastus medialis","Vastus intermedius"]],
+ ["腘绳肌 Hamstrings",["Hamstrings","Biceps femoris","Semitendinosus","Semimembranosus"]],
+ ["内收肌 Adductors",["Adductors","Adductor longus","Adductor brevis","Adductor magnus","Gracilis"]],
+ ["小腿与足 Lower leg & foot",["Gastrocnemius","Soleus","Popliteus","Tibialis anterior","Tibialis posterior","Fibularis longus and brevis","Plantar fascia"]]],
+sh:[["肩胛肌 Scapular muscles",["Trapezius","Upper trapezius","Middle trapezius","Lower trapezius","Rhomboids","Levator scapulae","Serratus anterior","Pectoralis minor"]],
+ ["肩袖 Rotator cuff",["Rotator cuff","Supraspinatus","Infraspinatus","Teres minor","Subscapularis"]],
+ ["移动手臂 Moving the arm",["Deltoid","Pectoralis major","Latissimus dorsi","Teres major","Coracobrachialis"]],
+ ["上臂 Upper arm",["Biceps brachii","Brachialis","Triceps brachii"]]],
+stott:[["原则 1 呼吸 Breathing",["Breathing","Mind-body awareness","Three-dimensional breathing","Pump handle motion","Bucket handle motion","Caliper motion","Intra-abdominal pressure","Pursed-lip breathing","Accessory breathing muscles","Belly breathing","Physiological spinal motion"]],
+ ["原则 2 骨盆位置 Pelvic placement",["Pelvic placement","Neutral pelvis","Imprinted pelvis","Length-tension relationship"]],
+ ["原则 3 胸廓位置 Rib cage placement",["Rib cage placement","Rib flare"]],
+ ["原则 4 肩胛运动与稳定 Scapular movement",["Scapular movement and stabilization","Axio-scapular muscles","Push movement pattern","Pull movement pattern"]],
+ ["原则 5 头部与颈椎位置 Head & cervical",["Head and cervical placement","Cranio-vertebral flexion","Deep neck flexors"]],
+ ["延伸：下肢灵活与稳定 Lower body",["Lower body mobility and stability","Tripod of the foot","Ground reaction force","Hinge pattern","Squat pattern","Lunge pattern"]]],
+ex:[["仰卧 Supine",["Footwork","Running","Hundred","Bottom lift","Frog","Leg circles","Supine arm work"]],
+ ["坐姿 Seated",["Stomach massage","Short box: round back","Short box: side over","Short box: twist","Mermaid"]],
+ ["俯卧 Prone",["Pulling straps"]],
+ ["支撑、跪姿与站姿 Plank, kneeling & standing",["Elephant","Long stretch","Knee stretch","Kneeling arm work","Side splits"]]]
+};
+const SECI={};
+Object.entries(SEC).forEach(([c,ss])=>ss.forEach(([n,ts],i)=>ts.forEach((e,j)=>SECI[e]={n,k:i*1000+j})));
+const secName=t=>(SECI[t.e]||{}).n||"";
+const secIdx=t=>SECI[t.e]?SECI[t.e].k:99999;
+function mapView(){
+  stage.classList.remove("quizm","flipped");
+  let h=`<div class="map"><div class="cat">知识地图 Knowledge map</div><p class="ex">章 → 小节 → 知识点。点任意一个知识点，跳到它的学习卡。绿色 ✓ = 已掌握。</p>`;
+  CATS.filter(c=>c[0]!=="all"&&c[0]!=="due").forEach(([k,n],ci)=>{
+    const ts=D.filter(t=>t.c===k);if(!ts.length)return;
+    const groups=[];ts.forEach(t=>{const s=secName(t);let g=groups.find(g=>g.s===s);if(!g)groups.push(g={s,ts:[]});g.ts.push(t)});
+    h+=`<details class="mapc"${k===cat?" open":""}><summary><b>${ci+1}. ${esc(n)}</b><small>${ts.filter(mastered).length} / ${ts.length}</small></summary>`+
+      groups.map(g=>`<div class="maps">${g.s?`<div class="mapsh">${esc(g.s)}</div>`:""}<div class="mapt">${g.ts.map(t=>`<button class="mapb${mastered(t)?" ok":""}" data-jump="${esc(t.e)}">${esc(t.e)} <span>${esc(t.z)}</span></button>`).join("")}</div></div>`).join("")+`</details>`;
+  });
+  stage.innerHTML=h+"</div>";
+}
 // keep foundations and STOTT first
-D.sort((x,y)=>CATS.findIndex(c=>c[0]===x.c)-CATS.findIndex(c=>c[0]===y.c));
+D.sort((x,y)=>CATS.findIndex(c=>c[0]===x.c)-CATS.findIndex(c=>c[0]===y.c)||secIdx(x)-secIdx(y));
 // storage + spaced repetition (box 0–5; a term is mastered at box 3 = right on 3 separate days)
 const DAY=864e5,IV=[0,1,2,4,7,14];
 let S={xp:0,r:{},streak:0,pos:null,mock:[]};
@@ -1484,7 +1575,7 @@ const save=()=>{try{localStorage.setItem("anatReformer",JSON.stringify(S))}catch
 let cat="all",mode="learn",idx=0,flip=false,quiz=null,cur=null,rq=[],tick=null,toldKnow=false;
 if(S.pos){cat=S.pos.cat||"all";mode=S.pos.mode||"learn";idx=S.pos.idx||0}
 if(!CATS.some(c=>c[0]===cat))cat="all";
-if(!["learn","quiz","exam"].includes(mode))mode="learn";
+if(!["learn","quiz","exam","map"].includes(mode))mode="learn";
 const $=id=>document.getElementById(id);
 const stage=$("stage");
 const now=()=>Date.now();
@@ -1569,7 +1660,7 @@ function learn(){
   const t=cur||p[idx];stage.classList.toggle("flipped",flip);
   const pos=cur?"再看一遍":`${idx+1} / ${p.length}`;
   stage.innerHTML=`<div class="fig">${figure(t.a)}</div><div>
-   <div class="cat">${catName(t.c)} · ${pos}${mastered(t)?" · 已掌握":""}</div>
+   <div class="cat">${catName(t.c)}${secName(t)?` › ${esc(secName(t))}`:""} · ${pos}${mastered(t)?" · 已掌握":""}</div>
    <div class="term">${esc(t.e)}</div><div class="syl">${esc(t.s)} <button class="icon" data-say="en" aria-label="英文发音">${SPK}</button></div>
    <div class="reveal ${flip?"":"hidden"}"><div class="zh">${zr(t.z)}</div><p class="def">${zr1(XD[t.e]||t.d)}</p>${ED[t.e]?`<p class="ex en" lang="en"><b>EN</b> ${esc(ED[t.e])}</p>`:""}${FC[t.e]||!t.x?"":`<p class="ex">e.g. ${esc(t.x)}</p>`}${oiaBox(t)}${stdImg(t)}${extra(t)}</div>
    <div class="row act">${flip?`<button class="btn" data-act="again">还不会</button><button class="btn good" data-act="know">记住了</button>`:`<button class="btn main" data-act="flip">看解析</button>`}
@@ -2142,7 +2233,8 @@ function endView(){
 function render(){
   stats();chips();clearInterval(tick);
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===mode));
-  if(mode==="learn")learn();
+  if(mode==="map")mapView();
+  else if(mode==="learn")learn();
   else if(mode==="exam"){if(!quiz)examStart();else quizView()}
   else{if(!quiz)newQuiz();quizView()}
   keepPos();
@@ -2152,6 +2244,7 @@ function setCat(c){cat=c;idx=0;flip=false;quiz=null;cur=null;rq=[];render()}
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.c){setCat(b.dataset.c);return}
+  if(b.dataset.jump){const t=D.find(x=>x.e===b.dataset.jump);if(t){cat=t.c;mode="learn";quiz=null;cur=null;rq=[];flip=false;idx=Math.max(0,pool().indexOf(t));render();toTop()}return}
   if(b.dataset.m){setMode(b.dataset.m);return}
   if(b.dataset.mode){setMode(b.dataset.mode);return}
   if(b.dataset.say){const t=DT(stage.dataset.t);if(!t)return;
@@ -2180,6 +2273,9 @@ document.addEventListener("keydown",e=>{
   if(e.key===" "){e.preventDefault();flip=!flip;learn()}
 });
 try{speechSynthesis.getVoices()}catch(e){}
+// ---- v11: lever scenario questions follow the new lever chapter ----
+SQ.forEach(q=>{if(LV.has(q[1]))q[0]="lever"});
+
 render();
 }
 </script>
