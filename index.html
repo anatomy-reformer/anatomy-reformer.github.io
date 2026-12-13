@@ -1240,7 +1240,7 @@ function pose(k){
   const box=p[3]?`<rect x="108" y="${k==="box_sit"?182:184}" width="104" height="28" rx="5" fill="var(--soft)" stroke="var(--skin2)" stroke-width="2"/>`:"";
   const rope=(p[2]||[]).map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"/>`).join("");
   const limbs=p[1].map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="var(--hl)" stroke-width="11" stroke-linecap="round"/>`).join("");
-  return`<svg viewBox="0 30 300 240" role="img" aria-label="Reformer exercise">${rf}${box}${rope}<g opacity=".9">${limbs}<circle cx="${p[0][0]}" cy="${p[0][1]}" r="13" fill="var(--hl)"/></g></svg>`;
+  return`<svg viewBox="0 30 300 240" role="img" aria-label="Reformer exercise">${rf}${box}${rope}${posetoon(p,k)}</svg>`;
 }
 const EXR=[
 ["Footwork","FOOT-werk","脚踩踏板（Footwork）","仰卧，双脚踩在 footbar 上，把 carriage 推出去再控制回来。","Push the carriage out and resist it back in.","fw","仰卧在 carriage 上，头靠头枕、肩靠肩托，双脚放在 footbar 上，伸直髋和膝把 carriage 推出去，再慢慢屈膝回来。动作在矢状面，是闭链 (closed kinetic chain) 动作，主要练股四头肌、臀大肌、腘绳肌和小腿。保持骨盆中立、膝盖对着第二脚趾。常见脚位：脚趾 (toes)、脚跟 (heels)、外开小 V (Pilates V)。"],
@@ -1392,6 +1392,43 @@ function toonFlat(back){
     +ln("M100 34 Q98 40 101 41",.6)+ln("M95 46 Q100 49 105 46",.8)+`<circle cx="88" cy="40" r="3" fill="#f0a8a0" opacity=".55"/><circle cx="112" cy="40" r="3" fill="#f0a8a0" opacity=".55"/>`;
 }
 D.forEach(t=>{if((t.c==="pos"||t.c==="plane")&&t.a&&t.a.lv===undefined&&!t.a.ic&&!t.a.lie&&!t.a.p)t.a.toon=1});
+// ---- v7: examples from course quiz mistakes ----
+XD.Reciprocal=(XD.Reciprocal||"")+" 动作模式的例子：双臂像剪刀一样一上一下（右臂往上、左臂往下）= reciprocal + contralateral；双臂同方向一起举 = bilateral。";
+XD.Contralateral=(XD.Contralateral||"")+" 例子：剪刀式手臂（右臂上、左臂下）是 reciprocal + contralateral 的动作模式。";
+XD.Abduction=(XD.Abduction||"")+" 例子：侧手翻在空中倒立时两腿张开成大 V，就是髋外展（冠状面）。";
+XD["External rotation"]=(XD["External rotation"]||"")+" 例子：卓别林式站姿（脚跟靠拢、脚尖大幅外开）= 股骨外旋；内八字 = 股骨内旋。";
+XD.Extension=(XD.Extension||"")+" 例子：仰卧肩桥 (shoulder bridge) 臀部抬起时是髋伸展，放回垫子时回到髋屈曲。";
+// ---- exercise poses drawn as a shaded cartoon body instead of stick lines ----
+// segment types per pose, in the order of POSE lines: T torso, L thigh, S shin, F whole leg, A arm, B legs+torso in one line (foot -> shoulder)
+const PTYPE={fw:"TLS",hun:"TLSA",bridge:"TLS",st:"TF",arms:"TLSA",ele:"FTA",ls:"BA",kneel:"SLTA",sit:"TLSA",box_prone:"TFA",box_sit:"TLAA",kneel_up:"SLTA",mermaid:"TFAA",split:"FFTA"};
+let PGID=0;
+function posetoon(p,k){
+  const ty=PTYPE[k]||"",f=v=>(+v).toFixed(1),defs=[],segs=[];
+  const add=(x1,y1,x2,y2,ra,rb,col)=>segs.push([x1,y1,x2,y2,ra,rb,col]);
+  p[1].forEach((l,i)=>{const t=ty[i]||"A",[x1,y1,x2,y2]=l;
+    if(t==="T")add(x1,y1,x2,y2,13.5,13,TCL);
+    else if(t==="L")add(x1,y1,x2,y2,10.5,8,TSK);
+    else if(t==="S")add(x1,y1,x2,y2,7.5,5.5,TSK);
+    else if(t==="F"){const mx=(x1+x2)/2,my=(y1+y2)/2;add(x1,y1,mx,my,10.5,8,TSK);add(mx,my,x2,y2,7.5,5.5,TSK)}
+    else if(t==="B"){const hx=x1+(x2-x1)*.55,hy=y1+(y2-y1)*.55,kx=x1+(x2-x1)*.28,ky=y1+(y2-y1)*.28;add(x1,y1,kx,ky,5.5,7.5,TSK);add(kx,ky,hx,hy,8,10.5,TSK);add(hx,hy,x2,y2,13.5,13,TCL)}
+    else add(x1,y1,x2,y2,6,4.6,TSK);});
+  const path=([x1,y1,x2,y2,ra,rb])=>{const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,u=[dx/L,dy/L],n=[-u[1],u[0]],P=(x,y,v,r)=>f(x+v[0]*r)+" "+f(y+v[1]*r),m=v=>[-v[0],-v[1]];
+    return`M${P(x1,y1,n,ra)}L${P(x2,y2,n,rb)}A${rb} ${rb} 0 0 0 ${P(x2,y2,u,rb)}A${rb} ${rb} 0 0 0 ${P(x2,y2,m(n),rb)}L${P(x1,y1,m(n),ra)}A${ra} ${ra} 0 0 0 ${P(x1,y1,m(u),ra)}A${ra} ${ra} 0 0 0 ${P(x1,y1,n,ra)}Z`};
+  const grad=(s)=>{const [x1,y1,x2,y2,ra,rb,col]=s,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;let n=[-dy/L,dx/L];if(n[0]*-.6+n[1]*-.8<0)n=[-n[0],-n[1]];
+    const r=Math.max(ra,rb),mx=(x1+x2)/2,my=(y1+y2)/2,id="pg"+(PGID++);
+    defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f(mx+n[0]*r)}" y1="${f(my+n[1]*r)}" x2="${f(mx-n[0]*r)}" y2="${f(my-n[1]*r)}"><stop offset="0" stop-color="${col[0]}"/><stop offset=".45" stop-color="${col[1]}"/><stop offset="1" stop-color="${col[2]}"/></linearGradient>`);return id};
+  // torso first, then legs, arms on top
+  const ord=s=>s[6]===TCL?0:s[4]>=7.5?1:2;segs.sort((a,b)=>ord(a)-ord(b));
+  const [hx,hy]=p[0],hid="pg"+(PGID++),hr=14;
+  defs.push(`<radialGradient id="${hid}" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="${TSK[0]}"/><stop offset=".6" stop-color="${TSK[1]}"/><stop offset="1" stop-color="${TSK[2]}"/></radialGradient>`);
+  const outl=segs.map(s=>`<path d="${path(s)}" fill="${TOL}" stroke="${TOL}" stroke-width="2.6" stroke-linejoin="round"/>`).join("")+`<circle cx="${hx}" cy="${hy}" r="${hr}" fill="${TOL}" stroke="${TOL}" stroke-width="2.6"/>`;
+  const fill=segs.map(s=>`<path d="${path(s)}" fill="url(#${grad(s)})"/>`).join("");
+  // hair on the side of the head away from the body
+  const nb=p[1].reduce((b,l)=>{const d1=Math.hypot(l[0]-hx,l[1]-hy),d2=Math.hypot(l[2]-hx,l[3]-hy);return Math.min(d1,d2)<b.d?{d:Math.min(d1,d2),x:d1<d2?l[0]:l[2],y:d1<d2?l[1]:l[3]}:b},{d:1e9,x:hx,y:hy+20});
+  const ang=Math.atan2(hy-nb.y,hx-nb.x);
+  const cid="pc"+(PGID++);defs.push(`<clipPath id="${cid}"><circle cx="${hx}" cy="${hy}" r="${hr}"/></clipPath>`);const hair=`<circle clip-path="url(#${cid})" cx="${f(hx+Math.cos(ang)*8)}" cy="${f(hy+Math.sin(ang)*8)}" r="${hr}" fill="${THR[1]}"/>`;
+  return`<defs>${defs.join("")}</defs>${outl}${fill}<circle cx="${hx}" cy="${hy}" r="${hr}" fill="url(#${hid})"/>${hair}`;
+}
 // keep foundations and STOTT first
 D.sort((x,y)=>CATS.findIndex(c=>c[0]===x.c)-CATS.findIndex(c=>c[0]===y.c));
 // storage + spaced repetition (box 0–5; a term is mastered at box 3 = right on 3 separate days)
@@ -1777,6 +1814,32 @@ SQE.push(
 ["Rotation of the torso (turning to one side while sitting) happens in which plane?"],
 ["Medial or lateral rotation of the hip (turning the thigh in or out) happens in which plane?"],
 ["Medial or lateral rotation of the arm (turning the upper arm in or out) happens in which plane?"]
+);
+
+// ---- v7: questions built from the learner's course quiz mistakes (paraphrased) ----
+SQ.push(
+["pos","Reciprocal","双臂在矢状面做“剪刀”：右臂往天花板抬、同时左臂往地面放。这个动作模式是？",["Reciprocal and contralateral","Bilateral","Unilateral and ipsilateral","Bilateral and contralateral"],"两只手臂同时动，但方向相反（一上一下）= 交互 (reciprocal)；动的是左右两侧、彼此相对 = 对侧 (contralateral)。"],
+["pos","Reciprocal","仰卧做 Scissors（剪刀腿）：一条腿往上、另一条腿往下交替。这是什么动作模式？",["Reciprocal and contralateral","Bilateral and ipsilateral","Unilateral","Bilateral"],"两侧同时、方向相反地动 = reciprocal；左右两侧 = contralateral。"],
+["pos","Bilateral","双臂同时一起往上举（方向相同）。这个动作模式是？",["Bilateral","Reciprocal","Unilateral","Contralateral"],"两侧同时、同方向 = 双侧 (bilateral)。如果方向相反就是 reciprocal。"],
+["move","Abduction","完美的侧手翻 (cartwheel) 在空中倒立时，两条腿张开成大 V，腿在做什么动作？",["Abduction","Flexion","Medial rotation","Circumduction"],"两腿远离身体中线向两侧打开 = 外展 (abduction)，发生在冠状面。"],
+["move","External rotation","卓别林式站姿 (Charlie Chaplin stance)：脚跟靠拢、脚尖大幅外开。股骨处于什么位置？",["Lateral rotation (external rotation)","Parallel","Medial rotation (internal rotation)","Abduction"],"脚尖外开来自髋关节，股骨外旋 (lateral / external rotation)。Pilates V 也是小幅度的髋外旋。"],
+["move","Internal rotation","站立时脚尖和膝盖往内转（内八字）。股骨处于什么位置？",["Medial rotation (internal rotation)","Lateral rotation (external rotation)","Parallel","Adduction"],"大腿往内转向中线 = 内旋 (medial / internal rotation)。"],
+["move","Internal rotation","下面哪个动作发生在水平面？",["手臂内旋 (medial rotation of the arm)","脊柱伸展 (extension of the spine)","手臂环转 (circumduction of the arm)","髋屈 (hip flexion)"],"水平面上的动作是旋转。脊柱伸展在矢状面；环转是多个平面的组合。"],
+["move","Extension","下面哪个动作发生在矢状面？",["脊柱伸展 (extension of the spine)","手臂内旋 (medial rotation of the arm)","髋外展 (hip abduction)","躯干旋转 (rotation of the torso)"],"屈和伸都在矢状面。"],
+["move","Extension","仰卧做肩桥 (shoulder bridge)：臀部抬离垫子、再放回。髋关节在做什么？",["Flexion / Extension","Abduction / Adduction","Dorsiflexion / Plantarflexion","Medial / Lateral rotation"],"臀部抬起时髋伸展，放回垫子时回到髋屈曲，在矢状面。"],
+["move","Extension","在 Reformer 上做 Bottom lift，把骨盆抬到最高时，髋关节处于？",["Extension","Flexion","Abduction","Lateral rotation"],"骨盆抬高、大腿和躯干成一直线 = 髋伸展，主要靠臀大肌和腘绳肌。"]
+);
+SQE.push(
+["Moving the arms in the sagittal plane like scissors: the right arm lifts to the ceiling while the left arm lowers to the floor. Define the movement pattern."],
+["Lying supine doing Scissors, one leg goes up while the other goes down. What is this movement pattern?"],
+["Both arms lift up together in the same direction. What is this movement pattern?"],
+["In a perfect cartwheel, upside down mid-air with the legs in a wide V, what are the legs doing?"],
+["In a Charlie Chaplin stance (heels together, toes turned far out), what position are the femurs in?"],
+["Standing with the toes and knees turned in (pigeon-toed), what position are the femurs in?"],
+["Which movement happens in the transverse plane?"],
+["Which movement happens in the sagittal plane?"],
+["In a supine shoulder bridge the hips lift off the mat and lower again. What movements happen at the hips?"],
+["In Bottom lift (bridging on the Reformer), at the top position the hip is in…?"]
 );
 
 // ---------- question makers ----------
