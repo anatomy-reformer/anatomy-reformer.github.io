@@ -1287,6 +1287,25 @@ EXR.forEach(([e,s,z,d,x,k,xd])=>{D.push(T("ex",e,s,z.replace(/（[A-Za-z][^）]*
 XD["Sagittal plane"]+=" 生活例子：走路、跑步、深蹲、点头、前滚翻、Footwork。";
 XD["Frontal plane"]+=" 生活例子：侧手翻 (cartwheel)、开合跳 (jumping jacks)、侧弯、侧抬腿、Side splits。";
 XD["Transverse plane"]+=" 生活例子：转头说\"不\"、打高尔夫挥杆、扭腰转身、Short box twist。";
+// ---- v7: Section 2 laterality & movement types ----
+R.hand1=[48,226,8,10];R.foot1=[82,390,14,6];
+D.push(
+T("pos","Laterality","lat-er-AL-i-tee","偏侧性（惯用侧）","大多数人更习惯用身体的某一侧，比如惯用手、惯用脚。","A right-handed person usually kicks with the right foot too.",{v:"f",r:["hand1","foot1"]}),
+T("pos","Reciprocal","ri-SIP-ruh-kul","交互的（此消彼长）","两边互相关联、作用相反：一边做，另一边配合着让；或者两边共同承担。","When the biceps contract, the triceps relax.",{v:"f",r:["quad1","quad2"],a:["M62 300 L62 256","M138 256 L138 300"]})
+);
+Object.assign(XD,{
+Laterality:"Laterality（偏侧性）指大多数人更偏爱使用身体的某一侧：惯用右手或左手（左撇子）、踢球时习惯用的那只脚。惯用的一侧往往更有力、更灵活，另一侧更弱或更紧，所以身体两侧常常不平衡。普拉提里用单侧 (unilateral) 动作可以发现并改善这种差异。",
+Reciprocal:"Reciprocal（交互的）指两边互相关联、方向相反、此消彼长，或由两边一起承担。最常见的例子是 reciprocal inhibition（交互抑制）：屈肘时肱二头肌收缩，肱三头肌同时放松；伸膝时股四头肌收缩，腘绳肌放松。走路时两腿一前一后交替，也是一种交互的模式。"
+});
+Object.assign(ED,{
+Laterality:"The preference most people have for using one side of the body, such as being right- or left-handed or footed.",
+Reciprocal:"Inversely related or shared by both sides: as one side works, the opposite side gives way."
+});
+XD["External rotation"]=(XD["External rotation"]||"")+" 课程里也叫 lateral rotation（外旋）：肢体绕长轴转离中线。";
+XD["Internal rotation"]=(XD["Internal rotation"]||"")+" 课程里也叫 medial rotation（内旋）：肢体绕长轴转向中线。";
+XD["Sagittal plane"]=(XD["Sagittal plane"]||"")+" 关节例子：髋屈、肩屈、脊柱伸。";
+XD["Frontal plane"]=(XD["Frontal plane"]||"")+" 关节例子：肩外展、脊柱侧屈、髋外展。";
+XD["Transverse plane"]=(XD["Transverse plane"]||"")+" 关节例子：躯干旋转、髋内旋/外旋、手臂内旋/外旋。";
 // ---- v5: pinyin for uncommon characters + cartoon figure for position / plane cards ----
 const PY={矢:"shǐ",冠:"guān",额:"é",跖:"zhí",绷:"bēng",胛:"jiǎ",桡:"ráo",腱:"jiàn",韧:"rèn",膜:"mó",囊:"náng",拮:"jié",戌:"xū",铰:"jiǎo",鞍:"ān",椭:"tuǒ",盂:"yú",肱:"gōng",椎:"zhuī",肋:"lèi",骶:"dǐ",髂:"qià",髋:"kuān",胫:"jìng",踝:"huái",廓:"kuò",脊:"jǐ",颅:"lú",钳:"qián",蹲:"dūn",臀:"tún",劈:"pǐ",棘:"jí",耻:"chǐ",冈:"gāng",喙:"huì",嵴:"jí",髌:"bìn",髁:"kē",凸:"tū",驼:"tuó",腓:"féi",寰:"huán",枢:"shū",臼:"jiù",腕:"wàn",跗:"fū",籽:"zǐ",膈:"gé",枕:"zhěn",锯:"jù",腘:"guó",阔:"kuò",缝:"féng",菱:"líng",俯:"fǔ",屈:"qū",纤:"xiān",窝:"wō",迹:"jì",筋:"jīn",膝:"xī",枫:"fēng",杠:"gàng"};
 const PYRE=new RegExp("["+Object.keys(PY).join("")+"]","g");
@@ -1722,6 +1741,42 @@ SQE.push(
 ["The body position in Long stretch is most like which exercise?",["A plank","A squat","A sit-up","A lunge"]],
 ["What is the breath pattern for the arm pumps in the Hundred?",["Inhale for five counts, exhale for five","Hold the breath","Inhale for one, exhale for one","Breathe only through the mouth"]],
 ["In Running, one heel lowers under the footbar. What is that ankle doing?"]
+);
+
+// ---- v7: Section 2 questions ----
+SQ.push(
+["pos","Laterality","有人是左撇子，踢球也习惯用左脚。这种更偏爱身体某一侧的现象叫？",["Laterality","Bilateral","Reciprocal","Midline"],"偏爱某一侧 = 偏侧性 (laterality)。"],
+["pos","Laterality","老师发现你右侧更有力、左侧更紧，两侧不平衡。这通常和哪个概念有关？",["Laterality","Contralateral","Intermediate","Reciprocal"],"惯用侧更强更灵活，是偏侧性造成的不平衡。"],
+["pos","Reciprocal","屈肘时肱二头肌收缩、肱三头肌同时放松，这种“一边收、一边松”的关系叫？",["Reciprocal","Ipsilateral","Unilateral","Bilateral"],"一边做、对面配合放松 = 交互 (reciprocal inhibition)。"],
+["move","External rotation","课程里写的 lateral rotation，是哪个动作的另一个名字？",["External rotation","Internal rotation","Lateral flexion","Abduction"],"lateral rotation = 外旋：肢体绕长轴转离中线。"],
+["move","Internal rotation","课程里写的 medial rotation，是哪个动作的另一个名字？",["Internal rotation","External rotation","Adduction","Lateral flexion"],"medial rotation = 内旋：肢体绕长轴转向中线。"],
+["plane","Longitudinal axis","旋转动作是绕哪条轴转动的？",["Longitudinal axis","Mediolateral axis","Anteroposterior axis","Frontal plane"],"旋转绕身体的长轴（垂直轴），发生在水平面。"],
+["plane","Sagittal plane","髋屈曲（把大腿往前抬）发生在哪个平面？",["Sagittal plane","Frontal plane","Transverse plane","Longitudinal axis"],"屈和伸都在矢状面。"],
+["plane","Sagittal plane","肩屈曲（手臂向前举起）发生在哪个平面？",["Sagittal plane","Frontal plane","Transverse plane","Anteroposterior axis"],"手臂往前举是肩屈，在矢状面。"],
+["plane","Sagittal plane","脊柱伸展（向后挺胸、背部延伸）发生在哪个平面？",["Sagittal plane","Transverse plane","Frontal plane","Longitudinal axis"],"脊柱屈伸在矢状面。"],
+["plane","Frontal plane","肩外展（手臂从身体侧面举起）发生在哪个平面？",["Frontal plane","Sagittal plane","Transverse plane","Mediolateral axis"],"外展、内收在冠状面。"],
+["plane","Frontal plane","脊柱侧屈（身体往侧面弯）发生在哪个平面？",["Frontal plane","Sagittal plane","Transverse plane","Longitudinal axis"],"侧屈在冠状面。"],
+["plane","Frontal plane","髋外展（腿向侧面打开）发生在哪个平面？",["Frontal plane","Transverse plane","Sagittal plane","Mediolateral axis"],"腿往侧打开是髋外展，在冠状面。"],
+["plane","Transverse plane","躯干旋转（坐着向一侧转身）发生在哪个平面？",["Transverse plane","Frontal plane","Sagittal plane","Anteroposterior axis"],"旋转在水平面。"],
+["plane","Transverse plane","髋关节内旋 / 外旋（大腿向内或向外转）发生在哪个平面？",["Transverse plane","Sagittal plane","Frontal plane","Mediolateral axis"],"绕长轴的内旋、外旋都在水平面。"],
+["plane","Transverse plane","手臂内旋 / 外旋（上臂向内或向外转）发生在哪个平面？",["Transverse plane","Frontal plane","Sagittal plane","Anteroposterior axis"],"肩关节内外旋在水平面。"]
+);
+SQE.push(
+["Someone is left-handed and also kicks with the left foot. What is this preference for one side called?"],
+["Your teacher notices your right side is stronger and your left side tighter. Which idea explains this?"],
+["When the elbow bends, the biceps contract while the triceps relax. What is this relationship called?"],
+["The course says “lateral rotation”. Which movement is this another name for?"],
+["The course says “medial rotation”. Which movement is this another name for?"],
+["Around which axis does rotation happen?"],
+["Hip flexion (lifting the thigh forward) happens in which plane?"],
+["Shoulder flexion (raising the arm forward) happens in which plane?"],
+["Spinal extension (lifting the chest and lengthening the back) happens in which plane?"],
+["Shoulder abduction (raising the arm out to the side) happens in which plane?"],
+["Lateral flexion of the spine (bending sideways) happens in which plane?"],
+["Hip abduction (opening the leg to the side) happens in which plane?"],
+["Rotation of the torso (turning to one side while sitting) happens in which plane?"],
+["Medial or lateral rotation of the hip (turning the thigh in or out) happens in which plane?"],
+["Medial or lateral rotation of the arm (turning the upper arm in or out) happens in which plane?"]
 );
 
 // ---------- question makers ----------
